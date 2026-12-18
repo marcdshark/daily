@@ -1,8 +1,8 @@
 # daily
 
-One post a day, built with Claude. Each folder holds everything used to make that day's post: the code, the scripts, the assets and the final video.
+The source behind every post I make.
 
-Folders are named `YY.MM.DD-project`. Each post links here from its first reply as `daily.marcdshark.com/<folder>`.
+Each post has its own folder, named by date: `YY.MM.DD-project`. Inside is everything used to build it, plus the final video. Every post links to its folder in the first reply.
 
 ## Posts
 
