@@ -8,4 +8,4 @@
 ffmpeg -v error -y -i media-13s-with-silent-audio.mp4 -t 7 -c copy -movflags +faststart tla-ts-zustand.mp4
 ```
 
-Result: `../tla-ts-zustand.mp4`. The silent AAC track was added to the capture output beforehand; the command for that was not kept.
+Result: `../video.mp4` (the file is named `tla-ts-zustand.mp4` in the command). The silent AAC track was added to the capture output beforehand; the command for that was not kept.

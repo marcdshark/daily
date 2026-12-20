@@ -1,12 +1,13 @@
 # A listener told old news after new, in zustand 5.1.0
 
-I ran [TLA-ts](https://tla-ts.com), formal verification for TypeScript, on zustand's 100-line core (`vanilla.ts`). In 3 steps it found a case where a listener hears "now 2, before 0" after it already knew 2. This repo holds the model, the trace, and a script that makes the real zustand code do it.
+I ran [TLA-ts](https://tla-ts.com), formal verification for TypeScript, on zustand's 100-line core (`vanilla.ts`). In 3 steps it found a case where a listener hears "now 2, before 0" after it already knew 2. This folder holds the model, the trace, and a script that makes the real zustand code do it.
 
 ## See it
 
-You need Node 22.18 or newer (23.6+ and 24 also work). There's nothing to install.
+You need Node 22.18 or newer (23.6+ and 24 also work). There's nothing to install. Run it from the `source/` folder:
 
 ```
+cd source
 node repro.mjs
 ```
 
@@ -41,7 +42,10 @@ My first version of the rule was wrong. It also flagged B's first message, becau
 
 ## Run the checker yourself
 
+In the `source/` folder:
+
 ```
+cd source
 npm install
 npm run check
 ```
@@ -50,7 +54,9 @@ This runs `tla zs2.tla.ts -noTE` (package `tla` 0.0.22). `trace.txt` has the pro
 
 ## Files
 
-- `repro.mjs`: the script above.
-- `vanilla.ts`: zustand's `src/vanilla.ts`, unchanged, from commit `e76346b` (version 5.1.0). MIT, see `LICENSE-zustand`.
-- `zs2.tla.ts`: the model, with the narrowed rule. `zs2-v1.tla.ts`: the first version.
-- `trace.txt`: properties, sources, correction note, checker output.
+- `video.mp4`: the video as posted.
+- `source/repro.mjs`: the script above.
+- `source/vanilla.ts`: zustand's `src/vanilla.ts`, unchanged, from commit `e76346b` (version 5.1.0). MIT, see `source/LICENSE-zustand`.
+- `source/zs2.tla.ts`: the model, with the narrowed rule. `source/zs2-v1.tla.ts`: the first version.
+- `source/trace.txt`: properties, sources, correction note, checker output.
+- `making-of/`: what was built only to film the result: the video page, its capture scripts and how the cut was made (`making-of/cut-7s.md`).
