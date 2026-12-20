@@ -2,6 +2,10 @@
 
 1. `cd tools && npm install && node build.mjs` writes `dist/index.html` (fonts and graph inlined).
 2. `node capture.mjs ../out-1.mp4` captures `dist/index.html?video=1` at 1080x1350, 60 fps (804 frames, 13.4 s), PNG frames in `frames/`.
-3. The 7 s cut keeps these source frames (0-based, 60 fps): 0-29, 36-87, 154-183, 250-281, 346-391, 444-553, 594-713 (420 frames). Encoded from the PNGs with ffmpeg: libx264, High profile, `-qp 10 -bf 0`, yuv420p, `-movflags +faststart`, plus a silent AAC track. Result: `../tla-ts-zustand.mp4`.
+3. `out-1.mp4` plus a silent AAC track is the 13.4 s file. The posted video is its first 7 s at normal speed, cut without re-encoding. It ends before the graph. Run from the folder that holds the 13.4 s file:
 
-The cut was made with an ad-hoc ffmpeg command; no script for it was kept.
+```
+ffmpeg -v error -y -i media-13s-with-silent-audio.mp4 -t 7 -c copy -movflags +faststart tla-ts-zustand.mp4
+```
+
+Result: `../tla-ts-zustand.mp4`. The silent AAC track was added to the capture output beforehand; the command for that was not kept.
