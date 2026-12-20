@@ -1,0 +1,14 @@
+{
+  "name": "tla-ts-zustand",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A 3-step trace TLA-ts found in zustand 5.1.0, and a script that reproduces it on the real code.",
+  "scripts": {
+    "repro": "node repro.mjs",
+    "check": "tla zs2.tla.ts -noTE"
+  },
+  "devDependencies": {
+    "tla": "0.0.22"
+  }
+}

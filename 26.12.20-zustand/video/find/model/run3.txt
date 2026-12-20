@@ -1,0 +1,36 @@
+Parsing file ./zs2.tla.ts
+Starting... (2026-12-19 18:29:30)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-19 18:29:30.
+Error: Invariant listenerChain is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ calls = 0
+/\ lastB = 0
+/\ chainBroken = FALSE
+/\ noopCalls = 0
+/\ chain = FALSE
+/\ flagged1 = FALSE
+/\ flagged2 = FALSE
+
+State 2: <toggleChain line 1120, col 16 to line 1120, col 49 of module ProgramCode>
+/\ calls = 0
+/\ lastB = 0
+/\ chainBroken = FALSE
+/\ noopCalls = 0
+/\ chain = TRUE
+/\ flagged1 = FALSE
+/\ flagged2 = FALSE
+
+State 3: <setCount(1) line 1109, col 16 to line 1109, col 52 of module ProgramCode>
+/\ calls = 2
+/\ lastB = 2
+/\ chainBroken = TRUE
+/\ noopCalls = 0
+/\ chain = TRUE
+/\ flagged1 = FALSE
+/\ flagged2 = TRUE
+
+45 states generated, 19 distinct states found, 11 states left on queue.
+The depth of the complete state graph search is 3.
+Finished in 00s at (2026-12-19 18:29:30)

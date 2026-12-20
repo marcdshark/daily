@@ -1,0 +1,67 @@
+TLA-ts run on zustand e76346b (package.json 5.1.0), src/vanilla.ts copied unchanged.
+Command: npx tla zs2.tla.ts -noTE   (tla package, TLC2 0.0.22 rev tla-ts, Node 22.19.0)
+
+Properties, with sources, fixed before the run:
+ 1 initialStateKept    getInitialState() is still the initial object.
+                       Source: tests/vanilla/basic.test.ts 'can get the initial state'
+ 2 noopSkipsListeners  setState with the same state identity calls no listener.
+                       Source: tests/vanilla/subscribe.test.tsx 'should not be called if new state identity is the same'
+ 3 listenerChain       Once a listener has received a message, its prevState is the state it last received.
+                       (NARROWED after seeing the first result; see the correction note below.)
+                       Source: the (state, prevState) signature of subscribe in src/vanilla.ts, and
+                       subscribe.test.tsx 'should be called if new state identity is different'.
+                       The weakest source. The rule is mine.
+
+Bound: count takes 0|1|2 and replace takes 0|1; one store, listeners A and B, A re-enters setState when chain is on.
+The search stopped at the first violation (property 3). 45 states generated, 19 distinct, depth 3.
+Properties 1 and 2 were not violated before it stopped; the search did not finish, so nothing is claimed for them.
+Real zustand output (node repro.mjs):
+  B got count 2, previous 1
+  B got count 2, previous 0
+  final count: 2
+
+Checker output:
+
+CORRECTION, made after seeing the result, not before:
+ The first version of rule 3 (`zs2-v1.tla.ts`) compared prevState with the listener's last received state on every message,
+ including its first. B's first message is `now 2, before 1`, B had received nothing yet, and the model started `lastB` at 0,
+ so the first version flagged message 1 as well as message 2. Only message 2 (`now 2, before 0`) breaks the rule as it is meant.
+ The rule was narrowed to count only after a listener's first call (`zs2.tla.ts`) and re-run on the same bound.
+ First version: flagged messages 1 and 2. Narrowed rule: flagged message 2 only. Both: 45 states generated, 19 distinct, depth 3, trace of 3 steps.
+
+Parsing file ./zs2.tla.ts
+Starting... (2026-12-19 18:29:30)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-19 18:29:30.
+Error: Invariant listenerChain is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ calls = 0
+/\ lastB = 0
+/\ chainBroken = FALSE
+/\ noopCalls = 0
+/\ chain = FALSE
+/\ flagged1 = FALSE
+/\ flagged2 = FALSE
+
+State 2: <toggleChain line 1120, col 16 to line 1120, col 49 of module ProgramCode>
+/\ calls = 0
+/\ lastB = 0
+/\ chainBroken = FALSE
+/\ noopCalls = 0
+/\ chain = TRUE
+/\ flagged1 = FALSE
+/\ flagged2 = FALSE
+
+State 3: <setCount(1) line 1109, col 16 to line 1109, col 52 of module ProgramCode>
+/\ calls = 2
+/\ lastB = 2
+/\ chainBroken = TRUE
+/\ noopCalls = 0
+/\ chain = TRUE
+/\ flagged1 = FALSE
+/\ flagged2 = TRUE
+
+45 states generated, 19 distinct states found, 11 states left on queue.
+The depth of the complete state graph search is 3.
+Finished in 00s at (2026-12-19 18:29:30)

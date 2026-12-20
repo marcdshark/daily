@@ -9,3 +9,4 @@ Each post has its own folder, named by date: `YY.MM.DD-project`. Inside is every
 ## Posts
 
 Newest first.
+- 26.12.20 · [TLA-ts finds a potential bug in zustand](26.12.20-zustand)

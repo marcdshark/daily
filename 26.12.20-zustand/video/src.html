@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TLA-ts × zustand</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 fill=%27%23F3EFE6%27/%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%277%27 fill=%27%23C8321C%27/%3E%3C/svg%3E">
+<meta name="description" content="TLA-ts, formal verification for TypeScript, found a 3-step trace in real zustand 5.1.0 where a listener is told old news after new.">
+<style>
+/*FONTS*/
+:root{--paper:#F3EFE6;--grid:#E3DDD0;--ink:#1B1A17;--red:#C8321C;--grey:#8C8679;--muted:#6E695E}
+*{box-sizing:border-box;margin:0}
+html,body{background:var(--paper);color:var(--ink)}
+body{font-family:"Source Serif 4",Georgia,serif;font-optical-sizing:auto;display:flex;flex-direction:column;align-items:center}
+.serif{font-family:"Source Serif 4",Georgia,serif;font-optical-sizing:auto}
+.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums}
+.wrap{width:100%;max-width:540px;position:relative;overflow:hidden}
+.stage{position:absolute;left:0;top:0;width:1080px;height:1350px;transform-origin:0 0;overflow:hidden;
+ background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:54px 54px;color:var(--ink)}
+.head{position:absolute;left:108px;right:108px;top:108px;font-size:64px;line-height:1.08;font-weight:600;letter-spacing:-.01em}
+.cap{position:absolute;left:108px;right:108px;top:270px;font-size:40px;line-height:1.25;color:var(--muted);white-space:nowrap}
+.stage svg{position:absolute;left:0;top:0}
+body.video .wrap{max-width:1080px}
+body.video #more,body.video #wrap2{display:none}
+#more,#wrap2{width:100%;max-width:540px}
+#more{padding:16px;font-size:16px;line-height:1.5}
+#more p{margin:0 0 12px}#more h2{font-size:18px;margin:18px 0 6px}
+#more code{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-size:14px}
+#ctl{display:flex;gap:8px;align-items:center;padding:12px 16px;font:14px "JetBrains Mono",ui-monospace,Menlo,monospace;max-width:540px;width:100%}
+#ctl button{min-width:44px;min-height:44px;font:inherit;background:#fff;border:1px solid var(--ink);color:var(--ink)}
+body.video #ctl{display:none}
+#more a{color:var(--ink)}
+</style></head><body>
+<div class="wrap" id="wrap1"><div class="stage" id="st1">
+ <div class="head serif">A listener is told<br>old news after new</div>
+ <div class="cap serif">real zustand 5.1.0 · TLA-ts formal&nbsp;verification</div>
+ <svg id="pic" width="1080" height="1350" viewBox="0 0 1080 1350"></svg>
+</div></div>
+<div id="ctl"><button id="b" aria-label="previous step">←</button><span id="lab"></span><button id="f" aria-label="next step">→</button></div>
+<div class="wrap" id="wrap2"><div class="stage" id="st2"><svg id="pic2" width="1080" height="1350" viewBox="0 0 1080 1350"></svg></div></div>
+<div id="more">
+ <p><b>TLA-ts</b> does formal verification for TypeScript: it tries paths through a small model of your code and, when one breaks a rule, shows the exact steps. I ran it on the 100 lines of zustand's <code>vanilla.ts</code> (commit <code>e76346b</code>, version 5.1.0), and it found a trace of 3 steps.</p>
+ <p>The picture at the top is that trace. The store goes 0, then 1, then 2 (listener A answers a 1 with a 2). Listener B is then told twice: <code>count 2, previous 1</code>, and then <code>count 2, previous 0</code>. The second message is the odd one: B already knew 2.</p>
+ <h2>The rule is mine</h2>
+ <p>Zustand's own tests only pin down the <code>(state, prevState)</code> call shape. The rule I checked is: <i>once a listener has received a message, its previous state is the one it last received.</i> I wrote it, zustand does not state it, and I make no claim about what zustand's maintainers think of it.</p>
+ <p>My first version of the rule was wrong. It also flagged B's first message, because the model started with <code>lastB = 0</code> before B had received anything. I narrowed it after seeing that result, to the rule above, and re-ran on the same bound. The trace was the same 3 steps, and only the second message is flagged. Both versions are in the files below.</p>
+ <h2>What was checked</h2>
+ <p>The search stopped at its first violation: 45 states generated, 19 distinct, depth 3 (the graph above). Two other properties (initial state kept, a same-state <code>setState</code> calls no listener) were not violated before it stopped, and were not checked to the end. Nothing here says zustand is broken.</p>
+ <p>The cause is in <code>vanilla.ts</code> line 79, <code>listeners.forEach((listener) =&gt; listener(state, previousState))</code>: it passes <code>state</code> as it is when each listener is called, not the value that was set.</p>
+ <h2>Files</h2>
+ <p><a href="trace.txt">trace.txt</a> (properties, sources, correction note, checker output) · <a href="repro.mjs">repro.mjs</a> (prints the two messages from the real code, <a href="vanilla.ts">copy</a>) · <a href="zs2.tla.ts">the model</a> · <a href="zs2-v1.tla.ts">first version of the rule</a> · <a href="https://github.com/pmndrs/zustand">zustand</a></p>
+</div>
+<script>
+const G=/*GRAPH*/null;
+const q=new URLSearchParams(location.search),VID=q.get("video")=="1",NS="http://www.w3.org/2000/svg",$=id=>document.getElementById(id);
+document.body.classList.toggle("video",VID);
+const MONO="JetBrains Mono, monospace",INK="#1B1A17",RED="#C8321C",GREY="#8C8679",MUT="#6E695E";
+const mk=(p,t,a,txt)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;p.appendChild(e);return e};
+const grp=(p)=>mk(p,"g",{});
+/* ---------- the payoff picture ---------- */
+const DY=80; // picture block moved down 80 px (art director)
+function buildPay(svg){
+ const it={};
+ const g0=grp(svg); g0.setAttribute("transform",`translate(0,${DY})`);
+ const box=(g,x,n)=>{mk(g,"rect",{x:x-64,y:400,width:128,height:128,fill:"#fff",stroke:INK,"stroke-width":3});mk(g,"text",{x,y:488,"text-anchor":"middle","font-family":MONO,"font-size":76,"font-weight":500,fill:INK},n)};
+ const arrow=(g,x1,x2,lab)=>{mk(g,"line",{x1:x1+72,y1:464,x2:x2-84,y2:464,stroke:INK,"stroke-width":3});mk(g,"path",{d:`M${x2-84},452 L${x2-70},464 L${x2-84},476 z`,fill:INK});mk(g,"text",{x:(x1+x2)/2,y:572,"text-anchor":"middle","font-family":MONO,"font-size":30,fill:MUT},lab)};
+ it.lab=grp(g0);mk(it.lab,"text",{x:108,y:378,"font-family":MONO,"font-size":30,fill:MUT},"the store:");
+ it.b0=grp(g0);box(it.b0,172,"0");
+ it.s1=grp(g0);arrow(it.s1,172,540,"set to 1");box(it.s1,540,"1");
+ it.s2=grp(g0);arrow(it.s2,540,908,"a listener makes it 2");box(it.s2,908,"2");
+ it.m1=grp(g0);mk(it.m1,"text",{x:108,y:690,"font-family":MONO,"font-size":32,fill:INK},"the next listener is told:");
+ mk(it.m1,"rect",{x:108,y:720,width:864,height:112,rx:28,fill:"#fff",stroke:INK,"stroke-width":2});
+ mk(it.m1,"text",{x:144,y:792,"font-family":MONO,"font-size":46,fill:INK},"1st: now 2, before 1");
+ it.m2=grp(g0);mk(it.m2,"rect",{x:108,y:864,width:864,height:112,rx:28,fill:"#fff",stroke:INK,"stroke-width":4});
+ const t=mk(it.m2,"text",{x:144,y:936,"font-family":MONO,"font-size":46,fill:INK});
+ mk(t,"tspan",{},"2nd: now 2, ");it.red=mk(t,"tspan",{"font-weight":700,fill:RED},"before 0");
+ it.k=grp(g0);mk(it.k,"text",{x:144,y:1040,"font-family":MONO,"font-size":34,fill:INK},"it already knew 2");
+
+ it.root=g0;return it;
+}
+/* ---------- the graph ---------- */
+function buildGraph(svg){
+ const o={},P={};const byD=[[],[],[]];G.nodes.forEach(n=>byD[n.depth].push(n));
+ P[byD[0][0].id]=[540,470];byD[1].forEach((n,i)=>P[n.id]=[150+i*156,760]);byD[2].forEach((n,i)=>P[n.id]=[150+i*(780/11),1050]);
+ const path=G.path,pset=new Set(path);
+ G.edges.forEach(([a,b])=>{if(a==b)return;if(pset.has(a)&&pset.has(b)&&Math.abs(path.indexOf(a)-path.indexOf(b))==1)return;mk(svg,"line",{x1:P[a][0],y1:P[a][1],x2:P[b][0],y2:P[b][1],stroke:GREY,"stroke-width":1.5,"stroke-opacity":.75})});
+ G.nodes.forEach(n=>{if(!pset.has(n.id))mk(svg,"circle",{cx:P[n.id][0],cy:P[n.id][1],r:5,fill:GREY})});
+ const [p0,p1,p2]=path.map(i=>P[i]);
+ const seg=(a,b)=>mk(svg,"line",{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:RED,"stroke-width":7,"stroke-linecap":"round",pathLength:1,"stroke-dasharray":"1 1","stroke-dashoffset":1});
+ o.s1=seg(p0,p1);o.s2=seg(p1,p2);
+ o.n1=mk(svg,"circle",{cx:p1[0],cy:p1[1],r:9,fill:RED});
+ o.bad=mk(svg,"circle",{cx:p2[0],cy:p2[1],r:24,fill:RED,style:"transform-box:fill-box;transform-origin:center"});
+ mk(svg,"circle",{cx:540,cy:470,r:10,fill:INK});mk(svg,"text",{x:560,y:462,"font-family":MONO,"font-size":30,fill:INK},"start");
+ o.txt=mk(svg,"text",{x:930,y:1140,"text-anchor":"end","font-family":MONO,"font-size":36,fill:MUT});
+ mk(o.txt,"tspan",{},`${G.distinct} states seen · `);mk(o.txt,"tspan",{fill:RED},"1 wrong");
+ return o;
+}
+const cl=t=>Math.max(0,Math.min(1,t)),e=t=>{t=cl(t);return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2},num=x=>Math.round(x*1e4)/1e4;
+const PAY=buildPay($("pic")),GR=VID?buildGraph($("pic")):null;
+const GR2=VID?null:buildGraph($("pic2"));
+const payGroups=Object.values(PAY).filter(x=>x!==PAY.root);
+const isPay=x=>x===PAY.root;
+// timeline (60 fps): 0.6 s hold, dim, 4 reveals, graph cut 7.4-9.9 s, payoff hold 3.5 s
+const T={dim:36,s1:60,s2:156,m1:252,m2:348,k:358,gs:444,ge:594,end:804};
+window.FRAMES=T.end;
+const REV=[["s1",T.s1,12,0],["s2",T.s2,12,0],["m1",T.m1,12,24],["m2",T.m2,20,24],["k",T.k,10,0]];
+function setT(f){
+ let sig=[];
+ const showGraph=VID&&f>=T.gs&&f<T.ge;
+ // payoff
+ const dim=cl((f-T.dim)/20)*.8, base=(f>=T.dim&&f<T.ge||f>=T.dim&&f<T.gs)?1-dim:1;
+ const inPay=!showGraph;
+ PAY.root.style.display=inPay?"":"none";
+ if(inPay){
+  for(const [id,t0,dur,slide] of REV){
+   const p=e((f-t0)/dur),started=f>=T.dim&&f<t0;
+   let op=f<T.dim?1:(f>=T.ge?1:(f>=t0?(1-dim)+(1-(1-dim))*p:1-dim));
+   // after the story the picture is complete (also after the graph cut)
+   if(f>=T.ge)op=1;
+   const ty=(slide&&f>=t0&&f<T.ge)?slide*(1-p):0;
+   PAY[id].style.opacity=num(op);PAY[id].setAttribute("transform",`translate(0,${num(ty)})`);sig.push(num(op),num(ty));
+  }
+  PAY.b0.style.opacity=1;PAY.lab.style.opacity=1;
+  // before 0: ink while it is dim, red from the moment it lands
+  const redOn=f<T.dim||f>=T.m2+8||f>=T.ge;PAY.red.setAttribute("fill",redOn?RED:INK);sig.push(redOn?1:0);
+ }
+ // graph
+ if(GR){
+  const gr=[...$("pic").children].filter(x=>!isPay(x));
+  gr.forEach(x=>x.style.display=showGraph?"":"none");
+  if(showGraph){
+   const g=f-T.gs,a=e((g-20)/14),b=e((g-34)/14),c=e((g-48)/6),ov=1+.04*Math.sin(Math.PI*cl((g-48)/12));
+   GR.s1.setAttribute("stroke-dashoffset",num(1-a));GR.s2.setAttribute("stroke-dashoffset",num(1-b));
+   GR.n1.style.opacity=num(a>=1?1:a*.0);GR.bad.style.opacity=num(c);GR.bad.style.transform=`scale(${num(ov)})`;
+   GR.txt.style.opacity=num(cl((g-70)/12));sig.push(num(a),num(b),num(c),num(ov),num(cl((g-70)/12)));
+  }
+ }
+ return sig.join(",")+"|"+(showGraph?1:0);
+}
+window.setT=setT;
+/* ---------- page mode ---------- */
+const STEPF=[58,80,170,266,400];window.N=4;let cur=4;
+function setStep(k){cur=Math.max(0,Math.min(4,k));setT(STEPF[cur]);$("lab").textContent=cur+" / 4"}
+window.setStep=setStep;
+function fit(){document.querySelectorAll(".wrap").forEach(w=>{const s=w.clientWidth/1080;const st=w.firstElementChild;st.style.transform=`scale(${s})`;const crop=w.id=="wrap2";st.style.top=crop?(-420*s)+"px":"0";w.style.height=((crop?770:1350)*s)+"px"})}
+if(VID){setT(0)}else{
+ // page: graph below, complete
+ GR2.s1.setAttribute("stroke-dashoffset",0);GR2.s2.setAttribute("stroke-dashoffset",0);
+ $("b").onclick=()=>setStep(cur-1);$("f").onclick=()=>setStep(cur+1);
+ setStep(+(q.get("step")||4));
+}
+addEventListener("resize",fit);fit();
+</script></body></html>

@@ -1,0 +1,10 @@
+import puppeteer from "puppeteer-core";
+const b = await puppeteer.launch({executablePath:"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",headless:true,args:["--disable-gpu"]});
+const p = await b.newPage(); await p.setViewport({width:1080,height:1350});
+await p.goto(`file://${process.cwd()}/../dist/index.html?video=1`); await p.evaluate(()=>document.fonts.ready);
+console.log(await p.evaluate(()=>{const r=[];const m=(sel)=>{const e=document.querySelector(sel).getBoundingClientRect();return [sel,Math.round(e.left),Math.round(e.right)]};
+ const cap=document.querySelector(".cap");const range=document.createRange();range.selectNodeContents(cap);const rr=range.getBoundingClientRect();
+ setT(0);const bb=document.getElementById("pic").getBBox?null:null;
+ const texts=[...document.querySelectorAll("#pic text")].filter(t=>t.getBoundingClientRect().width>0).map(t=>{const x=t.getBoundingClientRect();return Math.round(x.left)+"-"+Math.round(x.right)+":"+Math.round(x.bottom)});
+ return JSON.stringify({caption:[Math.round(rr.left),Math.round(rr.right)],fontsLoaded:[...document.fonts].map(f=>f.family+" "+f.status),pictureTextExtents:texts})}));
+await b.close();
