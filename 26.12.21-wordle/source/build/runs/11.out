@@ -1,0 +1,28 @@
+$ bazel build //tests/programs/wordle/scorer
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //tests/programs/wordle/scorer:scorer (1 packages loaded, 0 targets configured)
+Analyzing: target //tests/programs/wordle/scorer:scorer (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //tests/programs/wordle/scorer:scorer (1 packages loaded, 6 targets configured).
+[6 / 9] Checking the theorem of //tests/programs/wordle/scorer:scorer.tests; 1s linux-sandbox ... (2 actions running)
+[7 / 9] Checking the theorem of //tests/programs/wordle/scorer:scorer; 2s linux-sandbox
+[7 / 9] Checking the theorem of //tests/programs/wordle/scorer:scorer; 13s linux-sandbox
+ERROR: /data/work/repo/rattle/tests/programs/wordle/scorer/BUILD.bazel:4:15: Checking the theorem of //tests/programs/wordle/scorer:scorer failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //tests/programs/wordle/scorer:scorer) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name scorer --output bazel-out/k8-fastbuild/bin/tests/programs/wordle/scorer/scorer.theorem --threads 12 --logic-hashes ... (remaining 95 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: prove a part of the goal as a lemma of its own, with fewer hypotheses in reach
+ --> tests/programs/wordle/scorer/proofs/Lib.antt:8:25
+  |
+8 | score-returns known c = grind_qf only (known.p0.ensures.value, known.p1.ensures.value, known.p2.ensures.value, known.p3.ensures.value, known.p4.ensures.value) steps 12800000
+  |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      `grind_qf` stopped at its own limit of 12800000 steps (`steps n` at the end of a call of `grind_qf` sets it, up to 12800000), so the goal may hold
+
+found 1 error
+INFO: Found 1 target...
+Target //tests/programs/wordle/scorer:scorer failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 22.093s, Critical Path: 21.85s
+INFO: 3 processes: 5 action cache hit, 2 internal, 1 linux-sandbox.
+ERROR: Build did NOT complete successfully

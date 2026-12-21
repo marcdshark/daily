@@ -1,0 +1,52 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
+from RattleGenerated.Prelude use List, [], cond, eqb, ltb, ℕ, ◌+◌, ◌∷◌, ◌≡◌, ◌≤◌
+from Rattle.scorer.crate.needs use score-returns-goal
+from Rattle.scorer.specs use green, ha, hg, lit, tally, p0, p1, p2, p3, p4
+
+-- One guess letter is a 0 or a 1 in the count of non-green copies.
+hg_le : (c g a : ℕ) → hg c g a ≤ 1
+hg_le c g a = grind_qf
+
+-- A letter of the answer is a green copy of c in the guess, or an unmatched one.
+split : (c g a : ℕ) → cond (eqb c a) 1 0 ≡ green c g a + ha c g a
+split c g a = grind_qf
+
+-- Yellows for one letter never exceed the answer's unmatched copies of it.
+yb : (x0 x1 x2 x3 x4 n : ℕ) → x0 ≤ 1 → x1 ≤ 1 → x2 ≤ 1 → x3 ≤ 1 → x4 ≤ 1
+    → cond (ltb 0 n) x0 0 + cond (ltb x0 n) x1 0 + cond (ltb (x0 + x1) n) x2 0
+      + cond (ltb (x0 + x1 + x2) n) x3 0 + cond (ltb (x0 + x1 + x2 + x3) n) x4 0 ≤ n
+yb x0 x1 x2 x3 x4 n b0 b1 b2 b3 b4 = grind_qf
+
+-- One more position of the guess adds one non-grey copy of its letter.
+lit_cons : (c x k : ℕ) (xs ks : List ℕ) → lit c (x ∷ xs) (k ∷ ks) ≡ cond (eqb c x) (cond (eqb k 0) 0 1) 0 + lit c xs ks
+lit_cons c x k xs ks = grind_qf
+
+tally_cons : (c x : ℕ) (xs : List ℕ) → tally c (x ∷ xs) ≡ cond (eqb c x) 1 0 + tally c xs
+tally_cons c x xs = grind_qf
+
+lit5 : (c g0 g1 g2 g3 g4 a0 a1 a2 a3 a4 r0 r1 r2 r3 r4 : ℕ) → lit c [ g0, g1, g2, g3, g4 ] [ r0, r1, r2, r3, r4 ] ≡ cond (eqb c g0) (cond (eqb r0 0) 0 1) 0 + cond (eqb c g1) (cond (eqb r1 0) 0 1) 0 + cond (eqb c g2) (cond (eqb r2 0) 0 1) 0 + cond (eqb c g3) (cond (eqb r3 0) 0 1) 0 + cond (eqb c g4) (cond (eqb r4 0) 0 1) 0
+lit5 c g0 g1 g2 g3 g4 a0 a1 a2 a3 a4 r0 r1 r2 r3 r4 = grind_qf only (lit_cons c g0 r0 [ g1, g2, g3, g4 ] [ r1, r2, r3, r4 ], lit_cons c g1 r1 [ g2, g3, g4 ] [ r2, r3, r4 ], lit_cons c g2 r2 [ g3, g4 ] [ r3, r4 ], lit_cons c g3 r3 [ g4 ] [ r4 ], lit_cons c g4 r4 [  ] [  ])
+
+tally5 : (c a0 a1 a2 a3 a4 : ℕ) → tally c [ a0, a1, a2, a3, a4 ] ≡ cond (eqb c a0) 1 0 + cond (eqb c a1) 1 0 + cond (eqb c a2) 1 0 + cond (eqb c a3) 1 0 + cond (eqb c a4) 1 0
+tally5 c a0 a1 a2 a3 a4 = grind_qf only (tally_cons c a0 [ a1, a2, a3, a4 ], tally_cons c a1 [ a2, a3, a4 ], tally_cons c a2 [ a3, a4 ], tally_cons c a3 [ a4 ], tally_cons c a4 [  ])
+
+pos0 : (c g0 g1 g2 g3 g4 a0 a1 a2 a3 a4 r : ℕ) → r ≡ p0 g0 g1 g2 g3 g4 a0 a1 a2 a3 a4 → cond (eqb c g0) (cond (eqb r 0) 0 1) 0 ≡ green c g0 a0 + cond (ltb (0) (ha c g0 a0 + ha c g1 a1 + ha c g2 a2 + ha c g3 a3 + ha c g4 a4)) (hg c g0 a0) 0
+pos0 c g0 g1 g2 g3 g4 a0 a1 a2 a3 a4 r is = grind_qf
+
+pos1 : (c g0 g1 g2 g3 g4 a0 a1 a2 a3 a4 r : ℕ) → r ≡ p1 g0 g1 g2 g3 g4 a0 a1 a2 a3 a4 → cond (eqb c g1) (cond (eqb r 0) 0 1) 0 ≡ green c g1 a1 + cond (ltb (hg c g0 a0) (ha c g0 a0 + ha c g1 a1 + ha c g2 a2 + ha c g3 a3 + ha c g4 a4)) (hg c g1 a1) 0
+pos1 c g0 g1 g2 g3 g4 a0 a1 a2 a3 a4 r is = grind_qf
+
+pos2 : (c g0 g1 g2 g3 g4 a0 a1 a2 a3 a4 r : ℕ) → r ≡ p2 g0 g1 g2 g3 g4 a0 a1 a2 a3 a4 → cond (eqb c g2) (cond (eqb r 0) 0 1) 0 ≡ green c g2 a2 + cond (ltb (hg c g0 a0 + hg c g1 a1) (ha c g0 a0 + ha c g1 a1 + ha c g2 a2 + ha c g3 a3 + ha c g4 a4)) (hg c g2 a2) 0
+pos2 c g0 g1 g2 g3 g4 a0 a1 a2 a3 a4 r is = grind_qf
+
+pos3 : (c g0 g1 g2 g3 g4 a0 a1 a2 a3 a4 r : ℕ) → r ≡ p3 g0 g1 g2 g3 g4 a0 a1 a2 a3 a4 → cond (eqb c g3) (cond (eqb r 0) 0 1) 0 ≡ green c g3 a3 + cond (ltb (hg c g0 a0 + hg c g1 a1 + hg c g2 a2) (ha c g0 a0 + ha c g1 a1 + ha c g2 a2 + ha c g3 a3 + ha c g4 a4)) (hg c g3 a3) 0
+pos3 c g0 g1 g2 g3 g4 a0 a1 a2 a3 a4 r is = grind_qf
+
+pos4 : (c g0 g1 g2 g3 g4 a0 a1 a2 a3 a4 r : ℕ) → r ≡ p4 g0 g1 g2 g3 g4 a0 a1 a2 a3 a4 → cond (eqb c g4) (cond (eqb r 0) 0 1) 0 ≡ green c g4 a4 + cond (ltb (hg c g0 a0 + hg c g1 a1 + hg c g2 a2 + hg c g3 a3) (ha c g0 a0 + ha c g1 a1 + ha c g2 a2 + ha c g3 a3 + ha c g4 a4)) (hg c g4 a4) 0
+pos4 c g0 g1 g2 g3 g4 a0 a1 a2 a3 a4 r is = grind_qf
+
+pub score-returns {𝓁} : score-returns-goal {𝓁}
+score-returns known c = grind_qf only (lit5 c known.args.g0 known.args.g1 known.args.g2 known.args.g3 known.args.g4 known.args.a0 known.args.a1 known.args.a2 known.args.a3 known.args.a4 known.p0.result known.p1.result known.p2.result known.p3.result known.p4.result, tally5 c known.args.a0 known.args.a1 known.args.a2 known.args.a3 known.args.a4, pos0 c known.args.g0 known.args.g1 known.args.g2 known.args.g3 known.args.g4 known.args.a0 known.args.a1 known.args.a2 known.args.a3 known.args.a4 known.p0.result known.p0.ensures.value, pos1 c known.args.g0 known.args.g1 known.args.g2 known.args.g3 known.args.g4 known.args.a0 known.args.a1 known.args.a2 known.args.a3 known.args.a4 known.p1.result known.p1.ensures.value, pos2 c known.args.g0 known.args.g1 known.args.g2 known.args.g3 known.args.g4 known.args.a0 known.args.a1 known.args.a2 known.args.a3 known.args.a4 known.p2.result known.p2.ensures.value, pos3 c known.args.g0 known.args.g1 known.args.g2 known.args.g3 known.args.g4 known.args.a0 known.args.a1 known.args.a2 known.args.a3 known.args.a4 known.p3.result known.p3.ensures.value, pos4 c known.args.g0 known.args.g1 known.args.g2 known.args.g3 known.args.g4 known.args.a0 known.args.a1 known.args.a2 known.args.a3 known.args.a4 known.p4.result known.p4.ensures.value, split c known.args.g0 known.args.a0, split c known.args.g1 known.args.a1, split c known.args.g2 known.args.a2, split c known.args.g3 known.args.a3, split c known.args.g4 known.args.a4, yb (hg c known.args.g0 known.args.a0) (hg c known.args.g1 known.args.a1) (hg c known.args.g2 known.args.a2) (hg c known.args.g3 known.args.a3) (hg c known.args.g4 known.args.a4) (ha c known.args.g0 known.args.a0 + ha c known.args.g1 known.args.a1 + ha c known.args.g2 known.args.a2 + ha c known.args.g3 known.args.a3 + ha c known.args.g4 known.args.a4) (hg_le c known.args.g0 known.args.a0) (hg_le c known.args.g1 known.args.a1) (hg_le c known.args.g2 known.args.a2) (hg_le c known.args.g3 known.args.a3) (hg_le c known.args.g4 known.args.a4))

@@ -1,0 +1,68 @@
+$ bazel build //tests/programs/wordle/scorer
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //tests/programs/wordle/scorer:scorer (1 packages loaded, 0 targets configured)
+Analyzing: target //tests/programs/wordle/scorer:scorer (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //tests/programs/wordle/scorer:scorer (1 packages loaded, 6 targets configured).
+[5 / 9] Checking the theorem of //tests/programs/wordle/scorer:scorer.tests; 1s linux-sandbox ... (2 actions running)
+[6 / 9] Checking the contracts of //tests/programs/wordle/scorer:scorer; 2s linux-sandbox
+[7 / 9] [Prepa] Checking the theorem of //tests/programs/wordle/scorer:scorer
+[7 / 9] Checking the theorem of //tests/programs/wordle/scorer:scorer; 1s linux-sandbox
+ERROR: /data/work/repo/rattle/tests/programs/wordle/scorer/BUILD.bazel:4:15: Checking the theorem of //tests/programs/wordle/scorer:scorer failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //tests/programs/wordle/scorer:scorer) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name scorer --output bazel-out/k8-fastbuild/bin/tests/programs/wordle/scorer/scorer.theorem --threads 12 --logic-hashes ... (remaining 95 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `score` has goals that its tactic doesn't prove
+  --> tests/programs/wordle/scorer/src/lib.rt:19:1
+   |
+19 | pub fn score(g: [u8; 5], a: [u8; 5]) -> [u8; 5]
+   | ^
+      this-call : ThisCall
+      args : { g : List ℕ; a : List ℕ; }
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      wide_words : { pointer_size : target.pointer_size ≡ bits64; address_space : address_space target ≡ 2 ^ 64; }
+      ranges : { g-length : length args.g ≡ 5; g-items : EachItem ℕ (λ item. item < (2 ^ 8)) args.g; a-length : length args.a ≡ 5; a-items : EachItem ℕ (λ item. item < (2 ^ 8)) args.a; }
+      element-g : { value : ℕ; is : get_elem? args.g 0 ≡ Some element-g.value; }
+      ranges-g : { value : element-g.value < (2 ^ 8); }
+      element-a : { value : ℕ; is : get_elem? args.a 0 ≡ Some element-a.value; }
+      ranges-a : { value : element-a.value < (2 ^ 8); }
+      pick : { result : ℕ; ensures : { value : ⟦result ≡ specs.naive c x a⟧ where c = element-g.value, x = element-a.value, a = args.a, result = pick.result; }; range : pick.result < (2 ^ 8); }
+      element-g-2 : { value : ℕ; is : get_elem? args.g 1 ≡ Some element-g-2.value; }
+      ranges-g-2 : { value : element-g-2.value < (2 ^ 8); }
+      element-a-2 : { value : ℕ; is : get_elem? args.a 1 ≡ Some element-a-2.value; }
+      ranges-a-2 : { value : element-a-2.value < (2 ^ 8); }
+      pick-2 : { result : ℕ; ensures : { value : ⟦result ≡ specs.naive c x a⟧ where c = element-g-2.value, x = element-a-2.value, a = args.a, result = pick-2.result; }; range : pick-2.result < (2 ^ 8); }
+      element-g-3 : { value : ℕ; is : get_elem? args.g 2 ≡ Some element-g-3.value; }
+      ranges-g-3 : { value : element-g-3.value < (2 ^ 8); }
+      element-a-3 : { value : ℕ; is : get_elem? args.a 2 ≡ Some element-a-3.value; }
+      ranges-a-3 : { value : element-a-3.value < (2 ^ 8); }
+      pick-3 : { result : ℕ; ensures : { value : ⟦result ≡ specs.naive c x a⟧ where c = element-g-3.value, x = element-a-3.value, a = args.a, result = pick-3.result; }; range : pick-3.result < (2 ^ 8); }
+      element-g-4 : { value : ℕ; is : get_elem? args.g 3 ≡ Some element-g-4.value; }
+      ranges-g-4 : { value : element-g-4.value < (2 ^ 8); }
+      element-a-4 : { value : ℕ; is : get_elem? args.a 3 ≡ Some element-a-4.value; }
+      ranges-a-4 : { value : element-a-4.value < (2 ^ 8); }
+      pick-4 : { result : ℕ; ensures : { value : ⟦result ≡ specs.naive c x a⟧ where c = element-g-4.value, x = element-a-4.value, a = args.a, result = pick-4.result; }; range : pick-4.result < (2 ^ 8); }
+      element-g-5 : { value : ℕ; is : get_elem? args.g 4 ≡ Some element-g-5.value; }
+      ranges-g-5 : { value : element-g-5.value < (2 ^ 8); }
+      element-a-5 : { value : ℕ; is : get_elem? args.a 4 ≡ Some element-a-5.value; }
+      ranges-a-5 : { value : element-a-5.value < (2 ^ 8); }
+      pick-5 : { result : ℕ; ensures : { value : ⟦result ≡ specs.naive c x a⟧ where c = element-g-5.value, x = element-a-5.value, a = args.a, result = pick-5.result; }; range : pick-5.result < (2 ^ 8); }
+    goal returns, line 23 : ⟦specs.Fair g a result⟧ where g = args.g, a = args.a, result = pick.result ∷ (pick-2.result ∷ (pick-3.result ∷ (pick-4.result ∷ (pick-5.result ∷ []))))
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.scorer.crate.needs use score-returns-goal
+      pub score-returns {𝓁} : score-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      score-returns known = grind_qf
+
+found 1 error
+INFO: Found 1 target...
+Target //tests/programs/wordle/scorer:scorer failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 13.283s, Critical Path: 13.00s
+INFO: 7 processes: 1 action cache hit, 2 internal, 5 linux-sandbox.
+ERROR: Build did NOT complete successfully

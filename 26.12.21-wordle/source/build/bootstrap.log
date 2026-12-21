@@ -1,0 +1,669 @@
++ date -u +%FT%TZ
+2026-12-19T17:00:50Z
++ W=/data/work
++ mv /data/work/crate/wordle/app /data/work/crate/wordle/scorer /data/work/crate/
++ rmdir /data/work/crate/wordle
+rmdir: failed to remove '/data/work/crate/wordle': Directory not empty
++ '[' -d /data/work/repo ']'
++ git clone https://github.com/anthropics/rattle /data/work/repo
+Cloning into '/data/work/repo'...
+Updating files:  16% (10017/59151)Updating files:  17% (10056/59151)Updating files:  18% (10648/59151)Updating files:  19% (11239/59151)Updating files:  20% (11831/59151)Updating files:  21% (12422/59151)Updating files:  22% (13014/59151)Updating files:  23% (13605/59151)Updating files:  23% (14057/59151)Updating files:  24% (14197/59151)Updating files:  25% (14788/59151)Updating files:  26% (15380/59151)Updating files:  27% (15971/59151)Updating files:  28% (16563/59151)Updating files:  29% (17154/59151)Updating files:  30% (17746/59151)Updating files:  31% (18337/59151)Updating files:  32% (18929/59151)Updating files:  32% (19105/59151)Updating files:  33% (19520/59151)Updating files:  34% (20112/59151)Updating files:  35% (20703/59151)Updating files:  36% (21295/59151)Updating files:  37% (21886/59151)Updating files:  38% (22478/59151)Updating files:  39% (23069/59151)Updating files:  40% (23661/59151)Updating files:  41% (24252/59151)Updating files:  41% (24711/59151)Updating files:  42% (24844/59151)Updating files:  43% (25435/59151)Updating files:  44% (26027/59151)Updating files:  45% (26618/59151)Updating files:  46% (27210/59151)Updating files:  47% (27801/59151)Updating files:  48% (28393/59151)Updating files:  49% (28984/59151)Updating files:  50% (29576/59151)Updating files:  51% (30168/59151)Updating files:  52% (30759/59151)Updating files:  53% (31351/59151)Updating files:  54% (31942/59151)Updating files:  55% (32534/59151)Updating files:  56% (33125/59151)Updating files:  56% (33205/59151)Updating files:  57% (33717/59151)Updating files:  58% (34308/59151)Updating files:  59% (34900/59151)Updating files:  60% (35491/59151)Updating files:  61% (36083/59151)Updating files:  62% (36674/59151)Updating files:  63% (37266/59151)Updating files:  64% (37857/59151)Updating files:  65% (38449/59151)Updating files:  66% (39040/59151)Updating files:  67% (39632/59151)Updating files:  68% (40223/59151)Updating files:  69% (40815/59151)Updating files:  70% (41406/59151)Updating files:  71% (41998/59151)Updating files:  71% (42533/59151)Updating files:  72% (42589/59151)Updating files:  73% (43181/59151)Updating files:  74% (43772/59151)Updating files:  75% (44364/59151)Updating files:  76% (44955/59151)Updating files:  77% (45547/59151)Updating files:  78% (46138/59151)Updating files:  79% (46730/59151)Updating files:  80% (47321/59151)Updating files:  81% (47913/59151)Updating files:  82% (48504/59151)Updating files:  83% (49096/59151)Updating files:  84% (49687/59151)Updating files:  85% (50279/59151)Updating files:  86% (50870/59151)Updating files:  86% (51347/59151)Updating files:  87% (51462/59151)Updating files:  88% (52053/59151)Updating files:  89% (52645/59151)Updating files:  90% (53236/59151)Updating files:  91% (53828/59151)Updating files:  92% (54419/59151)Updating files:  93% (55011/59151)Updating files:  94% (55602/59151)Updating files:  95% (56194/59151)Updating files:  96% (56785/59151)Updating files:  97% (57377/59151)Updating files:  98% (57968/59151)Updating files:  99% (58560/59151)Updating files: 100% (59151/59151)Updating files: 100% (59151/59151), done.
++ git -C /data/work/repo checkout 3237c1496bb7566637d2bacf51c67d8c984d4e56
+Note: switching to '3237c1496bb7566637d2bacf51c67d8c984d4e56'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at 3237c1496 Initial release
++ git -C /data/work/repo rev-parse HEAD
+3237c1496bb7566637d2bacf51c67d8c984d4e56
++ '[' -x /data/cargo/bin/rustup ']'
++ rustup-init -y --default-toolchain none --profile minimal
+error: $HOME differs from euid-obtained home directory: you may be using sudo
+error: $HOME directory: /data/home
+error: euid-obtained home directory: /root
+info: profile set to minimal
+info: default host tuple is x86_64-unknown-linux-gnu
+info: skipping toolchain installation
+
+
+Rust is installed now. Great!
+
+To get started you may need to restart your current shell.
+This would reload your PATH environment variable to include
+Cargo's bin directory (/data/cargo/bin).
+
+To configure your current shell, you need to source the
+corresponding env file under /data/cargo.
+
+Consider running the right command for your shell (note the leading DOT):
+. "/data/cargo/env" # For sh/ash/dash/pdksh
+cargo:rerun-if-env-changed=CC_x86_64-unknown-linux-gnu
+CC_x86_64-unknown-linux-gnu = None
+cargo:rerun-if-env-changed=CC_x86_64_unknown_linux_gnu
+CC_x86_64_unknown_linux_gnu = None
+cargo:rerun-if-env-changed=HOST_CC
+HOST_CC = None
+cargo:rerun-if-env-changed=CC
+CC = None
+cargo:rerun-if-env-changed=CC_ENABLE_DEBUG_OUTPUT
+cargo:rerun-if-env-changed=CPATH
+cargo:rerun-if-env-changed=C_INCLUDE_PATH
+cargo:rerun-if-env-changed=CPLUS_INCLUDE_PATH
+cargo:rerun-if-env-changed=OBJC_INCLUDE_PATH
+cargo:rerun-if-env-changed=OBJCPLUS_INCLUDE_PATH
+cargo:rerun-if-env-changed=COMPILER_PATH
+cargo:rerun-if-env-changed=SOURCE_DATE_EPOCH
+cargo:rerun-if-env-changed=GCC_EXEC_PREFIX
+cargo:rerun-if-env-changed=CRATE_CC_NO_DEFAULTS
+CRATE_CC_NO_DEFAULTS = None
+cargo:rerun-if-env-changed=CPPFLAGS
+CPPFLAGS = None
+cargo:rerun-if-env-changed=HOST_CPPFLAGS
+HOST_CPPFLAGS = None
+cargo:rerun-if-env-changed=CPPFLAGS_x86_64_unknown_linux_gnu
+CPPFLAGS_x86_64_unknown_linux_gnu = None
+cargo:rerun-if-env-changed=CPPFLAGS_x86_64-unknown-linux-gnu
+CPPFLAGS_x86_64-unknown-linux-gnu = None
+cargo:rerun-if-env-changed=CFLAGS
+CFLAGS = None
+cargo:rerun-if-env-changed=HOST_CFLAGS
+HOST_CFLAGS = None
+cargo:rerun-if-env-changed=CFLAGS_x86_64_unknown_linux_gnu
+CFLAGS_x86_64_unknown_linux_gnu = None
+cargo:rerun-if-env-changed=CFLAGS_x86_64-unknown-linux-gnu
+CFLAGS_x86_64-unknown-linux-gnu = None
++ cd /data/work/repo/antt
++ rustup target add x86_64-unknown-linux-musl
+info: syncing channel updates for nightly-2026-08-15-x86_64-unknown-linux-gnu
+info: latest update on 2026-08-15 for version 1.99.0-nightly (d453bdd8f 2026-08-14)
+info: downloading 5 components
+warn: the missing active toolchain `nightly-2026-08-15-x86_64-unknown-linux-gnu` has been auto-installed
+warn: auto-installation is deprecated for most `rustup` commands
+warn: scripts relying on this behavior in `rustup` may stop working in the future
+warn: to install the active toolchain, use `rustup install` instead
+warn: see <https://github.com/rust-lang/rustup/issues/4836> for more info
+info: downloading component rust-std
++ cd /data/work/repo/rattle
++ date -u +%FT%TZ
+2026-12-19T17:01:20Z
++ ./bootstrap.sh
+Stage 0
+    Updating crates.io index
+     Locking 1 package to highest Rust 1.99.0-nightly compatible version
+      Adding mimalloc v0.1.52 (/data/work/repo/rattle/bootstrap/image/for-antt)
+ Downloading crates ...
+  Downloaded serde_core v1.0.229
+  Downloaded zmij v1.0.23
+  Downloaded autocfg v1.5.0
+  Downloaded num-integer v0.1.47
+  Downloaded num-traits v0.2.19
+  Downloaded itoa v1.0.18
+  Downloaded num-bigint v0.4.6
+  Downloaded libc v0.2.189
+  Downloaded serde_json v1.0.151
+  Downloaded memchr v2.8.3
+   Compiling libc v0.2.189
+   Compiling autocfg v1.5.0
+   Compiling zmij v1.0.23
+   Compiling serde_core v1.0.229
+   Compiling serde_json v1.0.151
+   Compiling antt-matches v0.0.0 (/data/work/repo/antt/crates/antt-matches)
+   Compiling memchr v2.8.3
+   Compiling itoa v1.0.18
+   Compiling antt-elab v0.0.0 (/data/work/repo/antt/crates/antt-elab)
+   Compiling antt-meter v0.0.0 (/data/work/repo/antt/crates/antt-meter)
+   Compiling antt v0.0.0 (/data/work/repo/antt/crates/antt)
+   Compiling mimalloc v0.1.52 (/data/work/repo/rattle/bootstrap/image/for-antt)
+   Compiling num-traits v0.2.19
+   Compiling antt-appendvec v0.0.0 (/data/work/repo/antt/crates/antt-appendvec)
+   Compiling num-integer v0.1.47
+   Compiling antt-process-sys v0.0.0 (/data/work/repo/antt/crates/antt-process-sys)
+   Compiling antt-bytes v0.0.0 (/data/work/repo/antt/crates/antt-bytes)
+   Compiling antt-terms v0.0.0 (/data/work/repo/antt/crates/antt-terms)
+   Compiling num-bigint v0.4.6
+   Compiling antt-ide v0.0.0 (/data/work/repo/antt/crates/antt-ide)
+   Compiling antt-values v0.0.0 (/data/work/repo/antt/crates/antt-values)
+   Compiling antt-judge v0.0.0 (/data/work/repo/antt/kernels/judge)
+   Compiling antt-formats v0.0.0 (/data/work/repo/antt/crates/antt-formats)
+   Compiling antt-lsp v0.0.0 (/data/work/repo/antt/crates/antt-lsp)
+   Compiling antt-text v0.0.0 (/data/work/repo/antt/crates/antt-text)
+   Compiling antt-tree v0.0.0 (/data/work/repo/antt/crates/antt-tree)
+   Compiling antt-refiner v0.0.0 (/data/work/repo/antt/crates/antt-refiner)
+   Compiling antt-native v0.0.0 (/data/work/repo/antt/crates/antt-native)
+   Compiling antt-tactics v0.0.0 (/data/work/repo/antt/crates/antt-tactics)
+   Compiling antt-cli v0.0.0 (/data/work/repo/antt/crates/antt-cli)
+    Finished `release` profile [optimized] target(s) in 17m 10s
+compiler/backend/abi/tables/assembly/src/Print.antt: note: this answer rests on 3 native extension(s) enabled (--allow-native-ext, or the project file) (`antt report` has more, under `trust`)
+Stage 1
+syntax: 509 batches
+names: core
+names: os
+names: access
+names: global
+names: alloc
+names: heap
+names: std
+names: std_lemmas
+names: goal_lemmas
+names: limits
+names: base
+names: encoding
+names: stack
+names: mir
+names: memo
+names: walk
+names: pool
+names: parallel
+names: types
+names: foreign
+names: layout
+names: object
+names: assembler
+names: adapters
+names: runtime
+names: hosted
+names: table_listings
+names: table_linking
+names: recipes
+names: tables
+names: x64_refinement
+names: x64_backend
+names: wide_run
+names: machine
+names: x64
+names: x64_support
+names: parts
+names: x64_theory
+names: x64_performs
+names: x86_processor
+names: assembler_theory
+names: o3_interface
+names: ids
+names: wide_limits
+names: mid
+names: o3_graph
+names: link
+names: linux
+names: runtime_theory
+names: x64_linking
+names: codegen
+names: mir_library
+names: link_prune
+names: field_order
+names: syntax
+names: expansion
+names: traits
+names: resolve
+names: link_versions
+names: file_header
+names: compiler_source
+names: sparse_file
+names: body
+names: known
+names: borrowck
+names: files
+names: held
+names: typeck
+names: elaborate
+names: engine
+names: interpreter
+names: lower
+names: lang_items
+names: driver
+names: cli
+names: bootstrap
+MIR: 2679 batches
+skipped 12607 core::num::elementary::lanes::of_wide: mismatched types
+skipped 12783 core::num::elementary::narrow::_::exp_m1: a macro declares a variable outside a block
+skipped 12784 core::num::elementary::narrow::_::sinh: a macro declares a variable outside a block
+skipped 12785 core::num::elementary::narrow::_::cosh: a macro declares a variable outside a block
+skipped 12786 core::num::elementary::narrow::_::tanh: a macro declares a variable outside a block
+skipped 12787 core::num::elementary::narrow::_::ln: a macro declares a variable outside a block
+skipped 12788 core::num::elementary::narrow::_::log2: a macro declares a variable outside a block
+skipped 12789 core::num::elementary::narrow::_::log10: a macro declares a variable outside a block
+skipped 12790 core::num::elementary::narrow::_::ln_1p: a macro declares a variable outside a block
+skipped 12791 core::num::elementary::narrow::_::asinh: a macro declares a variable outside a block
+skipped 12792 core::num::elementary::narrow::_::acosh: a macro declares a variable outside a block
+skipped 12793 core::num::elementary::narrow::_::atanh: a macro declares a variable outside a block
+skipped 12794 core::num::elementary::narrow::_::sin: a macro declares a variable outside a block
+skipped 12795 core::num::elementary::narrow::_::cos: a macro declares a variable outside a block
+skipped 12796 core::num::elementary::narrow::_::tan: a macro declares a variable outside a block
+skipped 12797 core::num::elementary::narrow::_::asin: a macro declares a variable outside a block
+skipped 12798 core::num::elementary::narrow::_::acos: a macro declares a variable outside a block
+skipped 12799 core::num::elementary::narrow::_::atan: a macro declares a variable outside a block
+skipped 12800 core::num::elementary::narrow::_::cbrt: a macro declares a variable outside a block
+skipped 12810 core::num::elementary::narrow::_::atan2: a macro declares a variable outside a block
+skipped 12811 core::num::elementary::narrow::_::hypot: a macro declares a variable outside a block
+skipped 12812 core::num::elementary::narrow::any_power: a macro declares a variable outside a block
+skipped 12814 core::num::elementary::narrow::_::powf: a macro declares a variable outside a block
+skipped 12816 core::num::elementary::narrow::_::atan2_nearest: a macro declares a variable outside a block
+skipped 12817 core::num::elementary::narrow::_::hypot_nearest: a macro declares a variable outside a block
+skipped 12838 core::num::elementary::nearest::_::exp_nearest: a macro declares a variable outside a block
+skipped 12839 core::num::elementary::nearest::_::ln_nearest: a macro declares a variable outside a block
+skipped 12840 core::num::elementary::nearest::_::exp_m1_nearest: a macro declares a variable outside a block
+skipped 12841 core::num::elementary::nearest::_::ln_1p_nearest: a macro declares a variable outside a block
+skipped 12842 core::num::elementary::nearest::_::tanh_nearest: a macro declares a variable outside a block
+skipped 12843 core::num::elementary::nearest::_::atanh_nearest: a macro declares a variable outside a block
+skipped 12844 core::num::elementary::nearest::_::asin_nearest: a macro declares a variable outside a block
+skipped 12845 core::num::elementary::nearest::_::acos_nearest: a macro declares a variable outside a block
+skipped 12846 core::num::elementary::nearest::_::atan_nearest: a macro declares a variable outside a block
+skipped 12912 core::num::nonzero::casts::_: its header is refused
+skipped 12913 core::num::nonzero::casts::_::Error: its header is refused
+skipped 12914 core::num::nonzero::casts::_::try_from: its header is refused
+skipped 1446 core::any::outline::_: a bound stays undecided
+skipped 1447 core::any::outline::table: a bound is ambiguous
+skipped 1628 core::array::tuples::_: its header is refused
+skipped 1629 core::array::tuples::_::from: its header is refused
+skipped 1630 core::array::tuples::_: its header is refused
+skipped 1631 core::array::tuples::_::from: its header is refused
+skipped 1632 core::array::tuples::_: its header is refused
+skipped 1633 core::array::tuples::_::from: its header is refused
+skipped 1634 core::array::tuples::_: its header is refused
+skipped 1635 core::array::tuples::_::from: its header is refused
+skipped 1636 core::array::tuples::_: its header is refused
+skipped 1637 core::array::tuples::_::from: its header is refused
+skipped 1638 core::array::tuples::_: its header is refused
+skipped 1639 core::array::tuples::_::from: its header is refused
+skipped 1640 core::array::tuples::_: its header is refused
+skipped 1641 core::array::tuples::_::from: its header is refused
+skipped 1642 core::array::tuples::_: its header is refused
+skipped 1643 core::array::tuples::_::from: its header is refused
+skipped 1644 core::array::tuples::_: its header is refused
+skipped 1645 core::array::tuples::_::from: its header is refused
+skipped 1646 core::array::tuples::_: its header is refused
+skipped 1647 core::array::tuples::_::from: its header is refused
+skipped 1648 core::array::tuples::_: its header is refused
+skipped 1649 core::array::tuples::_::from: its header is refused
+skipped 1650 core::array::tuples::_: its header is refused
+skipped 1651 core::array::tuples::_::from: its header is refused
+skipped 1652 core::array::tuples::_: its header is refused
+skipped 1653 core::array::tuples::_::from: its header is refused
+skipped 1654 core::array::tuples::_: its header is refused
+skipped 1655 core::array::tuples::_::from: its header is refused
+skipped 1656 core::array::tuples::_: its header is refused
+skipped 1657 core::array::tuples::_::from: its header is refused
+skipped 1658 core::array::tuples::_: its header is refused
+skipped 1659 core::array::tuples::_::from: its header is refused
+skipped 1660 core::array::tuples::_: its header is refused
+skipped 1661 core::array::tuples::_::from: its header is refused
+skipped 1662 core::array::tuples::_: its header is refused
+skipped 1663 core::array::tuples::_::from: its header is refused
+skipped 1664 core::array::tuples::_: its header is refused
+skipped 1665 core::array::tuples::_::from: its header is refused
+skipped 1666 core::array::tuples::_: its header is refused
+skipped 1667 core::array::tuples::_::from: its header is refused
+skipped 1668 core::array::tuples::_: its header is refused
+skipped 1669 core::array::tuples::_::from: its header is refused
+skipped 1670 core::array::tuples::_: its header is refused
+skipped 1671 core::array::tuples::_::from: its header is refused
+skipped 1672 core::array::tuples::_: its header is refused
+skipped 1673 core::array::tuples::_::from: its header is refused
+skipped 1674 core::array::tuples::_: its header is refused
+skipped 1675 core::array::tuples::_::from: its header is refused
+skipped 17060 core::lang::rust::impls::_::eq: a bound doesn't hold
+skipped 17063 core::lang::rust::impls::_::partial_cmp: a bound doesn't hold
+skipped 17065 core::lang::rust::impls::_::cmp: a bound doesn't hold
+skipped 17067 core::lang::rust::impls::_::hash: a bound doesn't hold
+skipped 18618 alloc::object::calls::_::call_once: a `dyn` may be passed by value
+skipped 18627 alloc::object::calls::_::call_once: a `dyn` may be passed by value
+skipped 18636 alloc::object::calls::_::call_once: a `dyn` may be passed by value
+skipped 18645 alloc::object::calls::_::call_once: a `dyn` may be passed by value
+skipped 21630 std::env::strings::home_dir: no such method
+skipped 22709 std::fmt::targets::_::fmt: nothing to dereference
+skipped 22711 std::fmt::targets::_::fmt: nothing to dereference
+skipped 23235 std::fs::directory::_::next_entry: no such member
+skipped 24757 std::object::streams::_::read: elaboration wrote a body that isn't well formed
+skipped 24758 std::object::streams::_::read_to_end: elaboration wrote a body that isn't well formed
+skipped 24759 std::object::streams::_::read_to_string: elaboration wrote a body that isn't well formed
+skipped 24760 std::object::streams::_::read_exact: elaboration wrote a body that isn't well formed
+skipped 24761 std::object::streams::_::read_vectored: elaboration wrote a body that isn't well formed
+skipped 24769 std::object::streams::_::fill_buf: elaboration wrote a body that isn't well formed
+skipped 24770 std::object::streams::_::consume: elaboration wrote a body that isn't well formed
+skipped 24771 std::object::streams::_::read_until: elaboration wrote a body that isn't well formed
+skipped 24772 std::object::streams::_::skip_until: elaboration wrote a body that isn't well formed
+skipped 24773 std::object::streams::_::read_line: elaboration wrote a body that isn't well formed
+skipped 24781 std::object::streams::_::seek: elaboration wrote a body that isn't well formed
+skipped 24782 std::object::streams::_::rewind: elaboration wrote a body that isn't well formed
+skipped 24783 std::object::streams::_::stream_position: elaboration wrote a body that isn't well formed
+skipped 24784 std::object::streams::_::seek_relative: elaboration wrote a body that isn't well formed
+skipped 24791 std::object::streams::_::write: elaboration wrote a body that isn't well formed
+skipped 24792 std::object::streams::_::flush: elaboration wrote a body that isn't well formed
+skipped 24793 std::object::streams::_::write_all: elaboration wrote a body that isn't well formed
+skipped 24794 std::object::streams::_::write_vectored: elaboration wrote a body that isn't well formed
+skipped 24804 std::object::text::_::fmt: mismatched types
+skipped 24815 std::object::text::_::fmt: mismatched types
+skipped 24889 std::object::text::_::write_str: elaboration wrote a body that isn't well formed
+skipped 24890 std::object::text::_::write_char: elaboration wrote a body that isn't well formed
+skipped 25246 std::os::linux::select: elaboration wrote a body that isn't well formed
+skipped 25553 std::os::unix::ffi::_::as_bytes: no such method
+skipped 26459 std::thread::ending::LATE: control flow in a static or a pattern's constant
+skipped 28747 std::net::dns::exchange::ask: a move out of an array that has a drop
+skipped 2896 core::future::references::_::poll: no such method
+skipped 30010 std::os::unix::net::address::SocketAddrExt::from_abstract_name: its header is refused
+skipped 30013 std::os::unix::net::address::_::from_abstract_name: its header is refused
+skipped 30020 std::rc::object::counts::unproved::_::downcast: no such method
+skipped 30195 std::sync::arc::object::counts::unproved::_::downcast: no such method
+skipped 30285 std::targets::_::to_target: nothing to dereference
+skipped 30288 std::targets::_::to_target: nothing to dereference
+skipped 30297 std::targets::_::to_target: nothing to dereference
+skipped 30300 std::targets::_::to_target: nothing to dereference
+skipped 30303 std::targets::_::to_target: nothing to dereference
+skipped 30306 std::targets::_::to_target: nothing to dereference
+skipped 30309 std::targets::_::to_target: nothing to dereference
+skipped 3815 core::iter::traits::_::next: elaboration wrote a body that isn't well formed
+skipped 3816 core::iter::traits::_::size_hint: mismatched types
+skipped 3817 core::iter::traits::_::nth: elaboration wrote a body that isn't well formed
+skipped 3822 core::iter::traits::_::next_back: elaboration wrote a body that isn't well formed
+skipped 3823 core::iter::traits::_::nth_back: elaboration wrote a body that isn't well formed
+skipped 3827 core::iter::traits::_::len: mismatched types
+skipped 8607 core::option::deref::_::to_target: nothing to dereference
+skipped 8610 core::option::deref::_::to_target: nothing to dereference
+skipped 8622 core::option::deref::_::to_target: nothing to dereference
+survey: 9844 items
+survey: 1 items
+survey: 13 items
+survey: 49 items
+survey: 104 items
+survey: 233 items
+survey: 427 items
+survey: 783 items
+survey: 1525 items
+survey: 2213 items
+survey: 3075 items
+survey: 3802 items
+survey: 4386 items
+survey: 4735 items
+survey: 4949 items
+survey: 4830 items
+survey: 4445 items
+survey: 4288 items
+survey: 4033 items
+survey: 4016 items
+survey: 3885 items
+survey: 3602 items
+survey: 3172 items
+survey: 3058 items
+survey: 2987 items
+survey: 2908 items
+survey: 2449 items
+survey: 2052 items
+survey: 1645 items
+survey: 1312 items
+survey: 1010 items
+survey: 869 items
+survey: 664 items
+survey: 525 items
+survey: 402 items
+survey: 298 items
+survey: 202 items
+survey: 119 items
+survey: 82 items
+survey: 61 items
+survey: 33 items
+survey: 15 items
+survey: 3 items
+11 functions aren't compiled, and overflow if they are called; /data/work/repo/rattle/build/stage1/bootstrap.work/stubs lists them
+code: 418 pieces
+not compiled: core::num::_::mul_add
+not compiled: core::num::_::sqrt
+not compiled: core::num::casts::to_u128
+not compiled: core::num::floats::_::ceil
+not compiled: core::num::floats::_::floor
+not compiled: core::num::floats::_::round
+not compiled: core::num::floats::_::round_ties_even
+not compiled: core::num::floats::_::trunc
+not compiled: interpreter::language::floats::nearest
+not compiled: interpreter::language::operators::float_remainder
+Stage 2
+  core
+  os
+  access
+  global
+  alloc
+  heap
+  std
+  accepted
+  std_lemmas
+  goal_lemmas
+  limits
+  base
+  encoding
+  pool
+  parallel
+  antt
+  stack
+  mir
+  memo
+  walk
+  types
+  foreign
+  layout
+  object
+  assembler
+  adapters
+  runtime
+  hosted
+  table_listings
+  table_linking
+  recipes
+  tables
+  x64_refinement
+  x64_backend
+  wide_run
+  machine
+  x64
+  x64_support
+  parts
+  x64_theory
+  x64_performs
+  x86_processor
+  assembler_theory
+  o3_interface
+  ids
+  wide_limits
+  mid
+  o3_graph
+  link
+  linux
+  runtime_theory
+  x64_linking
+  codegen
+  mir_library
+  beside
+  x64_routines
+  assembly_theory
+  x64_assembly
+  assembled
+  evidence
+  lanes
+  image_theory
+  x64_asm
+  x64_assemble_theory
+  o3_bytes
+  wide_low
+  wide_x64_low
+  cells_theory
+  x64_layout_theory
+  o3_emission
+  refusal
+  image
+  bits_theory
+  support
+  low_func
+  abi_theory
+  x64_encode
+  x64_assemble
+  ids_func
+  block_order
+  equation
+  alloc_theory
+  low_pairs
+  x64_convention
+  x64_machine
+  x64_layout
+  hooks
+  o3_emit
+  equation_func
+  register_alloc
+  lanes_theory
+  mid_func
+  mid_flow
+  simplify_theory
+  mid_pairs
+  check_rename
+  check_reshape
+  lower_build
+  lower_theory
+  lower_kit
+  lower_ops
+  walk_theory
+  walk_rules
+  expand_theory
+  shallow
+  expand
+  idle_theory
+  counted_theory
+  loops
+  selected
+  select_base
+  lower_wordwise
+  vector_theory
+  vector
+  packs_theory
+  versions_theory
+  pipeline_theory
+  simplify
+  tails
+  assumed
+  columns_theory
+  columns
+  check_alloc
+  share
+  x64_halves
+  x64_double_theory
+  x64_double
+  x64_select_theory
+  x64_select
+  o3_passes
+  o3_given
+  o3_pipeline
+  o3_refinement
+  o3_tracking
+  o3_rules
+  o3_lanes
+  o3_words
+  o3_homes
+  to_mid
+  fallback
+  o3
+  profile
+  o3_worker
+  flat_ir
+  flat_stages
+  flat_machine
+  flat_rules
+  flat_emission
+  flat_sweeping
+  specializer_rules
+  specializer_passes
+  resume
+  inlined
+  recursion_outcome
+  recurred
+  folded
+  static_loads
+  base_slices
+  specializer
+  flat
+  rewrite
+  apply
+  pruned
+  pruning
+  specialized
+  specializing
+  one_thread
+  rewrite_theory
+  plain_atomics
+  mir_optimizer
+  recursion
+  backend
+  objects
+  field_order
+  syntax
+  expansion
+  traits
+  resolve
+  link_versions
+  link_prune
+  file_header
+  compiler_source
+  sparse_file
+  body
+  known
+  borrowck
+  files
+  held
+  typeck
+  elaborate
+  engine
+  interpreter
+  lower
+  lang_items
+  driver
+  cli
+  quote
+  drafts
+  statements
+  goals
+  logic_hashes
+  known_logic
+  derivation
+  descriptions
+  levels
+  proof_terms
+  validation
+  prover
+  rattle
+   Compiling libc v0.2.189
+   Compiling autocfg v1.5.0
+   Compiling serde_core v1.0.229
+   Compiling zmij v1.0.23
+   Compiling antt-matches v0.0.0 (/data/work/repo/rattle/build/cargo/image/antt/crates/antt-matches)
+   Compiling serde_json v1.0.151
+   Compiling memchr v2.8.3
+   Compiling itoa v1.0.18
+   Compiling antt-elab v0.0.0 (/data/work/repo/rattle/build/cargo/image/antt/crates/antt-elab)
+   Compiling antt-meter v0.0.0 (/data/work/repo/rattle/build/cargo/image/antt/crates/antt-meter)
+   Compiling num-traits v0.2.19
+   Compiling num-integer v0.1.47
+   Compiling antt-appendvec v0.0.0 (/data/work/repo/rattle/build/cargo/image/antt/crates/antt-appendvec)
+   Compiling antt-process-sys v0.0.0 (/data/work/repo/rattle/build/cargo/image/antt/crates/antt-process-sys)
+   Compiling antt-bytes v0.0.0 (/data/work/repo/rattle/build/cargo/image/antt/crates/antt-bytes)
+   Compiling antt-terms v0.0.0 (/data/work/repo/rattle/build/cargo/image/antt/crates/antt-terms)
+   Compiling num-bigint v0.4.6
+   Compiling antt-ide v0.0.0 (/data/work/repo/rattle/build/cargo/image/antt/crates/antt-ide)
+   Compiling antt-values v0.0.0 (/data/work/repo/rattle/build/cargo/image/antt/crates/antt-values)
+   Compiling antt-judge v0.0.0 (/data/work/repo/rattle/build/cargo/image/antt/kernels/judge)
+   Compiling antt-formats v0.0.0 (/data/work/repo/rattle/build/cargo/image/antt/crates/antt-formats)
+   Compiling antt-text v0.0.0 (/data/work/repo/rattle/build/cargo/image/antt/crates/antt-text)
+   Compiling antt-tree v0.0.0 (/data/work/repo/rattle/build/cargo/image/antt/crates/antt-tree)
+   Compiling antt-refiner v0.0.0 (/data/work/repo/rattle/build/cargo/image/antt/crates/antt-refiner)
+   Compiling antt-native v0.0.0 (/data/work/repo/rattle/build/cargo/image/antt/crates/antt-native)
+   Compiling antt-tactics v0.0.0 (/data/work/repo/rattle/build/cargo/image/antt/crates/antt-tactics)
+   Compiling antt-facade v0.0.0 (/data/work/repo/rattle/build/cargo/image)
+    Finished `release` profile [optimized] target(s) in 17m 16s
+Stage 3
+  core

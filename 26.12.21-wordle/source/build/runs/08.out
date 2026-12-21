@@ -1,0 +1,28 @@
+$ bazel build //tests/programs/wordle/scorer
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //tests/programs/wordle/scorer:scorer (1 packages loaded, 0 targets configured)
+Analyzing: target //tests/programs/wordle/scorer:scorer (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //tests/programs/wordle/scorer:scorer (1 packages loaded, 6 targets configured).
+[5 / 9] Checking the contracts of //tests/programs/wordle/scorer:scorer; 1s linux-sandbox ... (2 actions running)
+[6 / 9] Checking the contracts of //tests/programs/wordle/scorer:scorer; 2s linux-sandbox
+[7 / 9] [Prepa] Checking the theorem of //tests/programs/wordle/scorer:scorer
+[7 / 9] Checking the theorem of //tests/programs/wordle/scorer:scorer; 1s linux-sandbox
+ERROR: /data/work/repo/rattle/tests/programs/wordle/scorer/BUILD.bazel:4:15: Checking the theorem of //tests/programs/wordle/scorer:scorer failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //tests/programs/wordle/scorer:scorer) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name scorer --output bazel-out/k8-fastbuild/bin/tests/programs/wordle/scorer/scorer.theorem --threads 12 --logic-hashes ... (remaining 95 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: expected an expression, found `)` (note: the element of `Unit` is `tt`; there is no absurd pattern: name the argument and match on it with no case, `f zero i = elim i [ ]`; a function out of an empty type is `elim [ ]`)
+ --> tests/programs/wordle/scorer/proofs/Lib.antt:8:38
+  |
+8 | score-returns known = grind_qf only ()
+  |                                      ^
+
+found 1 error
+INFO: Found 1 target...
+Target //tests/programs/wordle/scorer:scorer failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 12.846s, Critical Path: 12.57s
+INFO: 8 processes: 2 internal, 6 linux-sandbox.
+ERROR: Build did NOT complete successfully

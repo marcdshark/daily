@@ -1,0 +1,13 @@
+# machine facts (host name and network addresses left out)
+kernel: Linux 6.12.122-fly  arch: x86_64
+cpu model: AMD EPYC
+logical cpus: 16
+avx2 in cpu flags: avx2
+memory (free -g):
+               total        used        free      shared  buff/cache   available
+Mem:              31           0          31           0           0          30
+disk of the work volume (df -h):
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/vdc         40G   18G   20G  48% /data
+os: Ubuntu 24.04.5 LTS
+gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0

@@ -1,0 +1,3 @@
+tests/programs/wordle/scorer/src/lib.rt:19:1
+error: `score` has goals that its tactic doesn't prove
+goal returns, line 23 : ⟦specs.Repeats g a result⟧ where g = args.g, a = args.a, result = pick.result ∷ (pick-2.result ∷ (pick-3.result ∷ (pick-4.result ∷ (pick-5.result ∷ []))))

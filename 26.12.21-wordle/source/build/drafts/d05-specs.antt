@@ -1,0 +1,38 @@
+-- Per letter, yellow plus green never exceeds how often the answer holds that letter.
+
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use
+    Bool, List, [], cond, eqb, false, ltb, true, ℕ, ◌∷◌, ◌≤◌
+
+abbrev pub holds : ℕ → List ℕ → Bool
+holds c [] = false
+holds c (x ∷ xs) = cond (eqb c x) true (holds c xs)
+
+abbrev pub tally : ℕ → List ℕ → ℕ
+tally c [] = 0
+tally c (x ∷ xs) = cond (eqb c x) (suc (tally c xs)) (tally c xs)
+
+-- Positions where the guess shows letter c and the colour is not grey.
+abbrev pub lit : ℕ → List ℕ → List ℕ → ℕ
+lit c [] r = 0
+lit c (x ∷ xs) [] = 0
+lit c (x ∷ xs) (k ∷ ks) = cond (eqb c x) (cond (eqb k 0) (lit c xs ks) (suc (lit c xs ks))) (lit c xs ks)
+
+-- The answer letter aj counts for c if it is c and the guess is not green there.
+abbrev pub ha : ℕ → ℕ → ℕ → ℕ
+ha c gj aj = cond (eqb c aj) (cond (eqb gj aj) 0 1) 0
+
+-- The guess letter gj counts for c if it is c and it is not green.
+abbrev pub hg : ℕ → ℕ → ℕ → ℕ
+hg c gj aj = cond (eqb c gj) (cond (eqb gj aj) 0 1) 0
+
+-- Green, else yellow while earlier non-green copies are fewer than the answer's unmatched copies, else grey.
+abbrev pub col : ℕ → ℕ → ℕ → ℕ → ℕ
+col gi ai nb na = cond (eqb gi ai) 2 (cond (ltb nb na) 1 0)
+
+-- What pick promises: green if the letters match, else yellow if the answer holds the letter anywhere.
+abbrev pub naive : ℕ → ℕ → List ℕ → ℕ
+naive c x a = cond (eqb c x) 2 (cond (holds c a) 1 0)
+
+abbrev pub Repeats : List ℕ → List ℕ → List ℕ → Type 0
+Repeats g a r = (c : ℕ) → lit c g r ≤ tally c a

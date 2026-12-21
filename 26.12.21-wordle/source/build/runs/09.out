@@ -1,0 +1,43 @@
+$ bazel build //tests/programs/wordle/scorer
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //tests/programs/wordle/scorer:scorer (1 packages loaded, 0 targets configured)
+Analyzing: target //tests/programs/wordle/scorer:scorer (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //tests/programs/wordle/scorer:scorer (1 packages loaded, 6 targets configured).
+[6 / 9] Checking the theorem of //tests/programs/wordle/scorer:scorer.tests; 1s linux-sandbox ... (2 actions running)
+[7 / 9] Checking the theorem of //tests/programs/wordle/scorer:scorer; 2s linux-sandbox
+ERROR: /data/work/repo/rattle/tests/programs/wordle/scorer/BUILD.bazel:4:15: Checking the theorem of //tests/programs/wordle/scorer:scorer failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //tests/programs/wordle/scorer:scorer) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name scorer --output bazel-out/k8-fastbuild/bin/tests/programs/wordle/scorer/scorer.theorem --threads 12 --logic-hashes ... (remaining 95 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `score` has goals that its tactic doesn't prove
+  --> tests/programs/wordle/scorer/src/lib.rt:64:1
+   |
+64 | pub fn score(g0: u8, g1: u8, g2: u8, g3: u8, g4: u8, a0: u8, a1: u8, a2: u8, a3: u8, a4: u8) -> [u8; 5]
+   | ^
+      this-call : ThisCall
+      args : { g0 : ℕ; g1 : ℕ; g2 : ℕ; g3 : ℕ; g4 : ℕ; a0 : ℕ; a1 : ℕ; a2 : ℕ; a3 : ℕ; a4 : ℕ; }
+      ranges : { g0 : args.g0 < (2 ^ 8); g1 : args.g1 < (2 ^ 8); g2 : args.g2 < (2 ^ 8); g3 : args.g3 < (2 ^ 8); g4 : args.g4 < (2 ^ 8); a0 : args.a0 < (2 ^ 8); a1 : args.a1 < (2 ^ 8); a2 : args.a2 < (2 ^ 8); a3 : args.a3 < (2 ^ 8); a4 : args.a4 < (2 ^ 8); }
+      p0 : { result : ℕ; ensures : { value : ⟦result ≡ specs.p0 g0 g1 g2 g3 g4 a0 a1 a2 a3 a4⟧ where g0 = args.g0, g1 = args.g1, g2 = args.g2, g3 = args.g3, g4 = args.g4, a0 = args.a0, a1 = args.a1, a2 = args.a2, a3 = args.a3, a4 = args.a4, result = p0.result; }; range : p0.result < (2 ^ 8); }
+      p1 : { result : ℕ; ensures : { value : ⟦result ≡ specs.p1 g0 g1 g2 g3 g4 a0 a1 a2 a3 a4⟧ where g0 = args.g0, g1 = args.g1, g2 = args.g2, g3 = args.g3, g4 = args.g4, a0 = args.a0, a1 = args.a1, a2 = args.a2, a3 = args.a3, a4 = args.a4, result = p1.result; }; range : p1.result < (2 ^ 8); }
+      p2 : { result : ℕ; ensures : { value : ⟦result ≡ specs.p2 g0 g1 g2 g3 g4 a0 a1 a2 a3 a4⟧ where g0 = args.g0, g1 = args.g1, g2 = args.g2, g3 = args.g3, g4 = args.g4, a0 = args.a0, a1 = args.a1, a2 = args.a2, a3 = args.a3, a4 = args.a4, result = p2.result; }; range : p2.result < (2 ^ 8); }
+      p3 : { result : ℕ; ensures : { value : ⟦result ≡ specs.p3 g0 g1 g2 g3 g4 a0 a1 a2 a3 a4⟧ where g0 = args.g0, g1 = args.g1, g2 = args.g2, g3 = args.g3, g4 = args.g4, a0 = args.a0, a1 = args.a1, a2 = args.a2, a3 = args.a3, a4 = args.a4, result = p3.result; }; range : p3.result < (2 ^ 8); }
+      p4 : { result : ℕ; ensures : { value : ⟦result ≡ specs.p4 g0 g1 g2 g3 g4 a0 a1 a2 a3 a4⟧ where g0 = args.g0, g1 = args.g1, g2 = args.g2, g3 = args.g3, g4 = args.g4, a0 = args.a0, a1 = args.a1, a2 = args.a2, a3 = args.a3, a4 = args.a4, result = p4.result; }; range : p4.result < (2 ^ 8); }
+    goal returns, line 67 : ⟦specs.Repeats [ g0, g1, g2, g3, g4 ] [ a0, a1, a2, a3, a4 ] result⟧ where g0 = args.g0, g1 = args.g1, g2 = args.g2, g3 = args.g3, g4 = args.g4, a0 = args.a0, a1 = args.a1, a2 = args.a2, a3 = args.a3, a4 = args.a4, result = p0.result ∷ (p1.result ∷ (p2.result ∷ (p3.result ∷ (p4.result ∷ []))))
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.scorer.crate.needs use score-returns-goal
+      pub score-returns {𝓁} : score-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      score-returns known = grind_qf
+
+found 1 error
+INFO: Found 1 target...
+Target //tests/programs/wordle/scorer:scorer failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 13.132s, Critical Path: 12.86s
+INFO: 3 processes: 5 action cache hit, 2 internal, 1 linux-sandbox.
+ERROR: Build did NOT complete successfully

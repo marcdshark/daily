@@ -1,0 +1,50 @@
+$ bazel build //tests/programs/wordle/scorer
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //tests/programs/wordle/scorer:scorer (1 packages loaded, 0 targets configured)
+Analyzing: target //tests/programs/wordle/scorer:scorer (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //tests/programs/wordle/scorer:scorer (1 packages loaded, 6 targets configured).
+[6 / 9] Checking the theorem of //tests/programs/wordle/scorer:scorer.tests; 1s linux-sandbox ... (2 actions running)
+[7 / 9] Checking the theorem of //tests/programs/wordle/scorer:scorer; 2s linux-sandbox
+ERROR: /data/work/repo/rattle/tests/programs/wordle/scorer/BUILD.bazel:4:15: Checking the theorem of //tests/programs/wordle/scorer:scorer failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //tests/programs/wordle/scorer:scorer) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name scorer --output bazel-out/k8-fastbuild/bin/tests/programs/wordle/scorer/scorer.theorem --threads 12 --logic-hashes ... (remaining 95 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `List` is not in scope: add `from RattleGenerated.Prelude use List`, or add `List` to a list of names from `RattleGenerated.Prelude` that is there (module `RattleGenerated.Prelude`, which a `use` line of this file names, has it, but no line brings it in)
+  --> tests/programs/wordle/scorer/proofs/Lib.antt:24:33
+   |
+24 | lit_cons : (c x k : ℕ) (xs ks : List ℕ) → lit c (x ∷ xs) (k ∷ ks) ≡ cond (eqb c x) (cond (eqb k 0) 0 1) 0 + lit c xs ks
+   |                                 ^^^^
+
+error: `∷` is not in scope; it is a name part of the operator `◌∷◌`, which module `RattleGenerated.Prelude` has but no `use` line brings in: add `from RattleGenerated.Prelude use ◌∷◌`
+  --> tests/programs/wordle/scorer/proofs/Lib.antt:24:52
+   |
+24 | lit_cons : (c x k : ℕ) (xs ks : List ℕ) → lit c (x ∷ xs) (k ∷ ks) ≡ cond (eqb c x) (cond (eqb k 0) 0 1) 0 + lit c xs ks
+   |                                                    ^
+
+error: `List` is not in scope: add `from RattleGenerated.Prelude use List`, or add `List` to a list of names from `RattleGenerated.Prelude` that is there (module `RattleGenerated.Prelude`, which a `use` line of this file names, has it, but no line brings it in)
+  --> tests/programs/wordle/scorer/proofs/Lib.antt:27:30
+   |
+27 | tally_cons : (c x : ℕ) (xs : List ℕ) → tally c (x ∷ xs) ≡ cond (eqb c x) 1 0 + tally c xs
+   |                              ^^^^
+
+error: `[]` is not in scope: add `from RattleGenerated.Prelude use []`, or add `[]` to a list of names from `RattleGenerated.Prelude` that is there (module `RattleGenerated.Prelude`, which a `use` line of this file names, has it, but no line brings it in) (note: `[ a, b ]` stands for `a ∷ b ∷ []`)
+  --> tests/programs/wordle/scorer/proofs/Lib.antt:30:90
+   |
+30 | lit5 : (c g0 g1 g2 g3 g4 a0 a1 a2 a3 a4 r0 r1 r2 r3 r4 : ℕ) → lit c [ g0, g1, g2, g3, g4 ] [ r0, r1, r2, r3, r4 ] ≡ cond (eqb c g0) (cond (eqb r0 0) 0 1) 0 + cond (eqb c g1) (cond (eqb r1 0) 0 1) 0 + cond (eqb c g2) (cond (eqb r2 0) 0 1) 0 + cond (eqb c g3) (cond (eqb r3 0) 0 1) 0 + cond (eqb c g4) (cond (eqb r4 0) 0 1) 0
+   |                                                                                          ^
+
+error: `[]` is not in scope: add `from RattleGenerated.Prelude use []`, or add `[]` to a list of names from `RattleGenerated.Prelude` that is there (module `RattleGenerated.Prelude`, which a `use` line of this file names, has it, but no line brings it in) (note: `[ a, b ]` stands for `a ∷ b ∷ []`)
+  --> tests/programs/wordle/scorer/proofs/Lib.antt:33:64
+   |
+33 | tally5 : (c a0 a1 a2 a3 a4 : ℕ) → tally c [ a0, a1, a2, a3, a4 ] ≡ cond (eqb c a0) 1 0 + cond (eqb c a1) 1 0 + cond (eqb c a2) 1 0 + cond (eqb c a3) 1 0 + cond (eqb c a4) 1 0
+   |                                                                ^
+
+found 5 errors
+INFO: Found 1 target...
+Target //tests/programs/wordle/scorer:scorer failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 7.179s, Critical Path: 6.94s
+INFO: 3 processes: 5 action cache hit, 2 internal, 1 linux-sandbox.
+ERROR: Build did NOT complete successfully

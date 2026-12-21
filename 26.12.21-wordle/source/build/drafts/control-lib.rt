@@ -1,0 +1,9 @@
+//! Control: one deliberately false ensures. A working prover must reject it.
+#![targets("x86_64-linux")]
+
+#[total]
+pub fn one() -> u8
+    ensures { result ≡ 2 }
+{
+    1
+}

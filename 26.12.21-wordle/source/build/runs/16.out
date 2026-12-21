@@ -1,0 +1,61 @@
+$ bazel build //tests/programs/wordle/scorer //tests/programs/wordle/app
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: 2 targets (2 packages loaded, 0 targets configured)
+Analyzing: 2 targets (2 packages loaded, 0 targets configured)
+
+INFO: Analyzed 2 targets (8 packages loaded, 1316 targets configured).
+[15 / 56] Checking the logic of //bazel:checked_linux_logic; 1s linux-sandbox ... (8 actions, 7 running)
+[22 / 56] Checking the logic of //bazel:checked_linux_logic; 2s linux-sandbox ... (6 actions running)
+[24 / 56] Checking the logic of //bazel:checked_linux_logic; 3s linux-sandbox ... (5 actions, 4 running)
+[26 / 56] Checking the contracts of //library/global:global; 5s linux-sandbox ... (4 actions running)
+[27 / 56] Checking the contracts of //library/os:os; 8s linux-sandbox ... (4 actions, 3 running)
+[27 / 56] Checking the contracts of //library/os:os; 10s linux-sandbox ... (6 actions running)
+[28 / 56] Running the interface step of //library/std:std; 8s linux-sandbox ... (8 actions running)
+[29 / 56] Running the interface step of //library/std:std; 9s linux-sandbox ... (7 actions running)
+[30 / 56] Running the interface step of //library/std:std; 11s linux-sandbox ... (6 actions running)
+[32 / 56] Running the interface step of //library/std:std; 13s linux-sandbox ... (5 actions running)
+[33 / 56] Running the interface step of //library/std:std; 17s linux-sandbox ... (6 actions, 4 running)
+[33 / 56] Running the interface step of //library/std:std; 19s linux-sandbox ... (7 actions running)
+[35 / 56] Running the interface step of //library/std:std; 21s linux-sandbox ... (6 actions running)
+[36 / 56] Running the interface step of //library/std:std; 23s linux-sandbox ... (5 actions running)
+[37 / 56] Running the interface step of //library/std:std; 24s linux-sandbox ... (5 actions running)
+[38 / 56] Running the interface step of //library/std:std; 26s linux-sandbox ... (5 actions, 4 running)
+[39 / 56] Running the interface step of //library/std:std; 27s linux-sandbox ... (4 actions running)
+[40 / 56] Running the interface step of //library/std:std; 29s linux-sandbox ... (6 actions, 3 running)
+[40 / 56] Running the interface step of //library/std:std; 30s linux-sandbox ... (6 actions running)
+[41 / 56] Running the interface step of //library/std:std; 36s linux-sandbox ... (5 actions running)
+[42 / 56] Checking the theorem of //library/alloc:alloc; 15s linux-sandbox ... (5 actions, 4 running)
+[43 / 56] Checking the theorem of //library/alloc:alloc; 16s linux-sandbox ... (4 actions running)
+[43 / 56] Checking the theorem of //library/alloc:alloc; 26s linux-sandbox ... (4 actions running)
+[44 / 56] Checking the theorem of //library/alloc:alloc; 28s linux-sandbox ... (4 actions, 3 running)
+[45 / 56] Checking the theorem of //library/alloc:alloc; 29s linux-sandbox ... (3 actions running)
+[46 / 56] Checking the theorem of //library/alloc:alloc; 31s linux-sandbox ... (2 actions running)
+[47 / 56] Checking the contracts of //library/std:std; 36s linux-sandbox ... (2 actions, 1 running)
+[47 / 56] Checking the contracts of //library/std:std; 37s linux-sandbox ... (2 actions running)
+[48 / 56] Checking the contracts of //library/std:std; 40s linux-sandbox
+[48 / 56] Checking the contracts of //library/std:std; 51s linux-sandbox
+[48 / 56] Checking the contracts of //library/std:std; 81s linux-sandbox
+[49 / 56] [Prepa] Checking the theorem of //tests/programs/wordle/app:app.tests ... (3 actions, 0 running)
+[49 / 56] Checking the theorem of //library/std:std; 1s linux-sandbox ... (3 actions running)
+[50 / 56] Checking the theorem of //library/std:std; 4s linux-sandbox ... (2 actions running)
+[51 / 56] Checking the theorem of //library/std:std; 15s linux-sandbox
+[51 / 56] Checking the theorem of //library/std:std; 26s linux-sandbox
+[51 / 56] Checking the theorem of //library/std:std; 56s linux-sandbox
+[51 / 56] Checking the theorem of //library/std:std; 116s linux-sandbox
+[51 / 56] Checking the theorem of //library/std:std; 176s linux-sandbox
+[51 / 56] Checking the theorem of //library/std:std; 236s linux-sandbox
+[51 / 56] Checking the theorem of //library/std:std; 296s linux-sandbox
+[51 / 56] Checking the theorem of //library/std:std; 356s linux-sandbox
+[51 / 56] Checking the theorem of //library/std:std; 416s linux-sandbox
+[52 / 56] [Prepa] Checking the typing of //library/std:std
+[52 / 56] Checking the typing of //library/std:std; 1s linux-sandbox ... (2 actions running)
+[52 / 56] Checking the typing of //library/std:std; 11s linux-sandbox ... (2 actions running)
+[53 / 56] Checking the typing of //library/std:std; 21s linux-sandbox ... (2 actions, 1 running)
+[55 / 56] Checking the typing of //library/std:std; 23s linux-sandbox
+[55 / 56] Checking the typing of //library/std:std; 32s linux-sandbox
+INFO: Found 2 targets...
+INFO: Elapsed time: 686.157s, Critical Path: 685.55s
+INFO: 48 processes: 8 action cache hit, 5 internal, 43 linux-sandbox.
+INFO: Build completed successfully, 48 total actions

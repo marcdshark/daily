@@ -1,0 +1,12 @@
+--- diff d02 d03 lib.rt
+20c20
+<     ensures { specs.Fair g a result }
+---
+>     ensures { specs.Repeats g a result }
+--- diff d02 d03 specs.antt
+25,26c25,26
+< abbrev pub Fair : List ℕ → List ℕ → List ℕ → Type 0
+< Fair g a r = (c : ℕ) → lit c g r ≤ tally c a
+---
+> abbrev pub Repeats : List ℕ → List ℕ → List ℕ → Type 0
+> Repeats g a r = (c : ℕ) → lit c g r ≤ tally c a

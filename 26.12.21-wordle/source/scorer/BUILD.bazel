@@ -1,0 +1,6 @@
+load("//bazel:rules.bzl", "rattle_library")
+
+# Core only: the scorer uses arrays, integers and bool, so Bazel proves core and the logic, not os/heap/alloc/std.
+rattle_library(
+    name = "scorer",
+)

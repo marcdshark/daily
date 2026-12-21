@@ -1,0 +1,20 @@
+stage-2 finish line (bootstrap.log): 668:Stage 3
+seen at 2026-12-19T20:59:01Z
+stage 0 start: 103:Stage 0  (timestamps: first date lines below)
+2026-12-19T17:00:50Z
+2026-12-19T17:01:20Z
+3afba12bb911d5190573d1c0f68495464d0339aaf7f8f4f2093ca90cd20c286c  /data/work/repo/rattle/build/stage2/rattle
+3afba12bb911d5190573d1c0f68495464d0339aaf7f8f4f2093ca90cd20c286c  /data/work/repo/rattle/build/rattle
+compiler: stage 2 used directly
+bootstrap stopped 2026-12-19T20:59:04Z; session 805; left running: 1 bazel procs
+-rwxr-xr-x 1 root root 133769472 Dec 19 20:59 /data/work/repo/rattle/build/rattle
+
+/data/work/repo/rattle/build/stage2:
+total 332476
+drwxr-xr-x  2 root root     32768 Dec 19 20:58 .
+drwxr-xr-x 12 root root      4096 Dec 19 20:59 ..
+-rw-r--r--  1 root root       200 Dec 19 20:08 abi_theory.codegen-interface
+-rw-r--r--  1 root root       279 Dec 19 20:08 abi_theory.interface
+-rw-r--r--  1 root root       344 Dec 19 20:08 abi_theory.object
+-rw-r--r--  1 root root       196 Dec 19 19:54 accepted.codegen-interface
+STAGE2_DONE

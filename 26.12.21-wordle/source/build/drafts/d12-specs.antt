@@ -1,0 +1,57 @@
+-- Per letter, yellow plus green never exceeds how often the answer holds that letter.
+
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use
+    Bool, List, [], cond, eqb, false, ltb, true, ℕ, ◌+◌, ◌∷◌, ◌≤◌
+
+abbrev pub holds : ℕ → List ℕ → Bool
+holds c [] = false
+holds c (x ∷ xs) = cond (eqb c x) true (holds c xs)
+
+abbrev pub tally : ℕ → List ℕ → ℕ
+tally c [] = 0
+tally c (x ∷ xs) = cond (eqb c x) (suc (tally c xs)) (tally c xs)
+
+-- Positions where the guess shows letter c and the colour is not grey.
+abbrev pub lit : ℕ → List ℕ → List ℕ → ℕ
+lit c [] r = 0
+lit c (x ∷ xs) [] = 0
+lit c (x ∷ xs) (k ∷ ks) = cond (eqb c x) (cond (eqb k 0) (lit c xs ks) (suc (lit c xs ks))) (lit c xs ks)
+
+-- The answer letter aj counts for c if it is c and the guess is not green there.
+abbrev pub ha : ℕ → ℕ → ℕ → ℕ
+ha c gj aj = cond (eqb c aj) (cond (eqb gj aj) 0 1) 0
+
+-- The guess letter gj counts for c if it is c and it is not green.
+abbrev pub hg : ℕ → ℕ → ℕ → ℕ
+hg c gj aj = cond (eqb c gj) (cond (eqb gj aj) 0 1) 0
+
+-- The guess letter gj is a green copy of c.
+abbrev pub green : ℕ → ℕ → ℕ → ℕ
+green c gj aj = cond (eqb c gj) (cond (eqb gj aj) 1 0) 0
+
+-- Green, else yellow while earlier non-green copies are fewer than the answer's unmatched copies, else grey.
+abbrev pub col : ℕ → ℕ → ℕ → ℕ → ℕ
+col gi ai nb na = cond (eqb gi ai) 2 (cond (ltb nb na) 1 0)
+
+abbrev pub p0 : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ
+p0 g0 g1 g2 g3 g4 a0 a1 a2 a3 a4 = col g0 a0 (0) (ha g0 g0 a0 + ha g0 g1 a1 + ha g0 g2 a2 + ha g0 g3 a3 + ha g0 g4 a4)
+
+abbrev pub p1 : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ
+p1 g0 g1 g2 g3 g4 a0 a1 a2 a3 a4 = col g1 a1 (hg g1 g0 a0) (ha g1 g0 a0 + ha g1 g1 a1 + ha g1 g2 a2 + ha g1 g3 a3 + ha g1 g4 a4)
+
+abbrev pub p2 : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ
+p2 g0 g1 g2 g3 g4 a0 a1 a2 a3 a4 = col g2 a2 (hg g2 g0 a0 + hg g2 g1 a1) (ha g2 g0 a0 + ha g2 g1 a1 + ha g2 g2 a2 + ha g2 g3 a3 + ha g2 g4 a4)
+
+abbrev pub p3 : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ
+p3 g0 g1 g2 g3 g4 a0 a1 a2 a3 a4 = col g3 a3 (hg g3 g0 a0 + hg g3 g1 a1 + hg g3 g2 a2) (ha g3 g0 a0 + ha g3 g1 a1 + ha g3 g2 a2 + ha g3 g3 a3 + ha g3 g4 a4)
+
+abbrev pub p4 : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ
+p4 g0 g1 g2 g3 g4 a0 a1 a2 a3 a4 = col g4 a4 (hg g4 g0 a0 + hg g4 g1 a1 + hg g4 g2 a2 + hg g4 g3 a3) (ha g4 g0 a0 + ha g4 g1 a1 + ha g4 g2 a2 + ha g4 g3 a3 + ha g4 g4 a4)
+
+-- What pick promises: green if the letters match, else yellow if the answer holds the letter anywhere.
+abbrev pub naive : ℕ → ℕ → List ℕ → ℕ
+naive c x a = cond (eqb c x) 2 (cond (holds c a) 1 0)
+
+abbrev pub Repeats : List ℕ → List ℕ → List ℕ → Type 0
+Repeats g a r = (c : ℕ) → lit c g r ≤ tally c a

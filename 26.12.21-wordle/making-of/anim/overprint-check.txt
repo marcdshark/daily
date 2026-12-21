@@ -1,0 +1,2 @@
+</style></head><body><pre id="res">frames 101 fail 0
+</pre></body></html>

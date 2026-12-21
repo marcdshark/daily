@@ -1,0 +1,32 @@
+== bazel version
+2026/12/19 20:10:07 Downloading https://releases.bazel.build/9.3.1/release/bazel-9.3.1-linux-x86_64...
+bazel 9.3.1
+== 2026-12-19T20:10:08Z query
+//tests/programs/wordle/scorer:scorer
+//tests/programs/wordle/scorer:scorer.dev
+//tests/programs/wordle/scorer:scorer.tests
+//tests/programs/wordle/scorer:scorer.tests.dev
+//tests/programs/wordle/scorer:scorer_files
+== 2026-12-19T20:10:15Z fetch
+INFO: Found 3 targets...
+INFO: Elapsed time: 11.056s, Critical Path: 0.00s
+INFO: 0 processes.
+INFO: Build completed successfully, 0 total actions
+INFO: All external dependencies for the requested targets fetched successfully.
+== 2026-12-19T20:10:27Z build antt + logic
+[272 / 276] Compiling Rust rlib antt_elab (543 files); 11s linux-sandbox
+[272 / 276] Compiling Rust rlib antt_elab (543 files); 41s linux-sandbox
+[272 / 276] Compiling Rust rlib antt_elab (543 files); 101s linux-sandbox
+[272 / 276] Compiling Rust rlib antt_elab (543 files); 161s linux-sandbox
+[273 / 276] [Prepa] Compiling Rust rlib antt_cli (3 files)
+[273 / 276] Compiling Rust rlib antt_cli (3 files); 1s linux-sandbox
+[273 / 276] Compiling Rust rlib antt_cli (3 files); 11s linux-sandbox
+[274 / 276] Compiling Rust bin antt (1 file); 1s linux-sandbox
+[275 / 276] [Prepa] runfiles for @@+antt_src+antt_src//:antt
+INFO: Build succeeded for only 1 of 2 top-level targets
+INFO: Found 2 targets...
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 401.814s, Critical Path: 400.02s
+INFO: 274 processes: 215 internal, 59 linux-sandbox.
+ERROR: Build did NOT complete successfully
+PREBUILD_EXIT=1 2026-12-19T20:17:08Z

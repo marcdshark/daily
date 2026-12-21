@@ -1,0 +1,31 @@
+$ bazel build //tests/programs/wordle/scorer
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //tests/programs/wordle/scorer:scorer (1 packages loaded, 0 targets configured)
+Analyzing: target //tests/programs/wordle/scorer:scorer (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //tests/programs/wordle/scorer:scorer (1 packages loaded, 6 targets configured).
+[6 / 9] Checking the theorem of //tests/programs/wordle/scorer:scorer.tests; 1s linux-sandbox ... (2 actions running)
+[7 / 9] Checking the theorem of //tests/programs/wordle/scorer:scorer; 3s linux-sandbox
+[8 / 9] [Prepa] Checking the typing of //tests/programs/wordle/scorer:scorer
+[8 / 9] Checking the typing of //tests/programs/wordle/scorer:scorer; 1s linux-sandbox
+INFO: Found 1 target...
+Target //tests/programs/wordle/scorer:scorer up-to-date:
+  bazel-bin/library/core/core.rtb
+  bazel-bin/tests/programs/wordle/scorer/scorer.rtb
+  bazel-bin/library/core/core.rts
+  bazel-bin/tests/programs/wordle/scorer/scorer.rts
+  bazel-bin/library/core/core.rtg
+  bazel-bin/tests/programs/wordle/scorer/scorer.rtg
+  bazel-bin/library/core/core.rto
+  bazel-bin/tests/programs/wordle/scorer/scorer.rto
+  bazel-bin/tests/programs/wordle/scorer/scorer.rti
+  bazel-bin/tests/programs/wordle/scorer/scorer.rtc
+  bazel-bin/library/core/core.tests.theorem
+  bazel-bin/library/core/core.typing
+  bazel-bin/tests/programs/wordle/scorer/scorer.tests.theorem
+  bazel-bin/tests/programs/wordle/scorer/scorer.typing
+INFO: Elapsed time: 10.054s, Critical Path: 9.82s
+INFO: 4 processes: 5 action cache hit, 1 internal, 3 linux-sandbox.
+INFO: Build completed successfully, 4 total actions

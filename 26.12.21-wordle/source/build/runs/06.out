@@ -1,0 +1,81 @@
+$ bazel build //tests/programs/wordle/scorer
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //tests/programs/wordle/scorer:scorer (1 packages loaded, 0 targets configured)
+Analyzing: target //tests/programs/wordle/scorer:scorer (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //tests/programs/wordle/scorer:scorer (1 packages loaded, 6 targets configured).
+[5 / 9] Checking the theorem of //tests/programs/wordle/scorer:scorer.tests; 1s linux-sandbox ... (2 actions running)
+[6 / 9] Checking the contracts of //tests/programs/wordle/scorer:scorer; 2s linux-sandbox
+[7 / 9] [Prepa] Checking the theorem of //tests/programs/wordle/scorer:scorer
+[7 / 9] Checking the theorem of //tests/programs/wordle/scorer:scorer; 1s linux-sandbox
+[7 / 9] Checking the theorem of //tests/programs/wordle/scorer:scorer; 11s linux-sandbox
+ERROR: /data/work/repo/rattle/tests/programs/wordle/scorer/BUILD.bazel:4:15: Checking the theorem of //tests/programs/wordle/scorer:scorer failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //tests/programs/wordle/scorer:scorer) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name scorer --output bazel-out/k8-fastbuild/bin/tests/programs/wordle/scorer/scorer.theorem --threads 12 --logic-hashes ... (remaining 95 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `score` has goals that its tactic doesn't prove
+  --> tests/programs/wordle/scorer/src/lib.rt:29:1
+   |
+29 | pub fn score(g0: u8, g1: u8, g2: u8, g3: u8, g4: u8, a0: u8, a1: u8, a2: u8, a3: u8, a4: u8) -> [u8; 5]
+   | ^
+      this-call : ThisCall
+      args : { g0 : ℕ; g1 : ℕ; g2 : ℕ; g3 : ℕ; g4 : ℕ; a0 : ℕ; a1 : ℕ; a2 : ℕ; a3 : ℕ; a4 : ℕ; }
+      ranges : { g0 : args.g0 < (2 ^ 8); g1 : args.g1 < (2 ^ 8); g2 : args.g2 < (2 ^ 8); g3 : args.g3 < (2 ^ 8); g4 : args.g4 < (2 ^ 8); a0 : args.a0 < (2 ^ 8); a1 : args.a1 < (2 ^ 8); a2 : args.a2 < (2 ^ 8); a3 : args.a3 < (2 ^ 8); a4 : args.a4 < (2 ^ 8); }
+      ha : { result : ℕ; ensures : { value : ⟦result ≡ specs.ha c gj aj⟧ where c = args.g0, gj = args.g0, aj = args.a0, result = ha.result; }; range : ha.result < (2 ^ 8); }
+      ha-2 : { result : ℕ; ensures : { value : ⟦result ≡ specs.ha c gj aj⟧ where c = args.g0, gj = args.g1, aj = args.a1, result = ha-2.result; }; range : ha-2.result < (2 ^ 8); }
+      ha-3 : { result : ℕ; ensures : { value : ⟦result ≡ specs.ha c gj aj⟧ where c = args.g0, gj = args.g2, aj = args.a2, result = ha-3.result; }; range : ha-3.result < (2 ^ 8); }
+      ha-4 : { result : ℕ; ensures : { value : ⟦result ≡ specs.ha c gj aj⟧ where c = args.g0, gj = args.g3, aj = args.a3, result = ha-4.result; }; range : ha-4.result < (2 ^ 8); }
+      ha-5 : { result : ℕ; ensures : { value : ⟦result ≡ specs.ha c gj aj⟧ where c = args.g0, gj = args.g4, aj = args.a4, result = ha-5.result; }; range : ha-5.result < (2 ^ 8); }
+      col-r0 : { result : ℕ; ensures : { value : ⟦result ≡ specs.col gi ai nb na⟧ where gi = args.g0, ai = args.a0, nb = 0, na = (((ha.result + ha-2.result) + ha-3.result) + ha-4.result) + ha-5.result, result = col-r0.result; }; range : col-r0.result < (2 ^ 8); }
+      hg : { result : ℕ; ensures : { value : ⟦result ≡ specs.hg c gj aj⟧ where c = args.g1, gj = args.g0, aj = args.a0, result = hg.result; }; range : hg.result < (2 ^ 8); }
+      ha-6 : { result : ℕ; ensures : { value : ⟦result ≡ specs.ha c gj aj⟧ where c = args.g1, gj = args.g0, aj = args.a0, result = ha-6.result; }; range : ha-6.result < (2 ^ 8); }
+      ha-7 : { result : ℕ; ensures : { value : ⟦result ≡ specs.ha c gj aj⟧ where c = args.g1, gj = args.g1, aj = args.a1, result = ha-7.result; }; range : ha-7.result < (2 ^ 8); }
+      ha-8 : { result : ℕ; ensures : { value : ⟦result ≡ specs.ha c gj aj⟧ where c = args.g1, gj = args.g2, aj = args.a2, result = ha-8.result; }; range : ha-8.result < (2 ^ 8); }
+      ha-9 : { result : ℕ; ensures : { value : ⟦result ≡ specs.ha c gj aj⟧ where c = args.g1, gj = args.g3, aj = args.a3, result = ha-9.result; }; range : ha-9.result < (2 ^ 8); }
+      ha-10 : { result : ℕ; ensures : { value : ⟦result ≡ specs.ha c gj aj⟧ where c = args.g1, gj = args.g4, aj = args.a4, result = ha-10.result; }; range : ha-10.result < (2 ^ 8); }
+      col-r1 : { result : ℕ; ensures : { value : ⟦result ≡ specs.col gi ai nb na⟧ where gi = args.g1, ai = args.a1, nb = hg.result, na = (((ha-6.result + ha-7.result) + ha-8.result) + ha-9.result) + ha-10.result, result = col-r1.result; }; range : col-r1.result < (2 ^ 8); }
+      hg-2 : { result : ℕ; ensures : { value : ⟦result ≡ specs.hg c gj aj⟧ where c = args.g2, gj = args.g0, aj = args.a0, result = hg-2.result; }; range : hg-2.result < (2 ^ 8); }
+      hg-3 : { result : ℕ; ensures : { value : ⟦result ≡ specs.hg c gj aj⟧ where c = args.g2, gj = args.g1, aj = args.a1, result = hg-3.result; }; range : hg-3.result < (2 ^ 8); }
+      ha-11 : { result : ℕ; ensures : { value : ⟦result ≡ specs.ha c gj aj⟧ where c = args.g2, gj = args.g0, aj = args.a0, result = ha-11.result; }; range : ha-11.result < (2 ^ 8); }
+      ha-12 : { result : ℕ; ensures : { value : ⟦result ≡ specs.ha c gj aj⟧ where c = args.g2, gj = args.g1, aj = args.a1, result = ha-12.result; }; range : ha-12.result < (2 ^ 8); }
+      ha-13 : { result : ℕ; ensures : { value : ⟦result ≡ specs.ha c gj aj⟧ where c = args.g2, gj = args.g2, aj = args.a2, result = ha-13.result; }; range : ha-13.result < (2 ^ 8); }
+      ha-14 : { result : ℕ; ensures : { value : ⟦result ≡ specs.ha c gj aj⟧ where c = args.g2, gj = args.g3, aj = args.a3, result = ha-14.result; }; range : ha-14.result < (2 ^ 8); }
+      ha-15 : { result : ℕ; ensures : { value : ⟦result ≡ specs.ha c gj aj⟧ where c = args.g2, gj = args.g4, aj = args.a4, result = ha-15.result; }; range : ha-15.result < (2 ^ 8); }
+      col-r2 : { result : ℕ; ensures : { value : ⟦result ≡ specs.col gi ai nb na⟧ where gi = args.g2, ai = args.a2, nb = hg-2.result + hg-3.result, na = (((ha-11.result + ha-12.result) + ha-13.result) + ha-14.result) + ha-15.result, result = col-r2.result; }; range : col-r2.result < (2 ^ 8); }
+      hg-4 : { result : ℕ; ensures : { value : ⟦result ≡ specs.hg c gj aj⟧ where c = args.g3, gj = args.g0, aj = args.a0, result = hg-4.result; }; range : hg-4.result < (2 ^ 8); }
+      hg-5 : { result : ℕ; ensures : { value : ⟦result ≡ specs.hg c gj aj⟧ where c = args.g3, gj = args.g1, aj = args.a1, result = hg-5.result; }; range : hg-5.result < (2 ^ 8); }
+      hg-6 : { result : ℕ; ensures : { value : ⟦result ≡ specs.hg c gj aj⟧ where c = args.g3, gj = args.g2, aj = args.a2, result = hg-6.result; }; range : hg-6.result < (2 ^ 8); }
+      ha-16 : { result : ℕ; ensures : { value : ⟦result ≡ specs.ha c gj aj⟧ where c = args.g3, gj = args.g0, aj = args.a0, result = ha-16.result; }; range : ha-16.result < (2 ^ 8); }
+      ha-17 : { result : ℕ; ensures : { value : ⟦result ≡ specs.ha c gj aj⟧ where c = args.g3, gj = args.g1, aj = args.a1, result = ha-17.result; }; range : ha-17.result < (2 ^ 8); }
+      ha-18 : { result : ℕ; ensures : { value : ⟦result ≡ specs.ha c gj aj⟧ where c = args.g3, gj = args.g2, aj = args.a2, result = ha-18.result; }; range : ha-18.result < (2 ^ 8); }
+      ha-19 : { result : ℕ; ensures : { value : ⟦result ≡ specs.ha c gj aj⟧ where c = args.g3, gj = args.g3, aj = args.a3, result = ha-19.result; }; range : ha-19.result < (2 ^ 8); }
+      ha-20 : { result : ℕ; ensures : { value : ⟦result ≡ specs.ha c gj aj⟧ where c = args.g3, gj = args.g4, aj = args.a4, result = ha-20.result; }; range : ha-20.result < (2 ^ 8); }
+      col-r3 : { result : ℕ; ensures : { value : ⟦result ≡ specs.col gi ai nb na⟧ where gi = args.g3, ai = args.a3, nb = (hg-4.result + hg-5.result) + hg-6.result, na = (((ha-16.result + ha-17.result) + ha-18.result) + ha-19.result) + ha-20.result, result = col-r3.result; }; range : col-r3.result < (2 ^ 8); }
+      hg-7 : { result : ℕ; ensures : { value : ⟦result ≡ specs.hg c gj aj⟧ where c = args.g4, gj = args.g0, aj = args.a0, result = hg-7.result; }; range : hg-7.result < (2 ^ 8); }
+      hg-8 : { result : ℕ; ensures : { value : ⟦result ≡ specs.hg c gj aj⟧ where c = args.g4, gj = args.g1, aj = args.a1, result = hg-8.result; }; range : hg-8.result < (2 ^ 8); }
+      hg-9 : { result : ℕ; ensures : { value : ⟦result ≡ specs.hg c gj aj⟧ where c = args.g4, gj = args.g2, aj = args.a2, result = hg-9.result; }; range : hg-9.result < (2 ^ 8); }
+      hg-10 : { result : ℕ; ensures : { value : ⟦result ≡ specs.hg c gj aj⟧ where c = args.g4, gj = args.g3, aj = args.a3, result = hg-10.result; }; range : hg-10.result < (2 ^ 8); }
+      ha-21 : { result : ℕ; ensures : { value : ⟦result ≡ specs.ha c gj aj⟧ where c = args.g4, gj = args.g0, aj = args.a0, result = ha-21.result; }; range : ha-21.result < (2 ^ 8); }
+      ha-22 : { result : ℕ; ensures : { value : ⟦result ≡ specs.ha c gj aj⟧ where c = args.g4, gj = args.g1, aj = args.a1, result = ha-22.result; }; range : ha-22.result < (2 ^ 8); }
+      ha-23 : { result : ℕ; ensures : { value : ⟦result ≡ specs.ha c gj aj⟧ where c = args.g4, gj = args.g2, aj = args.a2, result = ha-23.result; }; range : ha-23.result < (2 ^ 8); }
+      ha-24 : { result : ℕ; ensures : { value : ⟦result ≡ specs.ha c gj aj⟧ where c = args.g4, gj = args.g3, aj = args.a3, result = ha-24.result; }; range : ha-24.result < (2 ^ 8); }
+      ha-25 : { result : ℕ; ensures : { value : ⟦result ≡ specs.ha c gj aj⟧ where c = args.g4, gj = args.g4, aj = args.a4, result = ha-25.result; }; range : ha-25.result < (2 ^ 8); }
+      col-r4 : { result : ℕ; ensures : { value : ⟦result ≡ specs.col gi ai nb na⟧ where gi = args.g4, ai = args.a4, nb = ((hg-7.result + hg-8.result) + hg-9.result) + hg-10.result, na = (((ha-21.result + ha-22.result) + ha-23.result) + ha-24.result) + ha-25.result, result = col-r4.result; }; range : col-r4.result < (2 ^ 8); }
+    goal returns, line 37 : ⟦specs.Repeats [ g0, g1, g2, g3, g4 ] [ a0, a1, a2, a3, a4 ] result⟧ where g0 = args.g0, g1 = args.g1, g2 = args.g2, g3 = args.g3, g4 = args.g4, a0 = args.a0, a1 = args.a1, a2 = args.a2, a3 = args.a3, a4 = args.a4, result = col-r0.result ∷ (col-r1.result ∷ (col-r2.result ∷ (col-r3.result ∷ (col-r4.result ∷ []))))
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.scorer.crate.needs use score-returns-goal
+      pub score-returns {𝓁} : score-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      score-returns known = grind_qf
+
+found 1 error
+INFO: Found 1 target...
+Target //tests/programs/wordle/scorer:scorer failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 20.197s, Critical Path: 19.79s
+INFO: 8 processes: 2 internal, 6 linux-sandbox.
+ERROR: Build did NOT complete successfully

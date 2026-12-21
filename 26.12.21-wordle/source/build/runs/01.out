@@ -1,0 +1,66 @@
+$ bazel build //tests/programs/wordle/control
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //tests/programs/wordle/control:control (1 packages loaded, 0 targets configured)
+Analyzing: target //tests/programs/wordle/control:control (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //tests/programs/wordle/control:control (2 packages loaded, 1396 targets configured).
+[2 / 19] Running the bodies step of //library/core:core; 1s linux-sandbox ... (3 actions running)
+[3 / 19] Running the bodies step of //library/core:core; 10s linux-sandbox ... (3 actions, 2 running)
+[3 / 19] Running the bodies step of //library/core:core; 12s linux-sandbox ... (4 actions running)
+[3 / 19] Running the bodies step of //library/core:core; 22s linux-sandbox ... (4 actions running)
+[4 / 19] Running the bodies step of //library/core:core; 27s linux-sandbox ... (3 actions running)
+[5 / 19] Running the interface step of //library/core:core; 35s linux-sandbox ... (3 actions, 2 running)
+[5 / 19] Running the interface step of //library/core:core; 36s linux-sandbox ... (3 actions running)
+[5 / 19] Running the interface step of //library/core:core; 46s linux-sandbox ... (3 actions running)
+[6 / 19] Checking the contracts of //library/core:core; 38s linux-sandbox ... (3 actions, 2 running)
+[12 / 19] Checking the contracts of //library/core:core; 40s linux-sandbox
+[12 / 19] Checking the contracts of //library/core:core; 49s linux-sandbox
+[12 / 19] Checking the contracts of //library/core:core; 79s linux-sandbox
+[12 / 19] Checking the contracts of //library/core:core; 139s linux-sandbox
+[13 / 19] [Prepa] Checking the contracts of //tests/programs/wordle/control:control ... (2 actions, 0 running)
+[13 / 19] Checking the contracts of //tests/programs/wordle/control:control; 1s linux-sandbox ... (3 actions running)
+[14 / 19] Checking the contracts of //tests/programs/wordle/control:control; 2s linux-sandbox ... (2 actions running)
+[15 / 19] Checking the theorem of //library/core:core; 5s linux-sandbox ... (2 actions, 1 running)
+[15 / 19] Checking the theorem of //library/core:core; 7s linux-sandbox ... (2 actions running)
+ERROR: /data/work/repo/rattle/tests/programs/wordle/control/BUILD.bazel:3:15: Checking the theorem of //tests/programs/wordle/control:control failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //tests/programs/wordle/control:control) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name control --output bazel-out/k8-fastbuild/bin/tests/programs/wordle/control/control.theorem --threads 12 --logic-hashes ... (remaining 95 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `one` has goals that its tactic doesn't prove
+ --> tests/programs/wordle/control/src/lib.rt:5:1
+  |
+5 | pub fn one() -> u8
+  | ^
+      this-call : ThisCall
+    goal returns, line 8 : ⟦result ≡ 2⟧ where result = 1
+      -- change the statement, or bring in a hypothesis that makes it hold — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.control.contracts.one-ensures-as-written {𝓁} record {} known.this-call 1`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.control.crate.needs use one-returns-goal
+      pub one-returns {𝓁} : one-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      one-returns known = grind_qf
+
+found 1 error
+[17 / 19] Checking the theorem of //library/core:core; 12s linux-sandbox
+[17 / 19] Checking the theorem of //library/core:core; 23s linux-sandbox
+[17 / 19] Checking the theorem of //library/core:core; 53s linux-sandbox
+[17 / 19] Checking the theorem of //library/core:core; 113s linux-sandbox
+[17 / 19] Checking the theorem of //library/core:core; 173s linux-sandbox
+[17 / 19] Checking the theorem of //library/core:core; 233s linux-sandbox
+[17 / 19] Checking the theorem of //library/core:core; 293s linux-sandbox
+[17 / 19] Checking the theorem of //library/core:core; 353s linux-sandbox
+[17 / 19] Checking the theorem of //library/core:core; 413s linux-sandbox
+[18 / 19] [Prepa] Checking the typing of //library/core:core
+[18 / 19] Checking the typing of //library/core:core; 1s linux-sandbox
+[18 / 19] Checking the typing of //library/core:core; 11s linux-sandbox
+INFO: Found 1 target...
+Target //tests/programs/wordle/control:control failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 626.389s, Critical Path: 625.71s
+INFO: 18 processes: 3 internal, 15 linux-sandbox.
+ERROR: Build did NOT complete successfully

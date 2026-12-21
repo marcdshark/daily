@@ -1,0 +1,20 @@
+total 3504
+drwxr-xr-x 6 - -    4096 2026-12-19 21:41 .
+drwxr-xr-x 5 - -    4096 2026-12-19 21:41 ..
+-r-xr-xr-x 1 - -  255238 2026-12-19 21:39 scorer.contracts
+-r-xr-xr-x 1 - -   36035 2026-12-19 21:39 scorer.contracts.below
+dr-xr-xr-x 2 - -    4096 2026-12-19 21:39 scorer.contracts.cache
+-r-xr-xr-x 1 - -   36063 2026-12-19 21:39 scorer.contracts.layouts
+-r-xr-xr-x 1 - -   36640 2026-12-19 21:39 scorer.contracts.records
+-r-xr-xr-x 1 - -    3849 2026-12-19 21:36 scorer.rtb
+-r-xr-xr-x 1 - -     168 2026-12-19 21:36 scorer.rtc
+-r-xr-xr-x 1 - -     299 2026-12-19 21:36 scorer.rtg
+-r-xr-xr-x 1 - -     425 2026-12-19 21:36 scorer.rti
+-r-xr-xr-x 1 - -    8955 2026-12-19 21:36 scorer.rto
+-r-xr-xr-x 1 - -    6805 2026-12-19 21:36 scorer.rts
+-r-xr-xr-x 1 - -       0 2026-12-19 21:40 scorer.tests.theorem
+dr-xr-xr-x 2 - -    4096 2026-12-19 21:40 scorer.tests.theorem.cache
+-r-xr-xr-x 1 - - 1487374 2026-12-19 21:41 scorer.theorem
+dr-xr-xr-x 2 - -    4096 2026-12-19 21:41 scorer.theorem.cache
+-r-xr-xr-x 1 - - 1666750 2026-12-19 21:41 scorer.typing
+dr-xr-xr-x 2 - -    4096 2026-12-19 21:41 scorer.typing.cache

@@ -1,0 +1,29 @@
+$ bazel build //tests/programs/wordle/scorer
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //tests/programs/wordle/scorer:scorer (1 packages loaded, 0 targets configured)
+Analyzing: target //tests/programs/wordle/scorer:scorer (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //tests/programs/wordle/scorer:scorer (1 packages loaded, 6 targets configured).
+[5 / 9] Checking the theorem of //tests/programs/wordle/scorer:scorer.tests; 1s linux-sandbox ... (2 actions running)
+[6 / 9] Checking the contracts of //tests/programs/wordle/scorer:scorer; 2s linux-sandbox
+[7 / 9] [Prepa] Checking the theorem of //tests/programs/wordle/scorer:scorer
+[7 / 9] Checking the theorem of //tests/programs/wordle/scorer:scorer; 1s linux-sandbox
+ERROR: /data/work/repo/rattle/tests/programs/wordle/scorer/BUILD.bazel:4:15: Checking the theorem of //tests/programs/wordle/scorer:scorer failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //tests/programs/wordle/scorer:scorer) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name scorer --output bazel-out/k8-fastbuild/bin/tests/programs/wordle/scorer/scorer.theorem --threads 12 --logic-hashes ... (remaining 95 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: prove a part of the goal as a lemma of its own, with fewer hypotheses in reach
+  --> tests/programs/wordle/scorer/proofs/Lib.antt:44:25
+   |
+44 | score-returns known c = grind_qf only (known.p0.ensures.value, known.p1.ensures.value, known.p2.ensures.value, known.p3.ensures.value, known.p4.ensures.value, pos0 c known.args.g0 known.args.g1 known.args.g2 known.args.g3 known.args.g4 known.args.a0 known.args.a1 known.args.a2 known.args.a3 known.args.a4, pos1 c known.args.g0 known.args.g1 known.args.g2 known.args.g3 known.args.g4 known.args.a0 known.args.a1 known.args.a2 known.args.a3 known.args.a4, pos2 c known.args.g0 known.args.g1 known.args.g2 known.args.g3 known.args.g4 known.args.a0 known.args.a1 known.args.a2 known.args.a3 known.args.a4, pos3 c known.args.g0 known.args.g1 known.args.g2 known.args.g3 known.args.g4 known.args.a0 known.args.a1 known.args.a2 known.args.a3 known.args.a4, pos4 c known.args.g0 known.args.g1 known.args.g2 known.args.g3 known.args.g4 known.args.a0 known.args.a1 known.args.a2 known.args.a3 known.args.a4, split c known.args.g0 known.args.a0, split c known.args.g1 known.args.a1, split c known.args.g2 known.args.a2, split c known.args.g3 known.args.a3, split c known.args.g4 known.args.a4, hg_le c known.args.g0 known.args.a0, hg_le c known.args.g1 known.args.a1, hg_le c known.args.g2 known.args.a2, hg_le c known.args.g3 known.args.a3, hg_le c known.args.g4 known.args.a4, yb (hg c known.args.g0 known.args.a0) (hg c known.args.g1 known.args.a1) (hg c known.args.g2 known.args.a2) (hg c known.args.g3 known.args.a3) (hg c known.args.g4 known.args.a4) (ha c known.args.g0 known.args.a0 + ha c known.args.g1 known.args.a1 + ha c known.args.g2 known.args.a2 + ha c known.args.g3 known.args.a3 + ha c known.args.g4 known.args.a4) (hg_le c known.args.g0 known.args.a0) (hg_le c known.args.g1 known.args.a1) (hg_le c known.args.g2 known.args.a2) (hg_le c known.args.g3 known.args.a3) (hg_le c known.args.g4 known.args.a4))
+   |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      `grind_qf` stopped at its own limit of 4000000 steps (`steps n` at the end of a call of `grind_qf` sets it, up to 12800000), so the goal may hold
+
+found 1 error
+INFO: Found 1 target...
+Target //tests/programs/wordle/scorer:scorer failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 15.372s, Critical Path: 15.14s
+INFO: 4 processes: 4 action cache hit, 2 internal, 2 linux-sandbox.
+ERROR: Build did NOT complete successfully

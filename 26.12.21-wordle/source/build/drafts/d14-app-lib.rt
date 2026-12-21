@@ -1,0 +1,68 @@
+//! Scores one Wordle guess against one answer. 0 grey, 1 yellow, 2 green.
+#![targets("x86_64-linux")]
+
+/// 1 if the answer letter aj is c and the guess letter gj is not already green there.
+#[total]
+fn ha(c: u8, gj: u8, aj: u8) -> u8
+    ensures { result ≡ specs.ha c gj aj }
+{
+    if c == aj && gj != aj { 1 } else { 0 }
+}
+
+/// 1 if the guess letter gj is c and it is not green.
+#[total]
+fn hg(c: u8, gj: u8, aj: u8) -> u8
+    ensures { result ≡ specs.hg c gj aj }
+{
+    if c == gj && gj != aj { 1 } else { 0 }
+}
+
+/// green, else yellow while earlier non-green copies (nb) are fewer than the answer's unmatched copies (na), else grey.
+#[total]
+fn col(gi: u8, ai: u8, nb: u8, na: u8) -> u8
+    ensures { result ≡ specs.col gi ai nb na }
+{
+    if gi == ai { 2 } else if nb < na { 1 } else { 0 }
+}
+
+#[total]
+fn p0(g0: u8, g1: u8, g2: u8, g3: u8, g4: u8, a0: u8, a1: u8, a2: u8, a3: u8, a4: u8) -> u8
+    ensures { result ≡ specs.p0 g0 g1 g2 g3 g4 a0 a1 a2 a3 a4 }
+{
+    col(g0, a0, 0, ha(g0, g0, a0) + ha(g0, g1, a1) + ha(g0, g2, a2) + ha(g0, g3, a3) + ha(g0, g4, a4))
+}
+
+#[total]
+fn p1(g0: u8, g1: u8, g2: u8, g3: u8, g4: u8, a0: u8, a1: u8, a2: u8, a3: u8, a4: u8) -> u8
+    ensures { result ≡ specs.p1 g0 g1 g2 g3 g4 a0 a1 a2 a3 a4 }
+{
+    col(g1, a1, hg(g1, g0, a0), ha(g1, g0, a0) + ha(g1, g1, a1) + ha(g1, g2, a2) + ha(g1, g3, a3) + ha(g1, g4, a4))
+}
+
+#[total]
+fn p2(g0: u8, g1: u8, g2: u8, g3: u8, g4: u8, a0: u8, a1: u8, a2: u8, a3: u8, a4: u8) -> u8
+    ensures { result ≡ specs.p2 g0 g1 g2 g3 g4 a0 a1 a2 a3 a4 }
+{
+    col(g2, a2, hg(g2, g0, a0) + hg(g2, g1, a1), ha(g2, g0, a0) + ha(g2, g1, a1) + ha(g2, g2, a2) + ha(g2, g3, a3) + ha(g2, g4, a4))
+}
+
+#[total]
+fn p3(g0: u8, g1: u8, g2: u8, g3: u8, g4: u8, a0: u8, a1: u8, a2: u8, a3: u8, a4: u8) -> u8
+    ensures { result ≡ specs.p3 g0 g1 g2 g3 g4 a0 a1 a2 a3 a4 }
+{
+    col(g3, a3, hg(g3, g0, a0) + hg(g3, g1, a1) + hg(g3, g2, a2), ha(g3, g0, a0) + ha(g3, g1, a1) + ha(g3, g2, a2) + ha(g3, g3, a3) + ha(g3, g4, a4))
+}
+
+#[total]
+fn p4(g0: u8, g1: u8, g2: u8, g3: u8, g4: u8, a0: u8, a1: u8, a2: u8, a3: u8, a4: u8) -> u8
+    ensures { result ≡ specs.p4 g0 g1 g2 g3 g4 a0 a1 a2 a3 a4 }
+{
+    col(g4, a4, hg(g4, g0, a0) + hg(g4, g1, a1) + hg(g4, g2, a2) + hg(g4, g3, a3), ha(g4, g0, a0) + ha(g4, g1, a1) + ha(g4, g2, a2) + ha(g4, g3, a3) + ha(g4, g4, a4))
+}
+
+#[total]
+pub fn score(g0: u8, g1: u8, g2: u8, g3: u8, g4: u8, a0: u8, a1: u8, a2: u8, a3: u8, a4: u8) -> [u8; 5]
+    ensures { specs.Repeats [ g0, g1, g2, g3, g4 ] [ a0, a1, a2, a3, a4 ] result }
+{
+    [p0(g0, g1, g2, g3, g4, a0, a1, a2, a3, a4), p1(g0, g1, g2, g3, g4, a0, a1, a2, a3, a4), p2(g0, g1, g2, g3, g4, a0, a1, a2, a3, a4), p3(g0, g1, g2, g3, g4, a0, a1, a2, a3, a4), p4(g0, g1, g2, g3, g4, a0, a1, a2, a3, a4)]
+}

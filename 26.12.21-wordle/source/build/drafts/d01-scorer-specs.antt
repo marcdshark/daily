@@ -1,0 +1,23 @@
+-- Per letter, yellow plus green never exceeds how often the answer holds that letter.
+
+from Prim.Native.Nat use ℕ, suc, ◌≤◌
+from native.Bool use eqb
+from std.Bool use Bool, cond, true, false
+from std.List use List, [], ◌∷◌
+
+abbrev pub holds : ℕ → List ℕ → Bool
+holds c [] = false
+holds c (x ∷ xs) = cond (eqb c x) true (holds c xs)
+
+abbrev pub tally : ℕ → List ℕ → ℕ
+tally c [] = 0
+tally c (x ∷ xs) = cond (eqb c x) (suc (tally c xs)) (tally c xs)
+
+-- Positions where the guess shows letter c and the colour is not grey.
+abbrev pub lit : ℕ → List ℕ → List ℕ → ℕ
+lit c [] r = 0
+lit c (x ∷ xs) [] = 0
+lit c (x ∷ xs) (k ∷ ks) = cond (eqb c x) (cond (eqb k 0) (lit c xs ks) (suc (lit c xs ks))) (lit c xs ks)
+
+abbrev pub Fair : List ℕ → List ℕ → List ℕ → Type 0
+Fair g a r = (c : ℕ) → lit c g r ≤ tally c a

@@ -1,0 +1,24 @@
+//! Scores one Wordle guess against one answer. 0 grey, 1 yellow, 2 green.
+#![targets("x86_64-linux")]
+
+#[total]
+fn has(c: u8, a: [u8; 5]) -> bool
+    ensures { result ≡ specs.holds c a }
+{
+    a[0] == c || a[1] == c || a[2] == c || a[3] == c || a[4] == c
+}
+
+#[total]
+fn pick(c: u8, x: u8, a: [u8; 5]) -> u8
+    ensures { result ≡ specs.naive c x a }
+{
+    if c == x { 2 } else if has(c, a) { 1 } else { 0 }
+}
+
+#[total]
+pub fn score(g: [u8; 5], a: [u8; 5]) -> [u8; 5]
+    ensures { specs.Fair g a result }
+{
+    [pick(g[0], a[0], a), pick(g[1], a[1], a), pick(g[2], a[2], a),
+     pick(g[3], a[3], a), pick(g[4], a[4], a)]
+}

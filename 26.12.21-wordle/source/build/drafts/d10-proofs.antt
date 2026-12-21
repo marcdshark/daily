@@ -1,0 +1,8 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
+from Rattle.scorer.crate.needs use score-returns-goal
+
+pub score-returns {𝓁} : score-returns-goal {𝓁}
+score-returns known c = grind_qf only (known.p0.ensures.value, known.p1.ensures.value, known.p2.ensures.value, known.p3.ensures.value, known.p4.ensures.value) steps 12800000
