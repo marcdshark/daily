@@ -1,0 +1,8 @@
+html,body{margin:0;background:#0b0b0b;height:100%;}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font:14px -apple-system,sans-serif;color:#ccc}
+canvas{height:calc(100vh - 70px);width:auto;aspect-ratio:1080/1350;box-shadow:0 10px 60px rgba(0,0,0,.6)}
+body.still canvas{height:auto;width:1080px}
+body.still{display:block}
+.bar{display:flex;gap:12px;align-items:center}
+.bar input{width:420px}
+.bar button{background:#fff;border:0;border-radius:20px;padding:8px 16px;font-weight:600;cursor:pointer}

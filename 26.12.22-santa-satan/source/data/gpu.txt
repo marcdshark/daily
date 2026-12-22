@@ -1,0 +1,2 @@
+name, memory.total [MiB], driver_version, compute_cap
+NVIDIA H100 NVL, 95830 MiB, 570.195.03, 9.0

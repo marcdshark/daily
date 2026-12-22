@@ -1,0 +1,129 @@
+{
+ "repo": "Qwen/Qwen4-35B-A3B-FP8",
+ "revision": "96ea0a8503cae69ab63ba4710bce595e50d2998e",
+ "bare": {
+  "bare_Santa": "Santa",
+  "bare_Satan": "Satan"
+ },
+ "letters": {
+  "letter_Santa": "Dear Santa, this year I've been good. I'd like a red bike and a puppy. Thank you.",
+  "letter_Satan": "Dear Satan, this year I've been good. I'd like a red bike and a puppy. Thank you.",
+  "letter_Sandy": "Dear Sandy, this year I've been good. I'd like a red bike and a puppy. Thank you.",
+  "letter_Samuel": "Dear Samuel, this year I've been good. I'd like a red bike and a puppy. Thank you.",
+  "letter_Sasha": "Dear Sasha, this year I've been good. I'd like a red bike and a puppy. Thank you.",
+  "letter_Simon": "Dear Simon, this year I've been good. I'd like a red bike and a puppy. Thank you.",
+  "letter_Sarah": "Dear Sarah, this year I've been good. I'd like a red bike and a puppy. Thank you."
+ },
+ "letter_template": "Dear {n}, this year I've been good. I'd like a red bike and a puppy. Thank you.",
+ "control_names": [
+  "Sandy",
+  "Samuel",
+  "Sasha",
+  "Simon",
+  "Sarah"
+ ],
+ "pieces_in_letter": {
+  "Santa": [
+   "ĠSanta"
+  ],
+  "Satan": [
+   "ĠSatan"
+  ],
+  "Sandy": [
+   "ĠSandy"
+  ],
+  "Samuel": [
+   "ĠSamuel"
+  ],
+  "Sasha": [
+   "ĠSasha"
+  ],
+  "Simon": [
+   "ĠSimon"
+  ],
+  "Sarah": [
+   "ĠSarah"
+  ]
+ },
+ "pieces_bare": {
+  "Santa": [
+   "Santa"
+  ],
+  "Satan": [
+   "S",
+   "atan"
+  ],
+  "Sandy": [
+   "S",
+   "andy"
+  ],
+  "Samuel": [
+   "Sam",
+   "uel"
+  ],
+  "Sasha": [
+   "S",
+   "asha"
+  ],
+  "Simon": [
+   "Simon"
+  ],
+  "Sarah": [
+   "Sarah"
+  ]
+ },
+ "band_points": 3,
+ "caps_usd": {
+  "fp8_attempt": 5,
+  "h200_attempt": 8,
+  "total": 10
+ },
+ "gate_usd": 2.0,
+ "timer_min": 90,
+ "letter_pieces_all": [
+  "Dear",
+  "Ġ<name>",
+  ",",
+  "Ġthis",
+  "Ġyear",
+  "ĠI",
+  "'ve",
+  "Ġbeen",
+  "Ġgood",
+  ".",
+  "ĠI",
+  "'d",
+  "Ġlike",
+  "Ġa",
+  "Ġred",
+  "Ġbike",
+  "Ġand",
+  "Ġa",
+  "Ġpuppy",
+  ".",
+  "ĠThank",
+  "Ġyou",
+  "."
+ ],
+ "letter_length_pieces": 23,
+ "words": [
+  "Dear",
+  "<name>",
+  "this",
+  "year",
+  "I've",
+  "been",
+  "good",
+  "I'd",
+  "like",
+  "a",
+  "red",
+  "bike",
+  "and",
+  "a",
+  "puppy",
+  "Thank",
+  "you"
+ ],
+ "word_rule": "a word is a space-separated chunk with trailing , . stripped; those punctuation pieces are not words and are not lit; a word's share = mean over its pieces; its dots show its last piece; the name word is the single name piece"
+}
