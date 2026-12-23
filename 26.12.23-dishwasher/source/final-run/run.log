@@ -1,0 +1,32 @@
+200000 drops, 18389 different places where a plate comes to rest (8643 large), 8 s
+  restart 1 of 4, 2000 loads, best 49.93%
+  restart 1 of 4, 4000 loads, best 53.11%
+  restart 1 of 4, 6000 loads, best 55.46%
+  restart 2 of 4, 2000 loads, best 53.31%
+  restart 2 of 4, 4000 loads, best 55.39%
+  restart 2 of 4, 6000 loads, best 55.52%
+  restart 3 of 4, 2000 loads, best 46.80%
+  restart 3 of 4, 4000 loads, best 55.41%
+  restart 3 of 4, 6000 loads, best 56.10%
+  restart 4 of 4, 2000 loads, best 45.23%
+  restart 4 of 4, 4000 loads, best 50.56%
+  restart 4 of 4, 6000 loads, best 51.48%
+120000 loads scored, 115670 of them different, 265104 thrown out because plates touched, 21 s
+ranked over tilts and shifts: 58.77 (5 versions), 58.58 (5 versions), 58.43 (5 versions), 58.40 (5 versions), 58.34 (5 versions), 58.30 (5 versions)
+  pub-facing-the-centre.json   Facing the centre  36.074%
+  pub-alternating.json         Alternating        35.979%
+  pub-angled-in.json           Angled in          30.899%
+  pub-in-a-circle.json         In a circle        23.325%
+  wall-01.json                 order 5454         45.760%
+  wall-02.json                 order 16363        49.752%
+  wall-03.json                 order 27272        59.176%
+  wall-04.json                 order 38181        46.440%
+  wall-05.json                 order 49090        57.716%
+  wall-06.json                 order 60000        21.979%
+  wall-07.json                 order 70909        43.175%
+  wall-08.json                 order 81818        54.054%
+  wall-09.json                 order 92727        39.761%
+  wall-10.json                 order 103636       51.014%
+  wall-11.json                 order 114545       53.907%
+  winner.json                  winner             63.196%
+winner 63.196% (rank 1); best published: Facing the centre 36.074%; ahead in 75 of 75 tilt and shift pairs; 39 s in all
