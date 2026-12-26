@@ -1,0 +1,12 @@
+KNOT frame 184
+no frame 185
+KNOT frame 186
+no frame 189
+KNOT frame 190
+no frame 191
+KNOT frame 238
+no frame 239
+KNOT frame 245
+no frame 246
+KNOT frame 361
+counted=1 holdFrom=361 ever=1 firstEver=184 frames=901 overflow=0
