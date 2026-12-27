@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three Twilights</title>
+<meta name="description" content="Scroll the sun below the horizon and watch night arrive in three stages.">
+<style>
+:root{
+  --night:#05091a; --cream:#fbf0dc; --soft:#c3c8dc; --line:#2c3658;
+  --amber:#f5a45c; --rose:#b9788a; --blue:#6379b8;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+}
+*{box-sizing:border-box;margin:0}
+body{background:var(--night);color:var(--cream);font:1.125rem/1.6 var(--serif);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--amber);outline-offset:5px;border-radius:3px}
+
+.dusk{height:650vh;position:relative}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#24476f}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+.cap{position:absolute;left:clamp(1.4rem,7vw,7rem);top:clamp(2.5rem,11vh,7rem);width:min(33rem,calc(100% - 6.5rem));opacity:0}
+.cap:first-of-type{opacity:1}
+h1,h2{font-weight:400;line-height:1.02;letter-spacing:-.025em;text-wrap:balance}
+h1{font-size:clamp(3.1rem,8.4vw,7rem)}
+.cap h2{font-size:clamp(2.6rem,6.4vw,5.2rem)}
+.cap p{margin-top:1.3rem;max-width:29rem;font-size:clamp(1.05rem,1.5vw,1.25rem);line-height:1.55}
+
+.scale{position:absolute;right:clamp(1rem,3vw,2.5rem);top:14%;height:72%;width:3.4rem}
+.scale::before{content:"";position:absolute;right:0;top:0;bottom:0;width:1px;background:currentColor;opacity:.45}
+.scale a{position:absolute;right:0;transform:translateY(-50%);padding:.7rem 1.15rem .7rem .4rem;font-size:.95rem;line-height:1;text-decoration:none;font-variant-numeric:tabular-nums}
+.scale a::after{content:"";position:absolute;right:0;top:50%;width:.7rem;height:1px;background:currentColor}
+.scale a:hover{text-decoration:underline;text-underline-offset:4px}
+.bead{position:absolute;right:-6px;width:13px;height:13px;margin-top:-6px;border-radius:50%;background:#ffdf9f;box-shadow:0 0 18px 4px #f5a45c99}
+
+.length{max-width:72rem;margin:auto;padding:clamp(5rem,12vw,9rem) clamp(1.4rem,7vw,4rem)}
+.length h2{font-size:clamp(2.2rem,5vw,4rem);max-width:15ch}
+.length>p{max-width:36rem;margin-top:1.4rem;color:var(--soft)}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:2rem 4rem;margin:3.5rem 0 3rem}
+.controls label{display:flex;justify-content:space-between;gap:1rem}
+output{font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:2.75rem;accent-color:var(--amber);cursor:pointer}
+.bar{display:flex;height:clamp(5rem,12vw,8rem);background:#0d1430;border-radius:4px;overflow:hidden}
+.bar i{display:block;transition:width .25s ease-out}
+.c0{background:var(--amber)}.c1{background:var(--rose)}.c2{background:var(--blue)}
+.key{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-top:1.6rem}
+.key dt{color:var(--soft);line-height:1.3}
+.key dt::before{content:"";display:inline-block;width:.7rem;height:.7rem;border-radius:50%;background:var(--k);margin-right:.55rem}
+.key dd{margin:.3rem 0 0;font-size:clamp(1.4rem,3.2vw,2.3rem);line-height:1.2;font-variant-numeric:tabular-nums}
+#verdict{margin-top:2.5rem;font-size:1.3rem;line-height:1.45;color:var(--cream);max-width:38rem;min-height:3em}
+footer{border-top:1px solid var(--line);max-width:72rem;margin:auto;padding:2rem clamp(1.4rem,7vw,4rem) 3.5rem;color:var(--soft);display:flex;flex-wrap:wrap;gap:1rem 3rem;justify-content:space-between;font-size:1rem}
+footer p{max-width:36rem}
+@media(max-width:640px){
+  .controls{grid-template-columns:1fr;gap:1.2rem}
+  .key{grid-template-columns:1fr;gap:.8rem}
+  .key div{display:flex;justify-content:space-between;align-items:baseline}
+}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<section class="dusk" id="top">
+  <div class="stage">
+    <canvas aria-hidden="true"></canvas>
+    <div class="cap"><h1>Three twilights</h1><p>Night doesn’t fall when the sun sets. It arrives in three stages, each about six degrees deep. Scroll to lower the sun.</p></div>
+    <div class="cap"><h2>Civil twilight</h2><p>There’s still enough light to read outside. Windows begin to glow. Turn away from the sunset and you may see a blue-grey band rising: the shadow of the Earth itself.</p></div>
+    <div class="cap"><h2>Nautical twilight</h2><p>Bright stars are out, yet the line between sea and sky still holds. A sailor with a sextant needs both at once, and this is when they overlap.</p></div>
+    <div class="cap"><h2>Astronomical twilight</h2><p>To most eyes, this is already night. But a trace of scattered sunlight remains, enough to hide the faintest galaxies.</p></div>
+    <div class="cap"><h2>Night</h2><p>Eighteen degrees down, the sun has nothing left to add. Everything you see now is coming from somewhere else.</p></div>
+    <nav class="scale" aria-label="Sun’s height above or below the horizon">
+      <span class="bead"></span>
+    </nav>
+  </div>
+</section>
+
+<section class="length">
+  <h2>How long is dusk where you are?</h2>
+  <p>Near the equator the sun drops steeply and darkness comes quickly. Farther away it slides down at a slant, and twilight stretches. In a high-latitude summer, it can last until morning.</p>
+  <div class="controls">
+    <div><label for="lat">Latitude <output id="latO" for="lat"></output></label><input id="lat" type="range" min="-75" max="75" value="52"></div>
+    <div><label for="day">Date <output id="dayO" for="day"></output></label><input id="day" type="range" min="1" max="365" value="80"></div>
+  </div>
+  <div class="bar" aria-hidden="true"><i class="c0"></i><i class="c1"></i><i class="c2"></i></div>
+  <dl class="key">
+    <div style="--k:var(--amber)"><dt>Civil</dt><dd></dd></div>
+    <div style="--k:var(--rose)"><dt>Nautical</dt><dd></dd></div>
+    <div style="--k:var(--blue)"><dt>Astronomical</dt><dd></dd></div>
+  </dl>
+  <p id="verdict" aria-live="polite"></p>
+</section>
+</main>
+<footer>
+  <p>Durations are approximate, worked out from the sun’s angle for a flat horizon at sea level.</p>
+  <a href="#top">Raise the sun again</a>
+</footer>
+
+<script>
+(() => {
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const clamp = (v,a=0,b=1) => Math.min(b,Math.max(a,v));
+const HI = 6, LO = -20;
+const dusk = $('.dusk'), stage = $('.stage'), cv = $('canvas'), g = cv.getContext('2d');
+const caps = $$('.cap'), bead = $('.bead'), nav = $('.scale');
+
+// Sky colours by solar altitude: zenith, middle, low, horizon
+const hex = h => [1,3,5].map(i => parseInt(h.slice(i,i+2),16));
+const keys = [
+  [6,  '#285a7c','#3d7088','#d9b27c','#f7d08a'],
+  [0,  '#213f66','#4b5b83','#d48a72','#f9a75c'],
+  [-6, '#12244a','#263b69','#6f6488','#dc8c68'],
+  [-12,'#0a1530','#101f44','#1f3058','#47527a'],
+  [-18,'#05091a','#080e24','#0c1530','#121d3c']
+].map(k => [k[0], ...k.slice(1).map(hex)]);
+const mix = (a,b,t) => a.map((v,i) => v+(b[i]-v)*t);
+const css = (c,a=1) => `rgba(${c.map(Math.round).join()},${a})`;
+function sky(alt){
+  if (alt >= 6) return keys[0].slice(1);
+  for (let i=0;i<keys.length-1;i++){
+    const a=keys[i], b=keys[i+1];
+    if (alt >= b[0]){ const t=(a[0]-alt)/(a[0]-b[0]); return [1,2,3,4].map(n => mix(a[n],b[n],t)); }
+  }
+  return keys[4].slice(1);
+}
+
+// Seeded randomness keeps the landscape the same on every visit
+let seed = 41;
+const rnd = () => { seed=(seed*16807)%2147483647; return seed/2147483647; };
+const stars = Array.from({length:620}, () => { const m=rnd(); return {x:rnd(), y:rnd(), m, r:.45+Math.pow(1-m,7)*1.7}; });
+const ridges = [0,1,2,3,4].map(i => ({
+  y:.685+i*.058, amp:.05-i*.004,
+  w:Array.from({length:6},(_,n) => ({f:(1.2+n*1.9+rnd()), p:rnd()*6.28, a:1/(n+1.3)}))
+}));
+const lamps = Array.from({length:26}, () => ({x:.12+rnd()*.42+rnd()*.12, d:.012+rnd()*.045, on:-.5-rnd()*7, off:-14-rnd()*12}));
+let W=0,H=0;
+const ridgeY = (r,x) => { let s=0; for(const w of r.w) s+=Math.sin(x*w.f*Math.max(.6,W/H/1.5)+w.p)*w.a; return (r.y-s*r.amp*.5)*H; };
+
+function draw(alt){
+  const c = sky(alt), hor = H*.72, sx = W*.67, sy = hor-H*.035-alt*H*.034;
+  let gr = g.createLinearGradient(0,0,0,hor);
+  [[0,0],[.5,1],[.82,2],[1,3]].forEach(([p,i]) => gr.addColorStop(p,css(c[i])));
+  g.fillStyle=gr; g.fillRect(0,0,W,H);
+
+  // Bright stars appear first, faint ones only near full dark
+  for (const s of stars){
+    const a = clamp((-alt-4-s.m*11)/3);
+    if (!a) continue;
+    g.globalAlpha = a*(1-s.m*.55);
+    g.fillStyle = s.m<.12 ? '#ffe9c8' : '#e6ecff';
+    g.beginPath(); g.arc(s.x*W, s.y*hor, s.r, 0, 6.3); g.fill();
+  }
+  g.globalAlpha=1;
+
+  const glow = clamp((alt+13)/14);
+  if (glow){
+    const R = Math.max(W,H)*.55, gy=Math.min(sy,hor);
+    gr = g.createRadialGradient(sx,gy,0,sx,gy,R);
+    gr.addColorStop(0,`rgba(255,205,130,${.6*glow})`);
+    gr.addColorStop(.25,`rgba(250,150,95,${.24*glow})`);
+    gr.addColorStop(1,'rgba(250,150,95,0)');
+    g.fillStyle=gr; g.fillRect(0,0,W,H);
+  }
+  if (alt > -5){
+    g.fillStyle='#fff0c4';
+    g.beginPath(); g.arc(sx,sy,Math.min(W,H)*.042,0,6.3); g.fill();
+  }
+
+  const ink = mix([14,30,48],[3,5,14],clamp(-alt/16));
+  ridges.forEach((r,i) => {
+    const col = mix(mix(c[3],c[1],.45), ink, .3+i*.17);
+    g.fillStyle=css(col);
+    g.beginPath(); g.moveTo(0,H);
+    for (let x=0;x<=W+6;x+=6) g.lineTo(x,ridgeY(r,x/W));
+    g.lineTo(W,H); g.fill();
+    if (i===3) for (const l of lamps){
+      const a = clamp((l.on-alt)*2)*clamp((alt-l.off)*1.5);
+      if (!a) continue;
+      const x=l.x*W, y=ridgeY(r,l.x)+l.d*H;
+      g.fillStyle=`rgba(255,180,90,${.16*a})`; g.beginPath(); g.arc(x,y,8,0,6.3); g.fill();
+      g.fillStyle=`rgba(255,220,150,${a})`; g.fillRect(x-1.3,y-1.6,2.6,3.2);
+    }
+  });
+}
+
+// Each caption: fades in at [0], out at [1]
+const spans = [[99,.6],[-.6,-5.4],[-6.6,-11.4],[-12.6,-17],[-18,-99]];
+const pct = alt => (HI-alt)/(HI-LO)*100;
+function goTo(alt){
+  const top = dusk.offsetTop+(HI-alt)/(HI-LO)*(dusk.offsetHeight-stage.offsetHeight);
+  scrollTo({top, behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+}
+[[0,'0°','Sunset',-2],[-6,'−6°','Nautical twilight',-8],[-12,'−12°','Astronomical twilight',-14],[-18,'−18°','Night',-19.6]].forEach(([a,t,n,to]) => {
+  const e=document.createElement('a');
+  e.href='#top'; e.textContent=t; e.title=n; e.setAttribute('aria-label',`${t}, ${n}`); e.style.top=pct(a)+'%';
+  e.onclick = ev => { ev.preventDefault(); goTo(to); };
+  nav.append(e);
+});
+
+let queued=false;
+function update(){
+  queued=false;
+  const p = clamp((scrollY-dusk.offsetTop)/(dusk.offsetHeight-stage.offsetHeight));
+  const alt = HI-p*(HI-LO);
+  draw(alt);
+  bead.style.top = pct(alt)+'%';
+  caps.forEach((el,i) => {
+    const o = Math.min(clamp((spans[i][0]-alt)/.7), clamp((alt-spans[i][1])/.7));
+    el.style.opacity=o; el.style.pointerEvents=o>.5?'auto':'none';
+  });
+}
+const ask = () => { if(!queued){ queued=true; requestAnimationFrame(update); } };
+function size(){
+  const d=Math.min(devicePixelRatio||1,2);
+  W=stage.clientWidth; H=stage.clientHeight;
+  cv.width=W*d; cv.height=H*d; g.setTransform(d,0,0,d,0,0); ask();
+}
+addEventListener('scroll',ask,{passive:true}); addEventListener('resize',size); size();
+
+// Twilight lengths from the sunrise equation
+const lat=$('#lat'), day=$('#day'), rad=Math.PI/180;
+const now=new Date();
+day.value=Math.min(365,Math.round((Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())-Date.UTC(now.getFullYear(),0,0))/864e5));
+const fmt = m => { m=Math.round(m); const h=Math.floor(m/60); return h ? `${h} hr ${m%60} min` : `${m} min`; };
+function calc(){
+  const L=+lat.value, D=+day.value, dec=-23.44*Math.cos(2*Math.PI*(D+10)/365);
+  const hour = a => Math.acos(clamp((Math.sin(a*rad)-Math.sin(L*rad)*Math.sin(dec*rad))/(Math.cos(L*rad)*Math.cos(dec*rad)),-1,1))/rad;
+  const h=[-.833,-6,-12,-18].map(hour), m=[0,1,2].map(i => (h[i+1]-h[i])*4), total=m[0]+m[1]+m[2];
+  $('#latO').textContent = L ? `${Math.abs(L)}° ${L>0?'north':'south'}` : 'Equator';
+  $('#dayO').textContent = new Date(Date.UTC(2025,0,D)).toLocaleDateString('en-GB',{day:'numeric',month:'long',timeZone:'UTC'});
+  $$('.bar i').forEach((e,i) => e.style.width=m[i]/Math.max(150,total)*100+'%');
+  $$('.key dd').forEach((e,i) => e.textContent = m[i]<.5 ? 'None' : fmt(m[i]));
+  $('#verdict').textContent =
+    h[0]>179.99 ? 'The sun doesn’t set at all. Dusk will have to wait for another season.' :
+    h[0]<.01 ? 'The sun never rises. Whatever twilight there is begins to fade from midday.' :
+    h[3]>179.99 ? 'It never gets fully dark. Twilight deepens until the middle of the night, then turns back into dawn.' :
+    `From sunset to full darkness takes ${fmt(total)}.`;
+}
+lat.oninput=day.oninput=calc; calc();
+})();
+</script>
+</body>
+</html>

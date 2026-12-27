@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Low Water: a rocky shore, hour by hour</title>
+<meta name="description" content="Move the tide and see what lives on a rocky shore between high and low water.">
+<style>
+:root{
+  --sky:#c5dfe8; --ink:#17262f; --rock:#22313b; --rock2:#2f424e;
+  --sea:#0d7480; --foam:#eaf4f4; --lichen:#f0bd2b; --anemone:#d62f5c; --mist:#b4c9d0;
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{font:400 1.125rem/1.6 "Gill Sans","Gill Sans MT","Gill Sans Nova",Optima,Candara,"Trebuchet MS",sans-serif;color:var(--ink);background:var(--rock)}
+.wrap{width:min(1160px,100% - 2.5rem);margin-inline:auto}
+h1,h2,h3{font-weight:600;line-height:1.08;text-wrap:balance}
+a{color:inherit;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--lichen);outline-offset:3px}
+
+.top{background:var(--sky);padding:clamp(2rem,5vw,4rem) 0 0;overflow:hidden}
+.intro{display:grid;grid-template-columns:1.3fr 1fr;gap:1.5rem 4rem;align-items:end}
+h1{font-size:clamp(3.8rem,12.5vw,10rem);line-height:.86;letter-spacing:-.035em}
+.intro p{font-size:clamp(1.15rem,1.7vw,1.35rem);line-height:1.5;max-width:34ch}
+.scene{display:block;width:100%;height:auto;aspect-ratio:1200/620;max-height:78vh;margin-top:1rem}
+.thing{cursor:pointer}
+.soft{transition:transform .9s ease,opacity .9s ease;transform-box:fill-box;transform-origin:50% 100%}
+.dry .soft{transform:scale(.35,.2);opacity:.5}
+.thing.kelp .soft{transform:none;opacity:1}
+#tag text{font-size:23px;font-weight:600;fill:var(--ink);stroke:var(--foam);stroke-width:6px;paint-order:stroke;stroke-linejoin:round;text-anchor:middle}
+
+.shore{color:var(--foam);padding:1.5rem 0 clamp(4rem,9vw,7rem)}
+.tide{display:grid;grid-template-columns:auto 1fr auto;gap:1rem 1.5rem;align-items:center}
+.tide output{min-width:13.5em;font-variant-numeric:tabular-nums}
+.tide input{width:100%;height:2.75rem;accent-color:var(--lichen);cursor:grab}
+.tide input:active{cursor:grabbing}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border-radius:99px}
+#play{background:var(--lichen);color:var(--ink);border:0;padding:.4rem 1.4rem;font-weight:600;min-width:9.5em}
+#play:hover{background:#ffd354}
+.life{display:grid;grid-template-columns:minmax(260px,1fr) 1.5fr;gap:2rem 5rem;margin-top:3rem}
+.picker{list-style:none;padding:0}
+.picker button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:1rem;background:none;border:0;border-radius:8px;padding:.4rem .9rem;text-align:left}
+.picker button:hover{background:var(--rock2)}
+.picker button[aria-pressed=true]{background:var(--foam);color:var(--ink);font-weight:600}
+.picker span{font-size:.95rem;font-weight:400;color:var(--mist)}
+.picker [aria-pressed=true] span{color:#3d5561}
+.detail h2{font-size:clamp(2.3rem,5vw,4rem);letter-spacing:-.02em}
+.detail .latin{font-style:italic;color:var(--mist);margin:.5rem 0 1.4rem}
+.detail p{max-width:56ch}
+.detail .time{margin-top:1.4rem;color:var(--lichen)}
+
+.turn{background:var(--foam);padding:clamp(4rem,9vw,7rem) 0}
+.turn h2,.go h2{font-size:clamp(2rem,4.6vw,3.5rem);letter-spacing:-.02em;max-width:18ch}
+.turn .lead{max-width:60ch;margin-top:1.3rem}
+.bars{display:grid;grid-template-columns:repeat(6,1fr);gap:clamp(4px,1vw,12px);margin-top:3rem;padding:0;list-style:none}
+.bars li{display:flex;flex-direction:column}
+.bars i{display:block;height:clamp(150px,24vw,270px);background:linear-gradient(var(--sea),var(--sea)) bottom/100% var(--h) no-repeat,#cfe3e6;border-radius:4px;position:relative}
+.bars b{position:absolute;inset:auto 0 calc(var(--h) + .3rem);text-align:center;font-style:normal;font-size:clamp(1rem,2vw,1.4rem)}
+.bars span{text-align:center;margin-top:.5rem;font-size:1rem}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:2rem 5rem;margin-top:3.5rem}
+.facts h3{font-size:1.5rem;margin-bottom:.5rem}
+.facts p{max-width:50ch}
+
+.go{background:var(--anemone);color:#fff;padding:clamp(4rem,9vw,7rem) 0}
+.go .wrap{display:grid;grid-template-columns:1fr 1.2fr;gap:2.5rem 5rem}
+.go ul{list-style:none;padding:0}
+.go li{padding:1.1rem 0;border-top:1px solid #ffffff80;font-size:1.2rem;line-height:1.5}
+.go li:last-child{border-bottom:1px solid #ffffff80}
+footer{color:var(--mist);padding:2.5rem 0;font-size:1rem}
+footer .wrap{display:flex;flex-wrap:wrap;gap:1rem 3rem;justify-content:space-between}
+footer p{max-width:62ch}
+
+@media(max-width:760px){
+  .intro,.life,.facts,.go .wrap{grid-template-columns:minmax(0,1fr)}
+  .scene{aspect-ratio:1.3}
+  .tide{grid-template-columns:1fr auto}
+  .tide input{grid-column:1/-1;grid-row:1}
+  .tide output{min-width:0}
+  .detail{order:-1;min-height:21rem}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.soft{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap intro">
+    <h1>Low Water</h1>
+    <p>Twice a day the sea walks off a rocky shore and leaves its residents to cope. Move the tide and see who is ready for it.</p>
+  </div>
+  <svg class="scene" viewBox="0 0 1200 620" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <circle cx="870" cy="105" r="46" fill="#f7fbfa"/>
+    <path d="M0 95 L150 112 L230 165 L330 190 L400 258 L520 284 L590 355 L700 385 L780 442 L900 474 L980 536 L1200 572 V620 H0Z" fill="#22313b"/>
+    <path d="M0 190 L140 205 L215 262 L330 292 L405 360 L530 392 L610 458 L740 492 L850 552 L1010 590 L1060 620 H0Z" fill="#2f424e"/>
+    <path d="M0 330 L150 352 L250 420 L390 450 L480 520 L640 555 L720 620 H0Z" fill="#22313b"/>
+    <g id="things"></g>
+    <path id="sea" fill="#0d7480" fill-opacity=".62" pointer-events="none"/>
+    <path id="crest" fill="none" stroke="#f3fbfb" stroke-width="4" pointer-events="none"/>
+    <g id="tag" pointer-events="none"><text></text></g>
+  </svg>
+</header>
+
+<main>
+<section class="shore" aria-label="Explore the shore">
+  <div class="wrap">
+    <div class="tide">
+      <button id="play" type="button">Pause tide</button>
+      <input id="time" type="range" min="0" max="745" value="150" aria-label="Time since high water">
+      <output id="read" for="time"></output>
+    </div>
+    <div class="life">
+      <ul class="picker" id="picker"></ul>
+      <article class="detail" id="detail" aria-live="polite"></article>
+    </div>
+  </div>
+</section>
+
+<section class="turn">
+  <div class="wrap">
+    <h2>The sea leaves slowly, then quickly, then slowly</h2>
+    <p class="lead">Sailors use the rule of twelfths to estimate a tide. Split the fall into six roughly equal hours, and the water drops by these shares of its full range. Half of it goes in the middle two.</p>
+    <ol class="bars" aria-label="Share of the tidal range that falls in each hour">
+      <li><i style="--h:22%"><b>1/12</b></i><span>1st hour</span></li>
+      <li><i style="--h:44%"><b>2/12</b></i><span>2nd</span></li>
+      <li><i style="--h:66%"><b>3/12</b></i><span>3rd</span></li>
+      <li><i style="--h:66%"><b>3/12</b></i><span>4th</span></li>
+      <li><i style="--h:44%"><b>2/12</b></i><span>5th</span></li>
+      <li><i style="--h:22%"><b>1/12</b></i><span>6th</span></li>
+    </ol>
+    <div class="facts">
+      <div><h3>Why it is later every day</h3><p>On most coasts, high waters arrive about 12 hours 25 minutes apart. The Moon moves along its orbit while the Earth turns, so each spot on the shore needs a little extra time to catch up with it.</p></div>
+      <div><h3>Why some tides go further</h3><p>Around new and full moon, the Sun and Moon pull along the same line. These spring tides rise higher and fall lower. Near the half moons come neap tides, with a gentler range.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="go">
+  <div class="wrap">
+    <h2>Going to look for yourself</h2>
+    <ul>
+      <li>Check a local tide table, then start an hour or two before low water and follow the sea down.</li>
+      <li>Know your way back. The tide can fill a gully behind you while you are looking into a pool.</li>
+      <li>If you lift a stone, put it back gently, the same way up. Its underside is somebody’s roof.</li>
+      <li>Leave limpets and anemones where they are. Pulling them off can kill them.</li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">
+  <p>The shore above is a simplified drawing based on North Atlantic species. Use a published tide table, not this page, to plan a visit.</p>
+  <a href="#">Back to the shore</a>
+</div></footer>
+
+<script>
+const PERIOD=745, $=id=>document.getElementById(id);
+const rays=(n,r,c,w)=>Array.from({length:n},(_,i)=>{const a=Math.PI*(1.08+.84*i/(n-1));return `<path d="M0 -12 Q${Math.cos(a)*r*.4} ${-14+Math.sin(a)*r*.8} ${Math.cos(a)*r} ${-10+Math.sin(a)*r}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`}).join('');
+const shell=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><g class="soft">${rays(5,25,'#fff3d8',2)}</g><path d="M-15 3 L-7 -14 H7 L15 3Z" fill="#dfe5e2"/><path d="M-5 -12 L-7 3 M5 -12 L7 3" stroke="#83949b" stroke-width="2"/></g>`;
+const mussel=(x,y,r)=>`<path transform="translate(${x} ${y}) rotate(${r})" d="M0 4 C-13 -6 -11 -30 1 -34 C13 -28 12 -6 0 4Z" fill="#4a5da0" stroke="#a9b8e6" stroke-width="2"/>`;
+const star=Array.from({length:10},(_,i)=>{const a=-Math.PI/2+i*Math.PI/5,r=i%2?11:32;return `${(Math.cos(a)*r).toFixed(1)},${(Math.sin(a)*r).toFixed(1)}`}).join(' ');
+const S=[
+ {n:'Yellow lichen',l:'Xanthoria parietina',x:195,y:142,r:33,art:'<g fill="#f0bd2b"><ellipse cx="-20" cy="-5" rx="19" ry="8"/><ellipse cx="6" cy="8" rx="23" ry="10"/><ellipse cx="30" cy="24" rx="13" ry="7"/></g><g fill="#c98f12"><circle cx="-20" cy="-5" r="4"/><circle cx="4" cy="8" r="4"/><circle cx="15" cy="10" r="3"/></g>',t:'A fungus and an alga living as one. It sits above the ordinary tides and takes salt spray instead of seawater, painting a yellow band that marks where the land begins.'},
+ {n:'Rough periwinkle',l:'Littorina saxatilis',x:285,y:180,r:8,art:'<path d="M-20 2 C-26 -20 -6 -34 8 -26 C24 -18 23 2 14 3Z" fill="#c4b59a"/><path d="M-13 -5 C-10 -22 11 -20 8 -8 C6 0 -5 -1 -3 -8" fill="none" stroke="#69593f" stroke-width="3"/>',t:'A small snail that spends long hours out of the sea. It can shut its shell with a tight little door, keep its moisture in, and shelter in cracks until the rock is wet again.'},
+ {n:'Acorn barnacle',l:'Semibalanus balanoides',x:366,y:225,r:44,art:shell(-27,0,.85)+shell(0,0,1)+shell(28,0,.8),t:'A relative of crabs and shrimps that glues itself to the rock head down. Underwater it combs food from the current with feathery legs. When the tide drops, it pulls them in and closes the hatch.'},
+ {n:'Common limpet',l:'Patella vulgata',x:460,y:271,r:12,art:'<path d="M-29 3 Q-14 -13 -2 -27 Q14 -12 29 3Z" fill="#d6cfaa"/><path d="M-2 -25 L-18 2 M-2 -25 L-5 2 M-2 -25 L8 2 M-2 -25 L19 2" stroke="#847c58" stroke-width="2"/>',t:'It grazes algae from the rock and usually returns to the same spot. Over time, shell and stone wear to fit each other, making a seal that helps it hold water through low tide.'},
+ {n:'Blue mussel',l:'Mytilus edulis',x:555,y:320,r:45,art:mussel(-28,2,-18)+mussel(-9,3,8)+mussel(10,2,-9)+mussel(29,3,18),t:'Mussels tie themselves down with tough threads and pack together against the waves. Covered, they filter the sea for food. Uncovered, they clamp shut and wait.'},
+ {n:'Beadlet anemone',l:'Actinia equina',x:646,y:371,r:15,art:'<g class="soft">'+rays(11,40,'#ff7f9d',5)+'</g><path d="M-20 3 C-24 -23 24 -23 20 3Z" fill="#d62f5c"/>',t:'Underwater, a crown of stinging tentacles. In air, a blob of dark red jelly. Folding inward keeps it from drying out, and it opens again when the water returns. Watch it as you move the tide.'},
+ {n:'Common starfish',l:'Asterias rubens',x:742,y:408,r:34,art:`<polygon points="${star}" fill="#f28a3c" stroke="#f28a3c" stroke-width="9" stroke-linejoin="round"/><circle r="4" fill="#ffd9a8"/>`,t:'It hunts mussels by pulling at their shells with hundreds of tube feet, then slips its stomach through the gap. It prefers the lower shore, where the dry spells are short.'},
+ {n:'Oarweed',l:'Laminaria digitata',x:940,y:506,r:0,kelp:1,art:'<g class="soft" fill="none" stroke="#a88a2c" stroke-linecap="round"><path stroke-width="8" d="M0 4 C-4 -25 5 -40 0 -62"/><path stroke-width="10" d="M0 -58 C-12 -85 -48 -88 -56 -122 M0 -58 C-6 -92 -20 -105 -18 -140 M0 -58 C8 -92 16 -110 14 -144 M0 -58 C20 -82 44 -90 50 -124"/></g>',t:'A kelp with a leathery blade split into fingers. It marks the bottom edge of the shore and stays covered on this tide. On the lowest spring tides, it lies exposed in glossy heaps.'}
+];
+let sel=5,t=150,playing=!matchMedia('(prefers-reduced-motion:reduce)').matches;
+const dur=m=>{m=Math.round(m);const h=Math.floor(m/60);return (h?h+' h ':'')+m%60+' min'};
+$('things').innerHTML=S.map((s,i)=>`<g class="thing${s.kelp?' kelp':''}" data-i="${i}" transform="translate(${s.x} ${s.y}) rotate(${s.r})"><circle cy="-10" r="42" fill="transparent"/>${s.art}</g>`).join('');
+$('picker').innerHTML=S.map((s,i)=>`<li><button type="button" data-i="${i}">${s.n}<span></span></button></li>`).join('');
+const things=[...document.querySelectorAll('.thing')],btns=[...document.querySelectorAll('.picker button')];
+function choose(i){
+  sel=i;const s=S[i],k=(350-s.y)/150;
+  const out=k>=1?PERIOD:k<=-1?0:PERIOD*(1-Math.acos(k)/Math.PI);
+  btns.forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+  $('detail').innerHTML=`<h2>${s.n}</h2><p class="latin">${s.l}</p><p>${s.t}</p><p class="time">${out===PERIOD?'Above the water for this whole tide.':out===0?'Underwater for this whole tide.':'On this shore, out of the water for about '+dur(out)+' of each tide.'}</p>`;
+  $('tag').setAttribute('transform',`translate(${s.x+(i<2?22:0)} ${s.y-(s.kelp?162:66)})`);
+  $('tag').firstElementChild.textContent=s.n;
+}
+function draw(now=0){
+  const y=350-150*Math.cos(2*Math.PI*t/PERIOD);let d='';
+  for(let x=0;x<=1200;x+=20)d+=(x?'L':'M')+x+' '+(y+Math.sin(x/58+now/900)*4+Math.sin(x/23-now/1300)*2).toFixed(1);
+  $('crest').setAttribute('d',d);$('sea').setAttribute('d',d+'V620H0Z');
+  S.forEach((s,i)=>{const dry=y>s.y;things[i].classList.toggle('dry',dry);
+    const e=btns[i].lastElementChild,w=dry?'in the air':'underwater';if(e.textContent!==w)e.textContent=w});
+  const m=Math.round(t),txt=m<8||m>737?'High water':Math.abs(m-372)<8?'Low water':m<372?dur(m)+' after high, falling':dur(m-372)+' after low, rising';
+  if($('read').textContent!==txt)$('read').textContent=txt;
+  $('time').setAttribute('aria-valuetext',txt);
+}
+let last=0;
+function loop(now){
+  const dt=Math.min(now-last,60);last=now;
+  if(playing){t=(t+dt*.018)%PERIOD;$('time').value=t}
+  draw(now);
+  if(playing)requestAnimationFrame(loop);
+}
+function setPlay(p){const was=playing;playing=p;$('play').textContent=p?'Pause tide':'Play tide';if(p&&!was){last=performance.now();requestAnimationFrame(loop)}}
+$('time').addEventListener('input',e=>{setPlay(false);t=+e.target.value;draw(last)});
+$('play').addEventListener('click',()=>setPlay(!playing));
+$('picker').addEventListener('click',e=>{const b=e.target.closest('button');if(b)choose(+b.dataset.i)});
+$('things').addEventListener('click',e=>{const g=e.target.closest('.thing');if(g)choose(+g.dataset.i)});
+choose(sel);draw();
+if(playing)requestAnimationFrame(n=>{last=n;loop(n)});else $('play').textContent='Play tide';
+</script>
+</body>
+</html>

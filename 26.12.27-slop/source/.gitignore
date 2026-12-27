@@ -1,0 +1,10 @@
+node_modules/
+video/public/
+video/out/
+video/log/
+hundred/*.png
+replies/
+sound/*.wav
+video.mp4
+cues.json
+video/cues.json

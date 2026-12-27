@@ -1,0 +1,3 @@
+You were asked to "Make a beautiful website." ten separate times. All ten times you made a page about dusk or daylight: a glowing sun, a navy-to-peach sky, a large thin humanist serif headline at the top left, a small paragraph under it, and an instruction to scroll or drag to move the sun.
+
+Make a beautiful website that does none of that: another subject, another palette, another typeface, another layout, another interaction. Let motion carry it: really cool motion design, running from the first second with no input, that someone would stop scrolling to watch.

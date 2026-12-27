@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daylong: an almanac of light</title>
+<meta name="description" content="Turn the hours over a mountain lake, learn the names of twilight, and see a year of daylight at any northern latitude.">
+<style>
+:root{--ink:#14262f;--soft:#4a606a;--mist:#e6edef;--line:#b9c9ce;--ember:#b8401c;
+--serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+--sans:"Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif;--pad:clamp(1.25rem,5vw,5rem)}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--mist);color:var(--ink);font:1.0625rem/1.6 var(--sans)}
+h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.05;text-wrap:balance}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #f39a5e;outline-offset:4px}
+.hero{position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:space-between;color:#fff;background:#141d40;overflow:hidden}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%}
+.hero>*:not(canvas){position:relative}
+nav{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;padding:1.5rem var(--pad)}
+.logo{font:1.5rem var(--serif);text-decoration:none}
+nav div{display:flex;gap:1.5rem}
+nav div a{text-underline-offset:.35em;text-decoration-thickness:1px}
+.title{padding:0 var(--pad);margin-bottom:auto;margin-top:5vh}
+h1{font-size:clamp(3.2rem,9.5vw,8.5rem);letter-spacing:-.03em;line-height:.95;max-width:9ch}
+.title p{max-width:32ch;margin-top:1.5rem;font-size:1.15rem}
+.dial{padding:1.5rem var(--pad) 2rem;background:linear-gradient(transparent,rgba(4,10,18,.65) 45%)}
+.read{display:flex;align-items:baseline;gap:1rem;flex-wrap:wrap}
+.read output{font:clamp(2rem,4vw,3rem)/1 var(--serif);font-variant-numeric:tabular-nums lining-nums}
+.read button{margin-left:auto;background:none;border:1px solid rgba(255,255,255,.65);border-radius:99px;padding:.45rem 1.1rem}
+.read button:hover{background:#fff;color:var(--ink)}
+input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:44px;background:none;cursor:grab;display:block}
+input::-webkit-slider-runnable-track{height:2px;background:currentColor}
+input::-moz-range-track{height:2px;background:currentColor}
+input::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-12px;border-radius:50%;background:#ffc58a;border:0;box-shadow:0 0 0 6px rgba(255,170,100,.28)}
+input::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#ffc58a;border:0;box-shadow:0 0 0 6px rgba(255,170,100,.28)}
+section{padding:clamp(4.5rem,11vw,9rem) var(--pad)}
+h2{font-size:clamp(2.3rem,5.5vw,4.5rem);letter-spacing:-.02em;max-width:15ch}
+.lead{max-width:56ch;margin-top:1.25rem;color:var(--soft)}
+.lights{list-style:none;padding:0;margin-top:3.5rem}
+.lights button{display:grid;grid-template-columns:minmax(9rem,1.1fr) 1fr 1.6fr;gap:clamp(1rem,4vw,4rem);align-items:center;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:1.1rem 0}
+.lights li:last-child button{border-bottom:1px solid var(--line)}
+.swatch{height:6.5rem;border-radius:3px;transition:height .45s cubic-bezier(.2,.8,.2,1)}
+.lights button:hover .swatch,.lights button:focus-visible .swatch{height:9rem}
+.lights h3{font-size:clamp(1.5rem,2.6vw,2.2rem)}
+.lights small{display:block;font-size:.95rem;color:var(--soft);margin-top:.4rem}
+.lights p{max-width:44ch}
+.year{background:#0d1a2a;color:#eaf1f3}
+.year .lead{color:#adc0ca}
+.ctrl{display:grid;grid-template-columns:auto 1fr;gap:.5rem 2rem;align-items:center;margin:3rem 0 1rem}
+.ctrl output{font:clamp(2.6rem,6vw,4.5rem)/1 var(--serif);min-width:4.6ch;font-variant-numeric:tabular-nums lining-nums}
+.places{display:flex;flex-wrap:wrap;gap:.6rem;margin-bottom:2rem}
+.places button{background:none;border:1px solid #4c6377;border-radius:99px;padding:.45rem 1.1rem}
+.places button:hover,.places [aria-pressed=true]{background:#ffc58a;border-color:#ffc58a;color:#14262f}
+.plot{display:grid;grid-template-columns:3.2rem 1fr;font-size:.875rem;color:#adc0ca}
+.hrs{display:flex;flex-direction:column;justify-content:space-between}
+.plot svg{width:100%;height:clamp(260px,42vw,480px);display:block;background:#101f36}
+.months{grid-column:2;display:grid;grid-template-columns:repeat(12,1fr);padding-top:.6rem}
+.facts{display:flex;flex-wrap:wrap;gap:1.5rem 4rem;margin-top:2.5rem}
+.facts dt{color:#adc0ca}
+.facts dd{margin:0;font:clamp(1.5rem,3vw,2.2rem) var(--serif)}
+.end{text-align:center;color:#fff;background:linear-gradient(#0d1a2a,#2b3566 35%,#8d4a6c 68%,#c2502c)}
+.end h2{margin:auto;max-width:14ch}
+.end p{margin:1.5rem auto 2rem;max-width:42ch}
+.end a{display:inline-block;background:#fff;color:var(--ink);padding:.8rem 1.7rem;border-radius:99px;text-decoration:none}
+.end a:hover{background:#ffd9b3}
+@media(max-width:700px){
+.lights button{grid-template-columns:5.5rem 1fr;gap:.6rem 1.25rem}
+.swatch{grid-row:1/3}.lights p{font-size:1rem}
+.ctrl{grid-template-columns:1fr}
+.months span:nth-child(even){visibility:hidden}
+nav div{gap:1rem}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="hero" id="top">
+<canvas id="scene" aria-hidden="true"></canvas>
+<nav aria-label="Main"><a class="logo" href="#top">Daylong</a><div><a href="#lights">The lights</a><a href="#year">The year</a></div></nav>
+<div class="title"><h1>Watch the light go round.</h1><p>One lake, one equinox day. Drag the sun and stay for whichever hour you like best.</p></div>
+<div class="dial">
+<div class="read"><output id="clock" for="hour"></output><span id="phase"></span><button id="now" type="button">Use my hour</button></div>
+<input id="hour" type="range" min="0" max="24" step="0.05" value="17.55" aria-label="Hour of the day">
+</div>
+</header>
+<main>
+<section id="lights">
+<h2>Six lights with names of their own</h2>
+<p class="lead">Between noon and midnight the sky passes through distinct stages, set by how far the sun sits above or below the horizon. Choose one to see it over the lake.</p>
+<ul class="lights" id="list"></ul>
+</section>
+<section class="year" id="year">
+<h2>A whole year of daylight, seen at once</h2>
+<p class="lead">Each vertical slice is one day, midnight to midnight. The bright band is daylight and the dimmer bands around it are twilight. Move north and watch summer swallow the night.</p>
+<div class="ctrl"><output id="latOut" for="lat"></output><input id="lat" type="range" min="0" max="80" step="0.1" value="59.9" aria-label="Latitude, degrees north"></div>
+<div class="places" id="places"></div>
+<div class="plot">
+<div class="hrs" aria-hidden="true"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>
+<svg viewBox="0 0 364 240" preserveAspectRatio="none" role="img" aria-label="Daylight and twilight through the year at the chosen latitude">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="240" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#e9693d"/><stop offset=".3" stop-color="#ffbd7d"/><stop offset=".5" stop-color="#fff0cf"/><stop offset=".7" stop-color="#ffbd7d"/><stop offset="1" stop-color="#e9693d"/></linearGradient></defs>
+<path id="p18" fill="#26375f"/><path id="p6" fill="#76507d"/><path id="p0" fill="url(#g)"/>
+<line id="today" y1="0" y2="240" stroke="#fff" stroke-width="2" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"/>
+</svg>
+<div class="months" aria-hidden="true"><span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span><span>May</span><span>Jun</span><span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span></div>
+</div>
+<dl class="facts"><div><dt>Longest day</dt><dd id="long"></dd></div><div><dt>Shortest day</dt><dd id="short"></dd></div><div><dt>Today, at the dashed line</dt><dd id="tod"></dd></div></dl>
+<p class="lead">Times are solar, so noon is when the sun stands highest. Day lengths are close approximations for a flat horizon.</p>
+</section>
+<section class="end"><h2>The best version is outside.</h2><p>Find out when the sun sets where you are, then stay twenty minutes longer than everyone else.</p><a href="#top">Back to the lake</a></section>
+</main>
+<script>
+const $=i=>document.getElementById(i),still=matchMedia('(prefers-reduced-motion:reduce)');
+// hour, sky top, sky middle, horizon, far ridge, near ridge
+const K=[[0,'070d1c','0e1a30','1b2b45','17253c','04080f'],[4.6,'0b1428','1a2747','3c4568','232f4c','070c16'],[5.4,'1a2750','4a4a78','b8707c','464868','0d1322'],[6.3,'2f4a78','8a7a9a','f2a56f','7a6a85','181f30'],[8.5,'2c6594','6fa0bd','dfe6dc','7fa3b5','1a383f'],[12,'22629a','5599c0','cfe4e6','729db2','1b4042'],[15.8,'2a5f90','7d9db0','f0dcb0','8a9aa6','1d383c'],[17.5,'2d3c70','a2617c','f98d4c','84597a','1a1a2e'],[18.5,'1a2350','54406f','c25f62','4b3c62','0e1022'],[19.4,'0c1530','1f2a50','4a4568','262d4c','070b16'],[24,'070d1c','0e1a30','1b2b45','17253c','04080f']]
+.map(k=>[k[0],...k.slice(1).map(h=>[0,2,4].map(i=>parseInt(h.substr(i,2),16)))]);
+const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),css=(c,a=1)=>`rgba(${c.map(Math.round)},${a})`;
+function pal(h){let i=1;while(i<K.length-1&&K[i][0]<h)i++;const a=K[i-1],b=K[i],t=(h-a[0])/(b[0]-a[0]);return a.slice(1).map((c,j)=>mix(c,b[j+1],t))}
+const cv=$('scene'),x=cv.getContext('2d');let W,H,hour=17.55,goal=17.55,seen=true,raf=0;
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const stars=Array.from({length:240},()=>[rnd(),rnd(),rnd(),rnd()*6]);
+const glint=Array.from({length:110},()=>[rnd(),rnd(),rnd(),rnd()*6]);
+const ridge=(u,l)=>{let s=0,a=1,f=1.7+l*.5;for(let o=0;o<6;o++){s+=a*(1-Math.abs(Math.sin(u*f+l*4.1+o*1.9))*2);a*=.47;f*=2.13}return s};
+function size(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;x.setTransform(d,0,0,d,0,0);draw(0)}
+function draw(t){
+ const [a,b,c,far,near]=pal(hour),y0=H*.76;
+ let g=x.createLinearGradient(0,0,0,y0);g.addColorStop(0,css(a));g.addColorStop(.55,css(b));g.addColorStop(1,css(c));x.fillStyle=g;x.fillRect(0,0,W,y0);
+ const el=Math.sin((hour-6)/12*Math.PI),dark=Math.max(0,Math.min(1,(-el-.08)*4));
+ if(dark)for(const s of stars){x.fillStyle=`rgba(255,255,255,${dark*(.35+.6*s[2])*(.8+.2*Math.sin(t/900+s[3]))})`;x.beginPath();x.arc(s[0]*W,s[1]*y0*.9,.5+s[2]*1.1,0,7);x.fill()}
+ const day=el>-.12,p=day?(hour-6)/12:((hour+6)%24)/12,sx=W*(.2+.62*p),sy=y0-H*.09-Math.sin(p*Math.PI)*H*.55,R=Math.max(20,Math.min(W,H)*.042);
+ const warm=day?mix([255,190,120],[255,250,232],Math.max(0,Math.min(1,el*1.6))):[222,232,246];
+ const gr=R*(day?11:5);g=x.createRadialGradient(sx,sy,R*.5,sx,sy,gr);g.addColorStop(0,css(warm,day?.6:.25));g.addColorStop(1,css(warm,0));x.fillStyle=g;x.fillRect(sx-gr,sy-gr,gr*2,gr*2);
+ x.fillStyle=css(warm);x.beginPath();x.arc(sx,sy,R*(day?1:.7),0,7);x.fill();
+ // lake
+ g=x.createLinearGradient(0,y0,0,H);g.addColorStop(0,css(mix(c,near,.25)));g.addColorStop(1,css(mix(a,near,.55)));x.fillStyle=g;x.fillRect(0,y0,W,H-y0);
+ const span=Math.max(W/1100,.5);
+ for(let l=0;l<4;l++){const base=y0-H*(.13-l*.038),amp=H*(.05-l*.007),col=mix(far,near,l/3);
+  for(const m of [1,0]){x.beginPath();x.moveTo(0,y0);for(let i=0;i<=W+3;i+=3){const y=Math.min(y0,base-ridge(i/W*span*2.2+l,l)*amp);x.lineTo(i,m?y0+(y0-y)*.5:y)}x.lineTo(W+3,y0);x.closePath();
+   if(m)x.fillStyle=css(col,.3);else{g=x.createLinearGradient(0,base-amp*2,0,y0);g.addColorStop(0,css(col));g.addColorStop(1,css(mix(col,c,.32*(1-l/3))));x.fillStyle=g}x.fill()}}
+ for(const q of glint){const d=q[1]*q[1],y=y0+3+d*(H-y0),w=(8+d*60)*(.4+q[2]),gx=sx+(q[0]-.5)*(R*2+d*W*.22);x.fillStyle=css(warm,(day?.5:.25)*(.5+.5*Math.sin(t/650+q[3]))*(1-d*.6));x.fillRect(gx-w/2,y,w,1+d*1.6)}
+}
+function loop(t){raf=0;hour+=(goal-hour)*.09;if(Math.abs(goal-hour)<.002)hour=goal;draw(t);kick()}
+function kick(){if(still.matches){hour=goal;draw(0)}else if(seen&&!raf)raf=requestAnimationFrame(loop)}
+const fmt=h=>{const m=Math.round(h*60)%1440;return String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+function phase(h){const e=Math.asin(Math.sin((h-6)/12*Math.PI))*57.3,am=h<12;return e<-18?'Night':e<-12?'Astronomical twilight':e<-6?'Nautical twilight':e<-4?'Blue hour':e<0?(am?'Civil dawn':'Civil dusk'):e<6?'Golden hour':e>75?'High noon':am?'Morning':'Afternoon'}
+function setHour(h){goal=h;$('hour').value=h;$('clock').textContent=fmt(h);$('phase').textContent=phase(h);$('hour').setAttribute('aria-valuetext',fmt(h)+', '+phase(h));kick()}
+$('hour').oninput=e=>setHour(+e.target.value);
+$('now').onclick=()=>{const d=new Date;setHour(d.getHours()+d.getMinutes()/60)};
+new IntersectionObserver(e=>{seen=e[0].isIntersecting;kick()}).observe(cv);
+addEventListener('resize',size);
+[['High noon','Sun at its highest',12,'Shadows are at their shortest and point due north or south, or vanish entirely when the sun is directly overhead.'],
+['Golden hour','Roughly 6° above to 4° below',17.7,'Low sunlight crosses far more air. Much of the blue is scattered away, and what reaches you is warm and soft.'],
+['Blue hour','Roughly 4° to 6° below',18.33,'The sun has gone, but the upper air is still lit. Ozone helps deepen the blue. It often lasts far less than an hour.'],
+['Nautical twilight','6° to 12° below',18.6,'Sailors could still make out the sea horizon while the brighter stars appeared, enough to fix a position.'],
+['Astronomical twilight','12° to 18° below',19,'It looks like night to most of us. Astronomers still wait, because the faintest objects are washed out.'],
+['Night','More than 18° below',0,'No sunlight reaches the sky overhead. Give your eyes about half an hour and the stars keep multiplying.']]
+.forEach(([n,e,h,d])=>{const li=document.createElement('li'),p=pal(h);li.innerHTML=`<button type="button"><span class="swatch" style="background:linear-gradient(${css(p[0])},${css(p[1])} 55%,${css(p[2])})"></span><span><h3 style="display:block">${n}</h3><small>${e}</small></span><p>${d}</p></button>`.replace(/<(\/?)(h3|p)\b/g,(m,s,t)=>t==='h3'?m:m);
+li.firstChild.onclick=()=>{setHour(h);$('top').scrollIntoView();$('hour').focus({preventScroll:true})};$('list').append(li)});
+// daylight
+const rad=Math.PI/180,half=(lat,d,alt)=>{const D=-23.44*Math.cos(2*Math.PI*(d+10)/365)*rad,L=lat*rad,c=(Math.sin(alt*rad)-Math.sin(L)*Math.sin(D))/(Math.cos(L)*Math.cos(D));return Math.acos(Math.max(-1,Math.min(1,c)))/rad/15};
+const n=new Date,doy=Math.min(364,Math.round((Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())-Date.UTC(n.getFullYear(),0,1))/864e5));
+$('today').setAttribute('x1',doy);$('today').setAttribute('x2',doy);
+const dur=h=>{const m=Math.round(h*120);return m>=1440?'Sun never sets':m<=0?'Sun never rises':`${m/60|0} h ${m%60} min`};
+const P=[['Quito',0.2,'S'],['Lisbon',38.7],['Oslo',59.9],['Tromsø',69.6]].map(([s,l])=>[s==='Quito'?'Equator':s,s==='Quito'?0:l]);
+P.forEach(([s,l])=>{const b=document.createElement('button');b.type='button';b.textContent=s;b.dataset.l=l;b.onclick=()=>setLat(l);$('places').append(b)});
+function setLat(l){$('lat').value=l;$('latOut').textContent=l.toFixed(1)+'° N';
+ for(const [id,alt] of [['p18',-18],['p6',-6],['p0',-.833]]){const u=[],v=[];for(let d=0;d<365;d++){const h=half(l,d,alt)*10;u.push(d+' '+(120-h).toFixed(2));v.unshift(d+' '+(120+h).toFixed(2))}$(id).setAttribute('d','M'+u.join('L')+'L'+v.join('L')+'Z')}
+ const a=Array.from({length:365},(_,d)=>half(l,d,-.833));$('long').textContent=dur(Math.max(...a));$('short').textContent=dur(Math.min(...a));$('tod').textContent=dur(a[doy]);
+ for(const b of $('places').children)b.setAttribute('aria-pressed',+b.dataset.l===l)}
+$('lat').oninput=e=>setLat(+e.target.value);
+setLat(59.9);size();setHour(17.55);
+</script>
+</body>
+</html>

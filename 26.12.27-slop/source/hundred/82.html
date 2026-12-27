@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Flower Clock</title>
+<meta name="description" content="Twelve flowers that open and close at their own hours, arranged as a working clock.">
+<style>
+:root{--sky:#cfe6ee;--ink:#0d1330;--line:color-mix(in srgb,var(--ink) 28%,transparent)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--sky);color:var(--ink);font:1.0625rem/1.6 Optima,Candara,"Gill Sans Nova","Noto Sans",sans-serif}
+.wrap{width:min(1240px,100%);margin:auto;padding:0 clamp(1.1rem,4vw,3.5rem)}
+h1,h2,h3,p{margin:0}
+h1,h2{font-weight:400;letter-spacing:-.025em;text-wrap:balance}
+h1{font-size:clamp(2.7rem,5.6vw,5rem);line-height:1.02}
+h2{font-size:clamp(2rem,3.8vw,3.2rem);line-height:1.1}
+h3{font-size:1.3rem;font-weight:600;line-height:1.3}
+a{color:inherit;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--ink);outline-offset:4px;border-radius:4px}
+
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(1.5rem,4vw,4rem);align-items:center;min-height:100vh;min-height:100svh;padding-block:2rem}
+.lead{margin-top:1.4rem;font-size:1.2rem;max-width:32em}
+.controls{margin-top:2.2rem;max-width:29rem}
+.controls label{display:block;font-weight:600}
+input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:44px;margin:0;background:none;cursor:pointer;color:inherit}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:var(--ink)}
+input[type=range]::-moz-range-track{height:2px;background:var(--ink)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-12px;border-radius:50%;background:var(--ink);border:0}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:var(--ink);border:0}
+.buttons{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:.4rem}
+button{font:inherit;color:var(--ink);background:none;border:1.5px solid var(--ink);border-radius:99px;min-height:44px;padding:.4rem 1.25rem;cursor:pointer}
+button:hover,#play[aria-pressed=true]{background:var(--ink);color:var(--sky)}
+.open-now{margin-top:1.6rem;min-height:6.4em;max-width:31em}
+
+#dial{display:block;width:100%;max-width:min(720px,88vh);margin:auto;overflow:visible}
+#dial text{fill:var(--ink);text-anchor:middle;font-family:inherit}
+.ring{fill:none;stroke:var(--line)}
+.tick{stroke:var(--ink);stroke-width:1.2}
+.hand{stroke:var(--ink);stroke-width:2.5;stroke-linecap:round}
+.flower{cursor:pointer;outline:none}
+.flower .halo{fill:transparent;stroke:transparent;stroke-width:2}
+.flower:hover .halo,.flower:focus-visible .halo{stroke:var(--ink)}
+.petal{transform:rotate(var(--a)) scale(calc(.2 + .8*var(--o)),calc(.5 + .5*var(--o)));transition:transform .5s ease-out}
+
+section{padding-block:clamp(3.5rem,8vw,7rem)}
+.intro{max-width:36em;margin-top:1rem}
+.chart{margin-top:2.5rem}
+.row,.hours{display:grid;grid-template-columns:56px 15rem 1fr;gap:1.1rem;align-items:center}
+.row{border-top:1px solid var(--line);padding:.8rem 0}
+.row svg{width:56px;height:56px;overflow:visible}
+.latin{font-style:italic;line-height:1.35;font-size:1rem}
+.track{position:relative;height:30px}
+.track::before{content:"";position:absolute;inset:50% 0 auto;border-top:1px solid var(--line)}
+.bar{position:absolute;top:7px;height:16px;border:1px solid var(--ink);border-radius:8px}
+.bar.l{border-radius:0 8px 8px 0;border-left:0}.bar.r{border-radius:8px 0 0 8px;border-right:0}
+.now{position:absolute;top:-14px;bottom:-14px;width:2px;margin-left:-1px;background:var(--ink);left:calc(var(--t)*100%)}
+.hours{padding-bottom:.6rem;font-size:1rem}
+.hours div{grid-column:3;display:flex;justify-content:space-between}
+.span{font-variant-numeric:tabular-nums}
+
+.story{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(1.5rem,4vw,4rem)}
+.story p+p{margin-top:1.1em}
+.story div{max-width:37em;font-size:1.15rem}
+.beds{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(1.5rem,4vw,3.5rem);margin-top:2.5rem}
+.beds article{border-top:2px solid var(--ink);padding-top:1.1rem}
+.beds p{margin:.6rem 0 1.2rem}
+footer{border-top:1px solid var(--line);padding-block:1.8rem 2.5rem}
+
+@media(max-width:860px){
+ .hero,.story,.beds{grid-template-columns:minmax(0,1fr)}
+ .hero{padding-top:2.5rem;min-height:0}
+ .open-now{min-height:8em}
+ .row{grid-template-columns:48px 1fr;gap:.4rem 1rem}
+ .row svg{width:48px;height:48px}
+ .track{grid-column:1/-1}
+ .hours{grid-template-columns:1fr}.hours div{grid-column:1}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.petal{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<div class="wrap hero">
+  <div>
+    <h1>A garden that tells the time</h1>
+    <p class="lead">Some flowers keep hours. Morning glory is up before you are; moonflower waits for dark. Plant them in a ring and you can read the day by what’s in bloom.</p>
+    <div class="controls">
+      <label for="time">Move through the day</label>
+      <input id="time" type="range" min="0" max="1439" step="1" value="600">
+      <div class="buttons">
+        <button id="play" type="button" aria-pressed="false">Play the day</button>
+        <button id="reset" type="button">Back to now</button>
+      </div>
+    </div>
+    <p class="open-now" id="open"></p>
+  </div>
+  <svg id="dial" viewBox="-310 -310 620 620" role="group" aria-label="Flower clock with noon at the top and midnight at the bottom"></svg>
+</div>
+
+<section class="wrap" aria-labelledby="hrs">
+  <h2 id="hrs">Opening hours</h2>
+  <p class="intro">Twelve plants, midnight to midnight. The upright line follows the clock above. Times are approximate: latitude, season, temperature and cloud all shift them.</p>
+  <div class="chart" id="chart"></div>
+</section>
+
+<section class="wrap story">
+  <h2>Linnaeus had the idea in 1751</h2>
+  <div>
+    <p>In <i>Philosophia Botanica</i>, the Swedish botanist Carl Linnaeus described a <i>horologium florae</i>, a flower clock. He had noticed that certain species opened and closed at regular times, and sorted them by how strictly they kept to it.</p>
+    <p>The plants aren’t only reacting to the sun. Many run on an internal circadian rhythm of roughly a day, which light and temperature keep in step with the world outside.</p>
+    <p>It’s a hard clock to build. The species flower in different months and want different soils, so a full dial rarely blooms at once. A few well-chosen hours are much easier.</p>
+  </div>
+</section>
+
+<section class="wrap" aria-labelledby="bed">
+  <h2 id="bed">Plant the hours you’re home</h2>
+  <div class="beds">
+    <article><h3>With the first coffee</h3><p>Morning glory on a trellis, chicory behind it. Both are at their best early and fade as the day heats up. Give them full sun.</p><button type="button" data-h="7.5">See 07:30</button></article>
+    <article><h3>Over a long lunch</h3><p>California poppies in poor, dry soil, with star-of-Bethlehem between them. On dull days the poppies may stay shut.</p><button type="button" data-h="13">See 13:00</button></article>
+    <article><h3>After work</h3><p>Four o’clocks by the door, evening primrose along the path, moonflower overhead. All three are scented, and moths will find them.</p><button type="button" data-h="20.75">See 20:45</button></article>
+  </div>
+  <p class="intro" style="margin-top:2.5rem">Before planting, check what’s invasive where you live. Several of these spread freely, and morning glory, moonflower, four o’clock and star-of-Bethlehem are toxic if eaten.</p>
+</section>
+</main>
+<footer class="wrap">The Flower Clock. The sky on this page follows the hour you choose.</footer>
+
+<script>
+(function(){
+// name, latin, opens, closes, petals, length, width, colour, centre, layers
+var F=[
+["Goat’s-beard","Tragopogon pratensis",3,12,16,29,7,"#f5cf2e","#a8741a",2],
+["Morning glory","Ipomoea purpurea",5,11,5,30,37,"#4b5fd6","#fff3b8",1],
+["Chicory","Cichorium intybus",6,13,14,29,9,"#7fa2f2","#3c4fae",1],
+["White water lily","Nymphaea alba",7,17,11,32,13,"#ffffff","#f2b92c",2],
+["Scarlet pimpernel","Lysimachia arvensis",8,15,5,24,20,"#ee4f38","#7b2468",1],
+["California poppy","Eschscholzia californica",10,18,4,29,38,"#ff962b","#d85a10",1],
+["Star-of-Bethlehem","Ornithogalum umbellatum",11,16,6,30,14,"#f7fbff","#7fae62",1],
+["Passionflower","Passiflora caerulea",12,22,10,32,14,"#cdb9f2","#5a3596",1],
+["Four o’clock","Mirabilis jalapa",16,7,5,28,28,"#e23a8e","#ffd45c",1],
+["Evening primrose","Oenothera biennis",18,8,4,30,34,"#fbea7a","#b6b534",1],
+["Moonflower","Ipomoea alba",20,6,5,34,40,"#f4f3ff","#c9dca2",1],
+["Queen of the night","Epiphyllum oxypetalum",22,4,14,37,11,"#fff6f8","#eec96a",2]
+];
+var SKY=[[0,"#10183a"],[4,"#1b2450"],[5.3,"#8d6c9c"],[6.5,"#f3c5c0"],[9,"#cfe6ee"],[13,"#b9dfea"],[17,"#d3def3"],[19,"#ee9f94"],[20.4,"#5a3f78"],[22,"#161d45"],[24,"#10183a"]];
+var $=function(id){return document.getElementById(id)}, root=document.documentElement;
+var dial=$("dial"), slider=$("time"), mins=0, live=true, playing=false, last=0;
+function pad(n){return String(n).padStart(2,"0")}
+function clock(m){return pad(Math.floor(m/60))+":"+pad(Math.floor(m%60))}
+function rgb(h){return [1,3,5].map(function(i){return parseInt(h.substr(i,2),16)})}
+function lum(c){var v=c.map(function(x){x/=255;return x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4)});return .2126*v[0]+.7152*v[1]+.0722*v[2]}
+function sky(h){
+  for(var i=1;i<SKY.length;i++) if(h<=SKY[i][0]){
+    var a=SKY[i-1],b=SKY[i],t=(h-a[0])/(b[0]-a[0]),x=rgb(a[1]),y=rgb(b[1]);
+    return x.map(function(v,k){return Math.round(v+(y[k]-v)*t)});
+  }
+}
+function span(f){return (f[3]-f[2]+24)%24}
+function isOpen(f,h){return (h-f[2]+24)%24<span(f)}
+function openness(f,h){
+  var d=(h-f[2]+24)%24,s=span(f);
+  return d<s?Math.min(1,.3+d/.7,.3+(s-d)/.7):Math.max(0,.3-Math.min(d-s,24-d)/.7);
+}
+function bloom(f){
+  var n=f[4],L=f[5],w=f[6]/2,out="";
+  for(var k=0;k<f[9];k++){
+    var s=1-k*.32,l=L*s,q=w*s;
+    var p="M0 0C"+(-q*1.1)+" "+(-l*.35)+" "+(-q*1.2)+" "+(-l*.92)+" 0 "+(-l)+"C"+(q*1.2)+" "+(-l*.92)+" "+(q*1.1)+" "+(-l*.35)+" 0 0Z";
+    for(var i=0;i<n;i++) out+='<path class="petal" style="--a:'+((i+k*.5)*360/n)+'deg" d="'+p+'" fill="'+f[7]+'" stroke="#0d1330" stroke-opacity=".38" stroke-width=".8"/>';
+  }
+  if(f[0]==="Passionflower") out+='<circle class="petal" style="--a:0deg" r="15" fill="none" stroke="#5a3596" stroke-width="8" stroke-dasharray="1.6 1.5"/>';
+  return out+'<circle r="5" fill="'+f[8]+'"/>';
+}
+function pt(h,r){var a=(h-12)*Math.PI/12;return [Math.sin(a)*r,-Math.cos(a)*r]}
+
+var s='<circle class="ring" r="238"/><circle class="ring" r="178"/>';
+for(var h=0;h<24;h++){
+  var a=pt(h,178),b=pt(h,h%6?171:164);
+  s+='<line class="tick" x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'"/>';
+  if(h%6===0){var c=pt(h,144);s+='<text x="'+c[0]+'" y="'+(c[1]+6)+'" font-size="18">'+pad(h)+'</text>'}
+}
+// leaves fill the hours that have no flower
+for(h=0;h<24;h++) if(!F.some(function(f){return f[2]===h})){
+  var g=pt(h,238);
+  s+='<g transform="translate('+g+') rotate('+((h-12)*15+90)+')" fill="#4f9468" stroke="#0d1330" stroke-opacity=".35"><path d="M0 14C-13 4-13-10-7-20C3-12 5 0 0 14Z"/><path d="M0 14C0 0 8-8 17-11C18 1 11 11 0 14Z"/></g>';
+}
+s+='<g id="hand"><line class="hand" y1="-186" y2="-203"/><circle id="orb" cy="-178" r="10" stroke="#0d1330"/></g>';
+F.forEach(function(f,i){
+  var p=pt(f[2],i%2?250:228);
+  s+='<g class="flower" data-i="'+i+'" tabindex="0" role="button" aria-label="'+f[0]+', opens around '+pad(f[2])+':00. Go to this hour." transform="translate('+p+')"><title>'+f[0]+'</title><circle class="halo" r="37"/>'+bloom(f)+'</g>';
+});
+s+='<text id="clock" y="12" font-size="66" letter-spacing="-2"></text><text id="count" y="48" font-size="19"></text>';
+dial.innerHTML=s;
+
+var rows='<div class="hours" aria-hidden="true"><div><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div></div>';
+F.forEach(function(f){
+  function bar(x,y,c){return '<span class="bar '+c+'" style="left:'+x/.24+'%;width:'+(y-x)/.24+'%;background:'+f[7]+'"></span>'}
+  var bars=f[3]>f[2]?bar(f[2],f[3],""):bar(0,f[3],"l")+bar(f[2],24,"r");
+  rows+='<div class="row"><svg viewBox="-38 -38 76 76" aria-hidden="true" class="mini">'+bloom(f)+'</svg><div><h3>'+f[0]+'</h3><p class="latin">'+f[1]+'</p><p class="span">'+pad(f[2])+':00 to '+pad(f[3])+':00</p></div><div class="track" aria-hidden="true">'+bars+'<span class="now"></span></div></div>';
+});
+$("chart").innerHTML=rows;
+var flowers=dial.querySelectorAll(".flower"), minis=document.querySelectorAll(".mini"), lastOpen=null;
+
+function render(){
+  var h=mins/60,c=sky(h),L=lum(c),dark=1.05/(L+.05)>(L+.05)/(lum([13,19,48])+.05);
+  root.style.setProperty("--sky","rgb("+c+")");
+  root.style.setProperty("--ink",dark?"#ffffff":"#0d1330");
+  root.style.setProperty("--t",mins/1440);
+  var names=[];
+  F.forEach(function(f,i){
+    var o=openness(f,h).toFixed(3);
+    flowers[i].style.setProperty("--o",o);minis[i].style.setProperty("--o",o);
+    if(isOpen(f,h)) names.push(f[0]);
+  });
+  $("hand").setAttribute("transform","rotate("+(h-12)*15+")");
+  $("orb").setAttribute("fill",h>=6&&h<19.5?"#ffd84a":"#eef0ff");
+  $("clock").textContent=clock(mins);
+  $("count").textContent=names.length+" in bloom";
+  var txt="In bloom: "+names.join(", ")+".";
+  if(txt!==lastOpen){$("open").textContent=txt;lastOpen=txt}
+  slider.value=Math.floor(mins);
+  slider.setAttribute("aria-valuetext",clock(mins));
+}
+function now(){var d=new Date();return d.getHours()*60+d.getMinutes()}
+function setPlay(v){playing=v;$("play").setAttribute("aria-pressed",v);$("play").textContent=v?"Pause":"Play the day";if(v){live=false;last=0;requestAnimationFrame(step)}}
+function step(t){
+  if(!playing)return;
+  if(last)mins=(mins+Math.min(t-last,100)*.05)%1440;
+  last=t;render();requestAnimationFrame(step);
+}
+function go(h){setPlay(false);live=false;mins=h*60;render()}
+slider.addEventListener("input",function(){go(slider.value/60)});
+$("play").addEventListener("click",function(){setPlay(!playing)});
+$("reset").addEventListener("click",function(){setPlay(false);live=true;mins=now();render()});
+flowers.forEach(function(el){
+  var f=F[el.dataset.i];
+  el.addEventListener("click",function(){go(f[2]+1)});
+  el.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();go(f[2]+1)}});
+});
+document.querySelectorAll("[data-h]").forEach(function(b){b.addEventListener("click",function(){go(+b.dataset.h);dial.scrollIntoView({block:"center"})})});
+setInterval(function(){if(live){mins=now();render()}},15000);
+mins=now();render();
+})();
+</script>
+</body>
+</html>

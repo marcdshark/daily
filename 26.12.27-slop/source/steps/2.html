@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Over Under: a small loom</title>
+<style>
+:root{
+  --pink:#f3b7c6; --pale:#fbdde5; --ox:#430b22; --green:#0c5f48; --lime:#d9e04a;
+  --u:20px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--pink);color:var(--ox);
+  font:500 1.0625rem/1.55 "Avenir Next",Avenir,"Segoe UI",Roboto,sans-serif}
+h1{margin:0;line-height:0}
+h1 canvas{display:block;width:100%}
+h2{font-size:clamp(2rem,4.2vw,3.5rem);line-height:1.02;font-weight:800;letter-spacing:-.03em;margin:0 0 1.25rem;text-wrap:balance}
+p{margin:0 0 1rem;max-width:38ch}
+button{font:inherit;color:inherit;border:0;padding:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--ox);outline-offset:2px;z-index:2}
+
+.bench{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:clamp(2rem,5vw,5rem);
+  padding:clamp(3rem,7vw,6rem) clamp(1rem,4vw,4rem);max-width:1440px;margin:auto}
+.loom{display:grid;grid-template-columns:auto auto;gap:var(--u);justify-content:start;align-content:start}
+.threading{display:flex;height:calc(var(--u)*4)}
+.treadling{width:calc(var(--u)*4)}
+.tie{display:grid;grid-template-columns:repeat(4,var(--u));grid-auto-rows:var(--u)}
+.threading,.treadling,.tie{background-color:var(--pale);
+  background-image:linear-gradient(#430b2240 1px,transparent 1px),linear-gradient(90deg,#430b2240 1px,transparent 1px);
+  background-size:var(--u) var(--u);box-shadow:0 0 0 1px var(--ox)}
+.end,.pick{position:relative;display:block}
+.end{width:var(--u);height:calc(var(--u)*4)}
+.pick{height:var(--u);width:calc(var(--u)*4)}
+.end i,.pick i{position:absolute;left:0;top:0;width:var(--u);height:var(--u);background:var(--ox);transition:transform .18s ease-out}
+.end:hover,.pick:hover,.tie button:hover{background:#430b2222}
+.tie button[aria-pressed=true]{background:var(--green)}
+#cloth{display:block}
+
+.notes{align-self:end}
+.notes dl{margin:1.75rem 0;border-top:2px solid var(--ox)}
+.notes dl div{padding:.8rem 0;border-bottom:1px solid #430b2266}
+dt{font-weight:800}
+dd{margin:0;max-width:40ch}
+.dyes{display:flex;gap:.75rem;margin:0 0 1.5rem}
+.dyes button{width:48px;height:48px;border:2px solid var(--ox);
+  background:linear-gradient(90deg,var(--a) 50%,var(--b) 50%)}
+.dyes button[aria-pressed=true]{box-shadow:0 0 0 3px var(--pink),0 0 0 6px var(--ox)}
+#float{font-weight:700;min-height:3.1em;margin:0}
+
+.cloths{background:var(--ox);color:var(--pale);padding:clamp(3rem,6vw,5rem) clamp(1rem,4vw,4rem)}
+.cloths h2{color:var(--lime)}
+.rack{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1.25rem;margin-top:2.25rem}
+.rack button{text-align:left;display:flex;flex-direction:column;justify-content:flex-start}
+.rack canvas{width:100%;display:block;aspect-ratio:3/4;transition:transform .25s ease-out}
+.rack button:hover canvas{transform:translateY(-6px)}
+.rack button:focus-visible{outline-color:var(--lime);outline-offset:5px}
+.rack b{font-weight:800;font-size:1.125rem;margin-top:.8rem;padding-top:.5rem;border-top:4px solid transparent}
+.rack [aria-pressed=true] b{border-color:var(--lime)}
+.rack span{font-size:.9375rem;line-height:1.4}
+
+@media(max-width:960px){
+  .bench{grid-template-columns:minmax(0,1fr)}
+  .rack{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:2.25rem}
+}
+@media(max-width:560px){.rack{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1><canvas id="damask" role="img" aria-label="Over Under"></canvas></h1>
+
+<section class="bench">
+  <div class="loom" id="loom">
+    <div class="threading" id="threading" role="group" aria-label="Threading"></div>
+    <div class="tie" id="tie" role="group" aria-label="Tie-up"></div>
+    <canvas id="cloth" role="img" aria-label="The cloth made by the current draft"></canvas>
+    <div class="treadling" id="treadling" role="group" aria-label="Treadling"></div>
+  </div>
+  <div class="notes">
+    <h2>Every cloth is a yes or a no</h2>
+    <p>At each crossing, one thread goes over and the other goes under. A weaver writes those choices down as a draft. This one works: click any square around the cloth and it reweaves.</p>
+    <dl>
+      <div><dt>Threading, along the top</dt><dd>Which of four shafts holds each lengthwise thread.</dd></div>
+      <div><dt>Tie-up, in the corner</dt><dd>Which shafts lift when a treadle is pressed.</dd></div>
+      <div><dt>Treadling, down the side</dt><dd>Which treadle is pressed for each crosswise thread.</dd></div>
+    </dl>
+    <div class="dyes" id="dyes" role="group" aria-label="Yarn colours"></div>
+    <p id="float" aria-live="polite"></p>
+  </div>
+</section>
+
+<section class="cloths">
+  <h2>Six cloths, four shafts</h2>
+  <p>Pick one to put its draft on the loom, then change it.</p>
+  <div class="rack" id="rack"></div>
+</section>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const PINK='#f3b7c6',OX='#430b22',GREEN='#0c5f48',LIME='#d9e04a',PALE='#fbdde5',RED='#d92f3f';
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+function setup(cv,w,h){
+  const d=Math.min(devicePixelRatio||1,2);
+  cv.width=w*d;cv.height=h*d;
+  const x=cv.getContext('2d');x.scale(d,d);return x;
+}
+// One crossing: the thread on top, shaded along its own edges.
+function crossing(x,c,r,s,up,colour){
+  const X=c*s,Y=r*s,e=Math.max(.5,s*.14);
+  x.fillStyle=colour;x.fillRect(X,Y,s,s);
+  x.fillStyle='rgba(20,0,10,.3)';
+  if(up)x.fillRect(X+s-e,Y,e,s);else x.fillRect(X,Y+s-e,s,e);
+  x.fillStyle='rgba(255,255,255,.16)';
+  if(up)x.fillRect(X+e,Y,e,s);else x.fillRect(X,Y+e,s,e);
+}
+
+/* Title: a five-end satin damask. The lower half swaps faces. */
+let run=0;
+function damask(animate){
+  const cv=$('damask'),w=document.documentElement.clientWidth,narrow=w<700;
+  const cols=narrow?130:Math.min(280,Math.floor(w/4)),s=w/cols;
+  const cap=Math.round(cols*(narrow?.3:.165)),pad=Math.round(cols*.032),half=cap+pad*2,rows=half*2;
+  cv.style.height=rows*s+'px';
+  const x=setup(cv,w,rows*s);
+  const o=document.createElement('canvas');o.width=cols;o.height=rows;
+  const t=o.getContext('2d',{willReadFrequently:true});
+  ['OVER','UNDER'].forEach((word,i)=>{
+    t.save();t.font='900 100px "Avenir Next","Arial Black",Arial,sans-serif';
+    const m=t.measureText(word),l=m.actualBoundingBoxLeft,a=m.actualBoundingBoxAscent,b=m.actualBoundingBoxDescent;
+    t.translate(pad,i*half+pad);
+    t.scale((cols-pad*2)/(l+m.actualBoundingBoxRight),cap/(a+b));
+    t.fillText(word,l,a);t.restore();
+  });
+  const px=t.getImageData(0,0,cols,rows).data;
+  const row=r=>{
+    for(let c=0;c<cols;c++){
+      const ink=px[(r*cols+c)*4+3]>120,tie=(c*2+r)%5===0;
+      const warpFace=(r<half)!==ink,up=warpFace!==tie;
+      crossing(x,c,r,s,up,up?GREEN:PINK);
+    }
+  };
+  const id=++run;
+  if(!animate){for(let r=0;r<rows;r++)row(r);return}
+  x.fillStyle=OX;x.fillRect(0,0,w,rows*s);
+  x.fillStyle=GREEN;for(let c=0;c<cols;c++)x.fillRect(c*s,0,s*.7,rows*s);
+  let done=0,t0;
+  requestAnimationFrame(function step(now){
+    if(id!==run)return;
+    t0??=now;
+    const to=Math.min(rows,Math.ceil((now-t0)/1900*rows));
+    while(done<to)row(done++);
+    if(done<rows)requestAnimationFrame(step);
+  });
+}
+
+/* The loom */
+const N=innerWidth<640?16:24;
+const straight=i=>i%4,point=i=>[0,1,2,3,2,1][i%6];
+const twill=(t,s)=>s===t||s===(t+1)%4;
+const cloths=[
+  {name:'Plain',note:'Over one, under one. The firmest of them.',th:straight,tr:straight,tie:(t,s)=>t%2===s%2,dye:0},
+  {name:'Basket',note:'Plain weave with the threads in pairs.',th:straight,tr:straight,tie:(t,s)=>(t<2)===(s<2),dye:2},
+  {name:'Twill',note:'Each row steps one thread along. Denim is a twill.',th:straight,tr:straight,tie:twill,dye:3},
+  {name:'Herringbone',note:'A twill that turns back, with a break at the turn.',th:i=>[0,1,2,3,0,1,2,3,1,0,3,2,1,0,3,2][i%16],tr:straight,tie:twill,dye:1},
+  {name:'Goose eye',note:'Turned both ways, the diagonals close into diamonds.',th:point,tr:point,tie:twill,dye:0},
+  {name:'Houndstooth',note:'Plain old twill. The colours, four and four, do the work.',th:straight,tr:straight,tie:twill,dye:4,check:true}
+];
+const dyes=[['Green and pink',GREEN,PINK],['Oxblood and lime',OX,LIME],['Red and pale pink',RED,PALE],['Green and lime',GREEN,LIME],['Oxblood and pale pink',OX,PALE]];
+const state={th:[],tr:[],tie:[],dye:0,check:false,cloth:4};
+let unit=20;
+
+const colour=(i,isWarp,check,d)=>check?(Math.floor(i/4)%2?d[2]:d[1]):(isWarp?d[1]:d[2]);
+const lifted=(r,c)=>state.tie[state.tr[r]][state.th[c]];
+
+function load(i){
+  const p=cloths[i];
+  state.th=Array.from({length:N},(_,k)=>p.th(k));
+  state.tr=Array.from({length:N},(_,k)=>p.tr(k));
+  state.tie=[0,1,2,3].map(t=>[0,1,2,3].map(s=>p.tie(t,s)));
+  state.dye=p.dye;state.check=!!p.check;state.cloth=i;draw();
+}
+function strip(host,key,cls,word,holder){
+  for(let k=0;k<N;k++){
+    const b=document.createElement('button');b.type='button';b.className=cls;b.append(document.createElement('i'));
+    b.onclick=e=>{
+      const q=b.getBoundingClientRect();
+      if(e.detail===0)state[key][k]=(state[key][k]+1)%4;
+      else{
+        const v=key==='th'?3-Math.floor((e.clientY-q.top)/unit):Math.floor((e.clientX-q.left)/unit);
+        state[key][k]=Math.max(0,Math.min(3,v));
+      }
+      state.cloth=-1;draw();
+    };
+    b.label=()=>`${word} ${k+1}, ${holder} ${state[key][k]+1}`;
+    host.append(b);
+  }
+}
+strip($('threading'),'th','end','Warp thread','shaft');
+strip($('treadling'),'tr','pick','Weft row','treadle');
+for(let s=3;s>=0;s--)for(let t=0;t<4;t++){
+  const b=document.createElement('button');b.type='button';b.t=t;b.s=s;
+  b.setAttribute('aria-label',`Treadle ${t+1} lifts shaft ${s+1}`);
+  b.onclick=()=>{state.tie[t][s]=!state.tie[t][s];state.cloth=-1;draw()};
+  $('tie').append(b);
+}
+dyes.forEach((d,i)=>{
+  const b=document.createElement('button');b.type='button';b.title=d[0];b.setAttribute('aria-label',d[0]);
+  b.style.setProperty('--a',d[1]);b.style.setProperty('--b',d[2]);
+  b.onclick=()=>{state.dye=i;draw()};$('dyes').append(b);
+});
+cloths.forEach((p,i)=>{
+  const b=document.createElement('button');b.type='button';
+  b.innerHTML=`<canvas aria-hidden="true"></canvas><b>${p.name}</b><span>${p.note}</span>`;
+  const x=setup(b.firstChild,216,288),s=6;
+  for(let r=0;r<48;r++)for(let c=0;c<36;c++){
+    const up=p.tie(p.tr(r),p.th(c));
+    crossing(x,c,r,s,up,colour(up?c:r,up,p.check,dyes[p.dye]));
+  }
+  b.onclick=()=>{load(i);$('loom').scrollIntoView({behavior:calm?'auto':'smooth',block:'center'})};
+  $('rack').append(b);
+});
+
+function verdict(){
+  let longest=0,loose=false;
+  const scan=f=>{
+    for(let a=0;a<N;a++){
+      let n=0,last=null,changed=false;
+      for(let b=0;b<N;b++){
+        const v=f(a,b);
+        if(v===last)n++;else{if(last!==null)changed=true;n=1;last=v}
+        longest=Math.max(longest,n);
+      }
+      if(!changed)loose=true;
+    }
+  };
+  scan((r,c)=>lifted(r,c));scan((c,r)=>lifted(r,c));
+  if(loose)return'Some threads never cross to the other side, so they would fall out of this cloth.';
+  if(longest===1)return'No thread skips a crossing. This is as tight as weaving gets.';
+  return`Longest float: ${longest} threads.`+(longest>5?' It would snag easily.':' It would wear well.');
+}
+function draw(){
+  [...$('threading').children].forEach((b,k)=>{b.firstChild.style.transform=`translateY(${(3-state.th[k])*unit}px)`;b.setAttribute('aria-label',b.label())});
+  [...$('treadling').children].forEach((b,k)=>{b.firstChild.style.transform=`translateX(${state.tr[k]*unit}px)`;b.setAttribute('aria-label',b.label())});
+  [...$('tie').children].forEach(b=>b.setAttribute('aria-pressed',state.tie[b.t][b.s]));
+  [...$('dyes').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===state.dye));
+  [...$('rack').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===state.cloth));
+  const cv=$('cloth'),size=N*unit;
+  cv.style.width=cv.style.height=size+'px';
+  const x=setup(cv,size,size);
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++){
+    const up=lifted(r,c);
+    crossing(x,c,r,unit,up,colour(up?c:r,up,state.check,dyes[state.dye]));
+  }
+  $('float').textContent=verdict();
+}
+function fit(){
+  unit=Math.max(10,Math.min(30,Math.floor($('loom').clientWidth/(N+5))));
+  document.documentElement.style.setProperty('--u',unit+'px');
+}
+fit();load(4);damask(!calm);
+let lastW=innerWidth,timer;
+addEventListener('resize',()=>{
+  if(innerWidth===lastW)return;
+  lastW=innerWidth;clearTimeout(timer);
+  timer=setTimeout(()=>{fit();draw();damask(false)},120);
+});
+</script>
+</body>
+</html>

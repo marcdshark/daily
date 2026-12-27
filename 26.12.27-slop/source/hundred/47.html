@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Named Winds</title>
+<meta name="description" content="Eight winds that people know by name, drawn as they blow.">
+<style>
+@property --bg{syntax:'<color>';inherits:true;initial-value:#17367f}
+@property --ink{syntax:'<color>';inherits:true;initial-value:#f3f6ff}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{
+  --bg:#17367f;--ink:#f3f6ff;
+  background:var(--bg);color:var(--ink);
+  transition:--bg 1.1s ease,--ink .6s ease;
+  font-family:Optima,"Optima Nova",Candara,"Gill Sans","Noto Sans",sans-serif;
+  font-size:1.125rem;line-height:1.55;overflow-x:hidden;
+}
+canvas{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:5px;border-radius:2px}
+.wrap{padding-inline:clamp(1.25rem,4.5vw,4.5rem)}
+
+.hero{min-height:100vh;min-height:100svh;display:grid;grid-template-rows:auto 1fr auto;padding-block:clamp(1.25rem,3vw,2.25rem)}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:1.5rem}
+header strong{font-size:1.25rem;font-weight:600}
+header a{color:inherit;text-underline-offset:.3em;text-decoration-thickness:1px}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:2rem 4rem;padding-block:3rem 2.5rem}
+h1{font-weight:400;font-size:clamp(3.6rem,14.5vw,14rem);line-height:.95;letter-spacing:-.035em;margin-left:-.04em;overflow-wrap:anywhere}
+h1.long{font-size:clamp(3.2rem,10.5vw,10rem)}
+.place{font-size:clamp(1.15rem,1.7vw,1.5rem);margin-bottom:.8rem}
+.story{max-width:35em;margin-top:1.6rem;min-height:6.2em}
+.swap{animation:arrive .8s cubic-bezier(.2,.7,.2,1)}
+@keyframes arrive{from{opacity:0;transform:translate(var(--dx,0),var(--dy,0))}}
+.dial{width:clamp(130px,15vw,210px);text-align:center}
+.dial svg{display:block;width:100%;overflow:visible}
+.dial text{fill:currentColor;font-size:11px;text-anchor:middle;dominant-baseline:central}
+#needle{transform-origin:100px 100px;transition:transform 1.2s cubic-bezier(.3,1.5,.5,1)}
+.dial p{margin-top:.7rem;font-size:1rem;line-height:1.35}
+
+nav{display:grid;grid-template-columns:repeat(8,1fr);border-top:1px solid var(--ink)}
+nav button{background:none;border:0;text-align:left;padding:1rem .5rem .6rem 0;cursor:pointer;position:relative;line-height:1.2}
+nav button::before{content:"";position:absolute;left:0;right:0;top:-1px;height:5px;background:var(--ink);transform:scaleX(0);transform-origin:left;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+nav button:hover::before{transform:scaleX(.25)}
+nav button[aria-pressed=true]::before{transform:scaleX(1)}
+
+h2{font-weight:400;font-size:clamp(2.2rem,5vw,4.4rem);line-height:1.05;letter-spacing:-.02em;text-wrap:balance}
+.causes{background:var(--ink);color:var(--bg);padding-block:clamp(4.5rem,10vw,9rem)}
+.causes h2{max-width:14em}
+.cause{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(1.5rem,6vw,6rem);align-items:center;margin-top:clamp(3.5rem,7vw,6rem)}
+.cause svg{width:100%;display:block;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
+.cause .land{fill:currentColor;stroke:none}
+.cause .air{stroke-dasharray:14 9;animation:blow 1.6s linear infinite}
+@keyframes blow{to{stroke-dashoffset:-23}}
+h3{font-weight:400;font-size:clamp(1.6rem,2.6vw,2.3rem);line-height:1.15;margin-bottom:.8rem}
+.cause p{max-width:32em}
+
+.force{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding-block:5rem}
+.force>p{max-width:34em;margin-top:1.2rem}
+.reading{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(1.25rem,4vw,4rem);align-items:center;margin-block:clamp(2rem,5vw,4rem) 2rem}
+#num{font-size:clamp(6rem,21vw,19rem);line-height:.85;letter-spacing:-.05em;font-variant-numeric:tabular-nums lining-nums;min-width:1.15em}
+#bname{font-size:clamp(1.6rem,3.6vw,3.2rem);line-height:1.1}
+#bdesc{margin-top:.7rem;max-width:26em;min-height:4.7em}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:linear-gradient(var(--ink),var(--ink)) center/100% 2px no-repeat;cursor:grab}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;border-radius:50%;background:var(--ink);border:0}
+input[type=range]::-moz-range-thumb{width:32px;height:32px;border-radius:50%;background:var(--ink);border:0}
+.ends{display:flex;justify-content:space-between}
+footer{padding-block:2rem}
+footer p{border-top:1px solid var(--ink);padding-top:1.2rem}
+
+@media(max-width:800px){
+  body{font-size:1.0625rem}
+  .stage{grid-template-columns:1fr;align-content:end;padding-top:2rem}
+  .dial{width:auto;display:flex;align-items:center;gap:1.2rem;text-align:left;order:-1}
+  .dial svg{width:104px;flex:none}.dial text{font-size:15px}
+  .dial p{margin:0}
+  nav{grid-template-columns:repeat(2,1fr);column-gap:1.25rem;border:0}
+  nav button{border-top:1px solid var(--ink);min-height:48px;padding-block:.75rem}
+  .cause{grid-template-columns:1fr}
+  .story{min-height:9em}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+
+<section class="hero wrap">
+  <header><strong>Named Winds</strong><a href="#force">Raise the wind</a></header>
+  <main class="stage">
+    <div id="copy" aria-live="polite">
+      <p class="place" id="place">Southern France</p>
+      <h1 id="name">Mistral</h1>
+      <p class="story" id="story">Cold, dry air pours down the Rhône valley and out over the Gulf of Lion. It scrubs the sky to a hard, bright blue, and rows of cypress were planted across Provence to break it.</p>
+    </div>
+    <div class="dial">
+      <svg viewBox="0 0 200 200" aria-hidden="true">
+        <circle cx="100" cy="100" r="78" fill="none" stroke="currentColor"/>
+        <g id="ticks" stroke="currentColor"></g>
+        <text x="100" y="8">N</text><text x="193" y="100">E</text><text x="100" y="193">S</text><text x="7" y="100">W</text>
+        <g id="needle"><path d="M100 30V158" stroke="currentColor" stroke-width="2"/><path d="M100 172l-10-24h20z" fill="currentColor"/><circle cx="100" cy="30" r="5" fill="currentColor"/></g>
+      </svg>
+      <p id="bearing">Blows from the north-northwest</p>
+    </div>
+  </main>
+  <nav id="winds" aria-label="Choose a wind"></nav>
+</section>
+
+<section class="causes wrap">
+  <h2>A wind earns a name when the land gives it the same shape every time.</h2>
+
+  <div class="cause">
+    <svg viewBox="0 0 600 260" aria-hidden="true">
+      <path class="land" d="M0 70H170C250 72 285 215 400 226H600V260H0z"/>
+      <path class="air" d="M10 52H175C262 54 300 196 405 208H590"/>
+      <path class="air" d="M40 32H182C278 34 316 176 415 188H590"/>
+      <path class="air" d="M90 12H190C294 14 332 156 425 168H590"/>
+    </svg>
+    <div><h3>Cold air falls</h3><p>Air chilled over high ground grows dense and heavy. When it finds an edge, it drains downhill and arrives at the coast fast and in gusts. The bora reaches the Adriatic this way.</p></div>
+  </div>
+
+  <div class="cause">
+    <svg viewBox="0 0 600 260" aria-hidden="true">
+      <path class="land" d="M0 226C130 222 210 90 290 72C370 90 440 222 600 226V260H0z"/>
+      <path class="air" d="M10 200C130 192 205 66 290 50C375 66 450 192 590 200"/>
+      <path class="air" d="M10 172C130 164 205 42 290 28C375 42 450 164 590 172"/>
+      <path d="M165 176l-8 18M190 154l-8 18M215 130l-8 18M140 194l-8 18" stroke="var(--ink)" stroke-width="2.5"/>
+      <path d="M170 88l-7 16M192 68l-7 16M214 48l-7 16M148 108l-7 16"/>
+    </svg>
+    <div><h3>Mountains wring it dry</h3><p>Moist air climbs one side of a range and drops its rain or snow. Descending the other side, it compresses and warms faster than it cooled on the way up. The föhn and the chinook come down dry and mild.</p></div>
+  </div>
+
+  <div class="cause">
+    <svg viewBox="0 0 600 260" aria-hidden="true">
+      <path class="land" d="M120 0H480C420 60 360 96 300 98C240 96 180 60 120 0zM120 260H480C420 200 360 164 300 162C240 164 180 200 120 260z"/>
+      <path class="air" d="M10 40C150 60 200 112 300 114S450 60 590 40"/>
+      <path class="air" d="M10 85C150 95 200 122 300 123S450 95 590 85"/>
+      <path class="air" d="M10 130H590"/>
+      <path class="air" d="M10 175C150 165 200 138 300 137S450 165 590 175"/>
+      <path class="air" d="M10 220C150 200 200 148 300 146S450 200 590 220"/>
+    </svg>
+    <div><h3>Gaps squeeze it</h3><p>Push air through a strait or a valley and it speeds up. The levanter quickens through the Strait of Gibraltar, and the mistral gathers pace between the Alps and the Massif Central.</p></div>
+  </div>
+</section>
+
+<section class="force wrap" id="force">
+  <h2>How hard is it blowing?</h2>
+  <p>Francis Beaufort’s scale lets you judge the wind by what it does to the world around you. Drag the slider and watch the air behind this page respond.</p>
+  <div class="reading">
+    <div id="num" aria-hidden="true">4</div>
+    <div><p id="bname"></p><p id="bdesc"></p></div>
+  </div>
+  <input type="range" id="slider" min="0" max="12" value="4" step="1" aria-label="Beaufort force">
+  <div class="ends"><span>Calm</span><span>Hurricane force</span></div>
+</section>
+
+<footer class="wrap"><p>Bearings are typical directions. Real winds wander.</p></footer>
+
+<script>
+const W=[
+ {n:'Mistral',p:'Southern France',d:338,t:'north-northwest',s:3.4,g:.35,c:['#17367f','#f3f6ff','#7fa6f5','#ffd84a'],x:document.getElementById('story').textContent},
+ {n:'Sirocco',p:'Sahara to the Mediterranean',d:145,t:'southeast',s:2.1,g:.8,c:['#e98145','#2b0e05','#ffd09a','#b2431a'],x:'It leaves the desert hot and dry, then drinks from the sea as it crosses. By the time it reaches southern Europe it can be humid and full of dust, and the rain it brings may fall red.'},
+ {n:'Bora',p:'Eastern Adriatic',d:55,t:'northeast',s:4.6,g:1,c:['#dde8ed','#10242e','#8fb0c0','#3f7189'],x:'Cold air spills over the coastal mountains and hits the sea in violent gusts. In Trieste, ropes and chains were once strung along the streets so people had something to hold.'},
+ {n:'Harmattan',p:'West Africa',d:48,t:'northeast',s:1.7,g:.45,c:['#e4bb6c','#33210a','#fae8c0','#ab7628'],x:'A dry-season wind from the Sahara that hangs a veil of fine dust over everything. It cracks lips and dims the sun, yet its relief from the humid heat earned it the nickname “the doctor”.'},
+ {n:'Föhn',p:'The Alps',d:180,t:'south',s:2.7,g:.6,c:['#1d5747','#f0f7ee','#83c6a0','#f6b9a1'],x:'Warm, dry air tumbles into the northern valleys and strips the snow from the slopes. The air turns so clear that distant peaks look close. In German, a hair dryer is also a Föhn.'},
+ {n:'Chinook',p:'East of the Rocky Mountains',d:260,t:'west',s:3.2,g:.55,c:['#f3bbb7','#3a1020','#fff1ec','#c9596e'],x:'They call it the snow eater. In January 1943, at Spearfish, South Dakota, a chinook lifted the temperature by about 27°C in two minutes.'},
+ {n:'Levanter',p:'Strait of Gibraltar',d:90,t:'east',s:2.4,g:.4,c:['#0d5561','#eefaf8','#72c9c5','#ffdca6'],x:'Damp Mediterranean air funnels west through the strait. As it lifts over the Rock of Gibraltar it condenses into a long banner of cloud that streams from the summit.'},
+ {n:'Southerly Buster',p:'New South Wales, Australia',d:185,t:'south',s:4.2,g:.75,c:['#2a2f37','#f4f1ea','#8b97a8','#f0674c'],x:'At the end of a scorching summer day in Sydney, the wind swings round and roars up the coast. The temperature can drop by more than ten degrees in minutes.'}
+];
+const B=[['Calm','under 1 km/h','Smoke rises straight up.'],['Light air','1–5 km/h','Smoke drifts, but weather vanes stay still.'],['Light breeze','6–11 km/h','You feel it on your face. Leaves rustle.'],['Gentle breeze','12–19 km/h','Leaves and small twigs keep moving. Light flags open out.'],['Moderate breeze','20–28 km/h','Dust and loose paper lift. Small branches move.'],['Fresh breeze','29–38 km/h','Small leafy trees begin to sway.'],['Strong breeze','39–49 km/h','Large branches move. Umbrellas become a struggle.'],['Near gale','50–61 km/h','Whole trees are in motion. Walking takes effort.'],['Gale','62–74 km/h','Twigs snap from trees. Walking is hard going.'],['Strong gale','75–88 km/h','Roof tiles and chimney pots come loose.'],['Storm','89–102 km/h','Trees are uprooted. Buildings suffer real damage.'],['Violent storm','103–117 km/h','Damage is widespread.'],['Hurricane force','118 km/h and above','Devastation.']];
+const $=i=>document.getElementById(i),still=matchMedia('(prefers-reduced-motion:reduce)');
+let cur=W[0],inForce=false,force=4,turn=0;
+
+for(let i=0;i<72;i++){const l=document.createElementNS('http://www.w3.org/2000/svg','path');
+ l.setAttribute('d',`M100 22v${i%18==0?14:i%9==0?10:4}`);l.setAttribute('transform',`rotate(${i*5} 100 100)`);$('ticks').append(l)}
+
+W.forEach(w=>{const b=document.createElement('button');b.type='button';b.textContent=w.n;b.onclick=()=>pick(w);w.b=b;$('winds').append(b)});
+
+function pick(w,first){
+ cur=w;
+ document.body.style.setProperty('--bg',w.c[0]);document.body.style.setProperty('--ink',w.c[1]);
+ W.forEach(o=>o.b.setAttribute('aria-pressed',o===w));
+ turn+=((w.d-turn)%360+540)%360-180;
+ $('needle').style.transform=`rotate(${turn}deg)`;
+ $('bearing').textContent='Blows from the '+w.t;
+ if(!first){
+  $('place').textContent=w.p;$('name').textContent=w.n;$('story').textContent=w.x;
+  const a=w.d*Math.PI/180,c=$('copy');
+  c.style.setProperty('--dx',Math.sin(a)*50+'px');c.style.setProperty('--dy',-Math.cos(a)*50+'px');
+  c.classList.remove('swap');void c.offsetWidth;c.classList.add('swap');
+ }
+ $('name').classList.toggle('long',w.n.length>10);
+ if(still.matches)frame(0);
+}
+function setForce(){
+ force=+$('slider').value;const b=B[force];
+ $('num').textContent=force;$('bname').textContent=b[0];$('bdesc').textContent=b[1]+'. '+b[2];
+ $('slider').setAttribute('aria-valuetext',`Force ${force}, ${b[0]}`);
+ if(still.matches)frame(0);
+}
+$('slider').oninput=setForce;
+
+const cv=$('sky'),cx=cv.getContext('2d');let w,h,P=[],vx=0,vy=1,sp=3,gu=.4,T=0,last=0;
+function size(){
+ const r=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;cv.width=w*r;cv.height=h*r;cx.setTransform(r,0,0,r,0,0);
+ const n=Math.round(Math.min(330,Math.max(110,w*h/4600)));
+ P=Array.from({length:n},()=>({x:Math.random()*w,y:Math.random()*h,k:.5+Math.random(),a:Math.random()*300,l:200+Math.random()*250,hot:Math.random()<.16}));
+ if(still.matches)frame(0);
+}
+function ang(x,y){
+ return gu*(Math.sin(x*.0042+T*.5+Math.sin(y*.003)*1.6)+Math.sin(y*.0061-T*.7+x*.0017)*.7)*.6;
+}
+function frame(t){
+ const dt=Math.min(2.5,(t-last)/16.7||1);last=t;
+ const a=(cur.d+180)*Math.PI/180,e=still.matches?1:.035*dt;
+ const ts=inForce?.12+force*.62:cur.s,tg=inForce?.2+force*.075:cur.g;
+ vx+=(Math.sin(a)-vx)*e;vy+=(-Math.cos(a)-vy)*e;sp+=(ts-sp)*e;gu+=(tg-gu)*e;
+ T+=.006*dt*(1+sp*.3);
+ const base=Math.atan2(vy,vx),step=2.2+sp*1.7,m=90;
+ cx.clearRect(0,0,w,h);cx.lineCap='round';
+ for(const p of P){
+  p.a+=dt;
+  if(p.a>p.l||p.x<-m||p.x>w+m||p.y<-m||p.y>h+m){p.x=Math.random()*(w+m)-m/2;p.y=Math.random()*(h+m)-m/2;p.a=0}
+  const f=base+ang(p.x,p.y),v=sp*p.k*dt;
+  if(!still.matches){p.x+=Math.cos(f)*v;p.y+=Math.sin(f)*v}
+  const life=still.matches?1:Math.min(1,p.a/40,(p.l-p.a)/40);
+  let x=p.x,y=p.y;cx.strokeStyle=p.hot?cur.c[3]:cur.c[2];cx.lineWidth=p.hot?1.9:p.k*1.25;
+  for(let s=0;s<4;s++){
+   cx.globalAlpha=Math.max(0,life)*(.62-s*.15);cx.beginPath();cx.moveTo(x,y);
+   for(let i=0;i<5;i++){const q=base+ang(x,y);x-=Math.cos(q)*step*p.k;y-=Math.sin(q)*step*p.k;cx.lineTo(x,y)}
+   cx.stroke();
+  }
+ }
+}
+function loop(t){if(still.matches)return;frame(t);requestAnimationFrame(loop)}
+new IntersectionObserver(e=>{inForce=e[0].isIntersecting;if(still.matches)frame(0)},{rootMargin:'-45% 0px -45% 0px'}).observe($('force'));
+still.addEventListener('change',()=>still.matches?frame(0):requestAnimationFrame(loop));
+addEventListener('resize',size);
+size();pick(cur,true);setForce();requestAnimationFrame(loop);
+</script>
+</body>
+</html>

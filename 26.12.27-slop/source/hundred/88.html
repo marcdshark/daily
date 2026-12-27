@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slack Water: a short guide to the tide</title>
+<meta name="description" content="An illustrated, interactive guide to why the tide comes and goes, and what lives between its lines.">
+<style>
+:root{
+  --ink:#12343b; --deep:#0c272d; --fog:#dde6e2; --foam:#f3f7f4;
+  --glow:#f0cf94; --buoy:#c93d24; --mute:#45626a; --line:#a9bcb8;
+  --display:Optima,Candara,"Gill Sans","Gill Sans MT","Noto Sans",sans-serif;
+  --text:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --pad:clamp(1.25rem,5vw,5rem);
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--fog);color:var(--ink);font:1.125rem/1.6 var(--text);-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.06;text-wrap:balance;letter-spacing:-.015em}
+h2{font-size:clamp(2.1rem,4.8vw,3.9rem)}
+p{text-wrap:pretty}
+a{color:inherit;text-underline-offset:.25em}
+:focus-visible{outline:3px solid var(--buoy);outline-offset:4px}
+
+.hero{position:relative;height:100svh;min-height:700px;color:var(--foam);overflow:hidden;background:var(--ink)}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%}
+.top{position:relative;display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1.4rem var(--pad);font-family:var(--display)}
+.brand{font-size:1.3rem;text-decoration:none}
+.top nav{display:flex;gap:1.6rem;font-size:1rem}
+.top nav a{text-decoration:none;padding:.4rem 0}
+.top nav a:hover{text-decoration:underline}
+.intro{position:absolute;top:19%;left:var(--pad);width:min(37rem,56vw)}
+.intro h1{font-size:clamp(2.8rem,6.6vw,5.9rem);line-height:.98;letter-spacing:-.025em}
+.intro p{margin-top:1.3rem;max-width:29rem;font-size:1.2rem;line-height:1.5}
+.control{position:absolute;left:var(--pad);right:var(--pad);bottom:1.8rem;display:grid;grid-template-columns:auto 1fr auto;gap:.5rem 2rem;align-items:center;font-family:var(--display)}
+.control output{min-width:10.5rem;font-size:1.35rem;line-height:1.25}
+.control output small{display:block;font-size:1rem;color:#bcd0cd;font-variant-numeric:tabular-nums}
+.control button{font:inherit;color:inherit;background:none;border:1px solid #8fb0ae;border-radius:2rem;padding:.6rem 1.2rem;min-width:9.3rem;cursor:pointer}
+.control button:hover{background:var(--foam);color:var(--ink)}
+input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:44px;background:none;cursor:grab}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:#8fb0ae}
+input[type=range]::-moz-range-track{height:2px;background:#8fb0ae}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-12px;border-radius:50%;background:var(--glow);border:0}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:var(--glow);border:0}
+.hero :focus-visible{outline-color:var(--glow)}
+
+section{padding:clamp(4.5rem,10vw,8.5rem) var(--pad)}
+.split{display:grid;grid-template-columns:1.15fr 1fr;gap:1.5rem clamp(2rem,7vw,7rem);align-items:end}
+.split p+p{margin-top:1em}
+.split>div{max-width:34rem}
+.chart{margin-top:clamp(2.5rem,5vw,4.5rem);touch-action:pan-y;cursor:ew-resize}
+.chart svg{display:block;width:100%;height:clamp(200px,30vw,380px);overflow:visible}
+.phases{position:relative;height:4.6rem;margin-top:1rem;font-family:var(--display);font-size:1rem}
+.phases span{position:absolute;transform:translateX(-50%);text-align:center;line-height:1.25;white-space:nowrap}
+.phases span:first-child{transform:none;text-align:left}
+.phases span:last-child{transform:translateX(-100%);text-align:right}
+.phases small{display:block;font-size:.95rem;color:var(--mute)}
+.note{font-size:1rem;color:var(--mute);max-width:44rem}
+
+.shore{padding:0}
+.shore header{padding:0 var(--pad) clamp(2.5rem,5vw,4rem);max-width:60rem}
+.shore header p{margin-top:1.2rem;max-width:36rem}
+.zone{display:grid;grid-template-columns:minmax(12rem,1fr) 1.5fr minmax(10rem,1fr);gap:1.5rem clamp(1.5rem,5vw,5rem);align-items:center;padding:clamp(2rem,4vw,3.4rem) var(--pad)}
+.zone h3{font-size:clamp(1.7rem,3vw,2.5rem)}
+.zone h3 small{display:block;margin-top:.5rem;font:1rem/1.4 var(--text);letter-spacing:0}
+.zone p{max-width:34rem}
+.zone svg{width:100%;max-width:240px;height:120px;justify-self:end;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.z1{background:#c8d1bd}.z2{background:#b3b878}
+.z3{background:#4d5f32;color:#f4f6e6}.z4{background:var(--ink);color:var(--foam)}
+
+.twelfths{background:var(--deep);color:var(--foam)}
+.bars{list-style:none;padding:0;display:grid;grid-template-columns:repeat(6,1fr);gap:clamp(.4rem,1.2vw,1rem);align-items:end;margin-top:clamp(2.5rem,6vw,5rem);font-family:var(--display)}
+.bars li{display:flex;flex-direction:column;justify-content:flex-end}
+.bars b{font-weight:400;font-size:clamp(1.3rem,3vw,2.4rem)}
+.bars i{display:block;height:calc(var(--n)*clamp(48px,7vw,88px));background:#4d8a8c;margin:.4rem 0 .7rem}
+.bars .fast i{background:var(--glow)}
+.bars span{font-size:1rem;color:#bcd0cd}
+
+.walk ol{list-style:none;padding:0;margin-top:3rem;border-top:1px solid var(--line)}
+.walk li{display:grid;grid-template-columns:1fr 1.5fr;gap:.5rem 3rem;padding:1.6rem 0;border-bottom:1px solid var(--line)}
+.walk h3{font-size:1.6rem;line-height:1.2}
+.walk li p{max-width:38rem}
+footer{padding:0 var(--pad) 3rem;display:flex;flex-wrap:wrap;gap:1rem 3rem;justify-content:space-between;font-family:var(--display)}
+
+@media(max-width:760px){
+  .top nav{gap:1.1rem}
+  .intro{top:27%;width:auto;right:var(--pad)}
+  .intro p{font-size:1.08rem;margin-top:1rem;max-width:23rem}
+  .control{grid-template-columns:1fr auto;bottom:1rem;gap:.2rem 1rem}
+  .control input{grid-row:2;grid-column:1/-1}
+  .control output{min-width:0}
+  .split,.walk li{grid-template-columns:1fr}
+  .zone{grid-template-columns:1fr}
+  .zone svg{justify-self:start;height:100px;max-width:200px}
+  .phases .quarter{display:none}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<div class="hero" id="top">
+  <canvas id="sea" aria-hidden="true"></canvas>
+  <header class="top">
+    <a class="brand" href="#top">Slack Water</a>
+    <nav aria-label="Main"><a href="#month">Month</a><a href="#shore">Shore</a><a href="#walk">Walk</a></nav>
+  </header>
+  <div class="intro">
+    <h1>The sea keeps two clocks</h1>
+    <p>One is set by the moon, the other by the sun. Drag the moon through its month and watch the water answer.</p>
+  </div>
+  <div class="control">
+    <output id="read" for="day" aria-live="off"></output>
+    <input id="day" type="range" min="0" max="29.53" step="0.01" value="0" aria-label="Day of the lunar month">
+    <button id="play" type="button">Pause the tide</button>
+  </div>
+</div>
+
+<main>
+<section id="month">
+  <div class="split">
+    <h2>Twice a month they agree, and the tide runs large</h2>
+    <div>
+      <p>The moon’s pull raises high water about every 12 hours 25 minutes. The sun’s weaker pull works on a 12-hour beat. At new and full moon the two line up, which gives spring tides: higher highs and lower lows.</p>
+      <p>A week later they pull at right angles and partly cancel. Those are neaps, when the water hardly seems to try.</p>
+    </div>
+  </div>
+  <div class="chart" id="chart">
+    <svg viewBox="0 0 1000 300" preserveAspectRatio="none" role="img" aria-label="Water level over one lunar month. The range is widest at new and full moon and narrowest at the quarters.">
+      <path id="env" fill="#c5d5d1"/>
+      <path d="M0 150H1000" stroke="#8ba5a2" vector-effect="non-scaling-stroke"/>
+      <path id="curve" fill="none" stroke="#12343b" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+      <path id="mark" d="M0 -8V308" stroke="#c93d24" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
+    </svg>
+    <div class="phases">
+      <span style="left:0">New moon<small>Springs</small></span>
+      <span class="quarter" style="left:25%">First quarter<small>Neaps</small></span>
+      <span style="left:50%">Full moon<small>Springs</small></span>
+      <span class="quarter" style="left:75%">Last quarter<small>Neaps</small></span>
+      <span style="left:100%">New moon<small>Springs</small></span>
+    </div>
+  </div>
+  <p class="note">This is an idealised harbour with only two tidal forces. On real coasts, the biggest tides often arrive a day or two after the new or full moon, and the shape of the seabed changes everything.</p>
+</section>
+
+<section class="shore" id="shore">
+  <header>
+    <h2>Four neighbourhoods, stacked by nerve</h2>
+    <p>On a rocky Atlantic shore, a few vertical metres separate animals that can barely stand a wetting from ones that can barely stand the air.</p>
+  </header>
+  <article class="zone z1">
+    <h3>Splash zone<small>Wet by spray and storms</small></h3>
+    <p>Lichens paint the rock in bands of grey, orange and black. Small periwinkles wedge into cracks and seal themselves shut, waiting for the next damp day.</p>
+    <svg viewBox="0 0 240 120" aria-hidden="true"><path d="M30 92c0-34 24-56 46-56s36 18 36 38-14 30-30 30-26-10-26-22 10-20 20-20 14 6 14 14-6 10-10 10M30 92c10 12 30 14 52 12"/><path d="M150 98c0-22 15-36 30-36s24 12 24 25-10 19-20 19-17-7-17-14 6-13 13-13 9 5 9 9M150 98c8 8 20 9 34 8"/></svg>
+  </article>
+  <article class="zone z2">
+    <h3>High shore<small>Covered for a few hours at most</small></h3>
+    <p>Barnacles cement themselves head-down and feed with their legs when the water returns. Limpets graze nearby, then creep home to the same scar in the rock.</p>
+    <svg viewBox="0 0 240 120" aria-hidden="true"><path d="M20 102l18-42h34l20 42zM38 60l10 12h16l8-12M48 72l-6 30M64 72l8 30"/><path d="M116 102c10-34 28-58 48-58s42 24 54 58zM164 44l-26 58M164 44l-4 58M164 44l24 58"/></svg>
+  </article>
+  <article class="zone z3">
+    <h3>Middle shore<small>Half in, half out</small></h3>
+    <p>Wracks lie in slick heaps at low tide and stand upright once afloat, lifted by air bladders. Lift a curtain gently: crabs, dog whelks and beadlet anemones shelter beneath.</p>
+    <svg viewBox="0 0 240 120" aria-hidden="true"><path d="M118 114C118 88 92 84 84 60M84 60C78 44 62 42 54 22M84 60c4-18 12-24 12-44M118 114c0-30 30-38 40-60M158 54c4-14-4-24-6-38M158 54c10-14 24-14 34-32"/><circle cx="76" cy="76" r="6"/><circle cx="98" cy="68" r="6"/><circle cx="140" cy="64" r="6"/><circle cx="162" cy="72" r="6"/></svg>
+  </article>
+  <article class="zone z4">
+    <h3>Low shore<small>Bared by the biggest tides</small></h3>
+    <p>Kelp begins here, and with it the real sea. Starfish, sea squirts and blue-rayed limpets see the sky for an hour or so around the lowest springs.</p>
+    <svg viewBox="0 0 240 120" aria-hidden="true"><path d="M70 116C66 88 72 74 66 60M66 60C40 54 36 30 20 14M66 60C52 40 54 24 48 6M66 60c4-20 14-34 12-54M66 60c22-8 24-28 40-42"/><path d="M178 36l10 26 28 2-22 17 8 27-24-16-24 16 8-27-22-17 28-2z"/></svg>
+  </article>
+</section>
+
+<section class="twelfths">
+  <div class="split">
+    <h2>The tide starts slowly, then it doesn’t</h2>
+    <div><p>Sailors use the rule of twelfths. Split a rising tide into six hours, and the water climbs by one, two, three, three, two and one twelfths of its range. Half of it arrives in the middle two hours, which is how people get caught.</p></div>
+  </div>
+  <ol class="bars" aria-label="Share of the rise in each hour, in twelfths">
+    <li><b>1/12</b><i style="--n:1"></i><span>Hour 1</span></li>
+    <li><b>2/12</b><i style="--n:2"></i><span>Hour 2</span></li>
+    <li class="fast"><b>3/12</b><i style="--n:3"></i><span>Hour 3</span></li>
+    <li class="fast"><b>3/12</b><i style="--n:3"></i><span>Hour 4</span></li>
+    <li><b>2/12</b><i style="--n:2"></i><span>Hour 5</span></li>
+    <li><b>1/12</b><i style="--n:1"></i><span>Hour 6</span></li>
+  </ol>
+</section>
+
+<section class="walk" id="walk">
+  <h2>Before you go down to look</h2>
+  <ol>
+    <li><h3>Follow the water out</h3><p>Check a tide table for your exact stretch of coast. Set off an hour or two before low water, and turn back when it turns.</p></li>
+    <li><h3>Know your way off</h3><p>Coves and sandbars can be cut off behind you while the sea in front still looks far away. Pick your exit first and tell someone your plan.</p></li>
+    <li><h3>Put the roof back</h3><p>If you turn a stone, lower it the way it was. Its underside is somebody’s shade, and an afternoon of sun can kill what lives there.</p></li>
+  </ol>
+</section>
+</main>
+
+<footer><span>Slack water: the short pause when the tide has stopped and not yet turned.</span><a href="#top">Back to the moon</a></footer>
+
+<script>
+(()=>{
+const $=id=>document.getElementById(id), TAU=Math.PI*2;
+const MONTH=29.53*24, M=1.7, S=.6, SUN=12, MOON=1/(1/12-2/MONTH);
+const level=t=>M*Math.cos(TAU*t/MOON)+S*Math.cos(TAU*t/SUN);
+const amp=t=>Math.sqrt(M*M+S*S+2*M*S*Math.cos(TAU*2*t/MONTH));
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const cv=$('sea'),c=cv.getContext('2d'),slider=$('day');
+let t=74,w=0,h=0,clock=0,playing=!reduce,visible=true,last=0;
+
+// Month chart
+const y=v=>150-v*60;
+let d='',top='',bot='';
+for(let i=0;i<=1400;i++){const q=i/1400*MONTH;d+=(i?'L':'M')+(i/1.4).toFixed(2)+' '+y(level(q)).toFixed(2)}
+for(let i=0;i<=120;i++){const a=amp(i/120*MONTH),x=(i/.12).toFixed(1);top+=(i?'L':'M')+x+' '+y(a).toFixed(1);bot='L'+x+' '+y(-a).toFixed(1)+bot}
+$('curve').setAttribute('d',d);$('env').setAttribute('d',top+bot+'Z');
+
+function phase(p){
+  const names=['New moon','Waxing crescent','First quarter','Waxing gibbous','Full moon','Waning gibbous','Last quarter','Waning crescent'];
+  return names[Math.round(p*8)%8];
+}
+let lastText='';
+function sync(){
+  const p=t/MONTH, day=t/24;
+  slider.value=day;
+  $('mark').setAttribute('transform','translate('+(p*1000).toFixed(2)+' 0)');
+  const text='Day '+(Math.floor(day)+1)+', range '+(2*amp(t)).toFixed(1)+' m', key=phase(p)+text;
+  if(key!==lastText){
+    lastText=key;
+    $('read').innerHTML=phase(p)+'<small>'+text+'</small>';
+    slider.setAttribute('aria-valuetext',phase(p)+', '+text);
+  }
+}
+function resize(){
+  const r=Math.min(devicePixelRatio||1,2);
+  w=cv.clientWidth;h=cv.clientHeight;cv.width=w*r;cv.height=h*r;c.setTransform(r,0,0,r,0,0);draw();
+}
+function moon(x,yy,r,p){
+  const halo=c.createRadialGradient(x,yy,r*.8,x,yy,r*3.6);
+  const lit=(1-Math.cos(TAU*p))/2;
+  halo.addColorStop(0,'rgba(243,235,205,'+(.08+.24*lit)+')');halo.addColorStop(1,'rgba(243,235,205,0)');
+  c.fillStyle=halo;c.fillRect(x-r*4,yy-r*4,r*8,r*8);
+  c.save();c.translate(x,yy);
+  c.fillStyle='#254e57';c.beginPath();c.arc(0,0,r,0,TAU);c.fill();
+  if(p>.5)c.scale(-1,1);
+  const k=Math.cos(TAU*p);
+  c.beginPath();c.arc(0,0,r,-Math.PI/2,Math.PI/2);
+  c.ellipse(0,0,Math.abs(k)*r,r,0,Math.PI/2,Math.PI*1.5,k>0);
+  c.fillStyle='#f6efd6';c.fill();c.clip();
+  c.fillStyle='rgba(150,150,125,.2)';
+  [[.3,-.35,.24],[-.3,-.2,.3],[.1,.3,.2],[-.4,.4,.14],[.55,.15,.12]].forEach(a=>{c.beginPath();c.arc(a[0]*r,a[1]*r,a[2]*r,0,TAU);c.fill()});
+  c.restore();
+}
+function hill(base,height,color,seed,from){
+  c.fillStyle=color;c.beginPath();c.moveTo(w*from,h);
+  for(let i=0;i<=60;i++){
+    const u=i/60,x=w*(from+(1-from)*u);
+    c.lineTo(x,base-height*Math.pow(u,.75)*(.75+.18*Math.sin(u*7+seed)+.07*Math.sin(u*19+seed)));
+  }
+  c.lineTo(w,h);c.fill();
+}
+function draw(){
+  if(!w)return;
+  const p=t/MONTH,small=w<760,unit=h*.036,mean=h*.7,sea=mean-level(t)*unit;
+  let g=c.createLinearGradient(0,0,0,h*.74);
+  g.addColorStop(0,'#123640');g.addColorStop(.55,'#2b626a');g.addColorStop(.82,'#8fa893');g.addColorStop(1,'#f0cf94');
+  c.fillStyle=g;c.fillRect(0,0,w,h);
+  const mx=w*(small?.74:.77),my=h*(small?.17:.27),mr=small?Math.min(46,h*.06):Math.min(w*.065,h*.12);
+  moon(mx,my,mr,p);
+  hill(h*.74,h*.13,'#6f9189',1,.42);
+  hill(h*.78,h*.15,'#3b6a6c',3.4,.66);
+  // Tide gauge
+  const px=w*(small?.87:.6),pw=small?16:22,pt=h*.575;
+  c.fillStyle='#0c272d';c.fillRect(px-pw/2,pt,pw,h);
+  c.fillStyle='#f3f7f4';c.fillRect(px-pw/2+3,pt+6,pw-6,h*.3);
+  for(let m=-3;m<=3;m++){
+    c.fillStyle=m%2?'#12343b':'#c93d24';
+    c.fillRect(px-pw/2+3,mean-m*unit-unit/2,(pw-6)*.6,unit/2);
+  }
+  const layers=[['#4f8583',0,5,.011,.5],['#2f686d',.035,7,.008,-.36],['#1c4d56',.085,9,.006,.28],['#12343b',.15,10,.0048,-.2]];
+  layers.forEach((l,n)=>{
+    const base=sea+(h-sea)*l[1]*1.7;
+    c.fillStyle=l[0];c.globalAlpha=n?1:.93;c.beginPath();c.moveTo(0,h);
+    for(let x=0;x<=w+8;x+=8)c.lineTo(x,base+Math.sin(x*l[3]+clock*l[4]*2+n)*l[2]*.6+Math.sin(x*l[3]*2.3-clock*l[4]+n*2)*l[2]*.3);
+    c.lineTo(w+8,h);c.fill();c.globalAlpha=1;
+    if(n<3){ // moonlight on the water
+      const lit=(1-Math.cos(TAU*p))/2;
+      c.fillStyle='rgba(246,239,214,'+(.08+.38*lit)+')';
+      for(let i=0;i<5;i++){
+        const len=mr*(.35+.5*Math.abs(Math.sin(i*2.1+n+clock*.6)));
+        c.fillRect(mx-len/2+Math.sin(i*3+n*2+clock*.4)*mr*.45,base+16+i*(h*.011),len,2);
+      }
+    }
+  });
+}
+function setPlay(v){playing=v;$('play').textContent=v?'Pause the tide':'Run the tide';if(v){last=0;requestAnimationFrame(frame)}}
+function frame(now){
+  if(!playing)return;
+  const dt=last?Math.min((now-last)/1000,.05):0;last=now;clock+=dt;
+  if(visible){t=(t+dt*.8)%MONTH;sync();draw()}
+  requestAnimationFrame(frame);
+}
+function go(v){t=Math.max(0,Math.min(MONTH-.01,v));sync();draw()}
+slider.addEventListener('input',()=>go(slider.value*24));
+$('play').addEventListener('click',()=>setPlay(!playing));
+const ch=$('chart'),pick=e=>{const r=ch.getBoundingClientRect();go((e.clientX-r.left)/r.width*MONTH)};
+ch.addEventListener('pointerdown',e=>{ch.setPointerCapture(e.pointerId);pick(e)});
+ch.addEventListener('pointermove',e=>{if(ch.hasPointerCapture(e.pointerId))pick(e)});
+new IntersectionObserver(e=>{visible=e[0].isIntersecting}).observe(cv);
+addEventListener('resize',resize);
+sync();resize();setPlay(playing);
+})();
+</script>
+</body>
+</html>

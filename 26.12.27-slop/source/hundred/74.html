@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skerrow, an island twice a day</title>
+<meta name="description" content="An imagined tidal island. Move the tide, open the causeway, walk across.">
+<style>
+:root{
+  --deep:#12383a; --deeper:#0b2729; --foam:#eef3f1; --lichen:#e9b92f;
+  --mist:#c9d8d8; --ink:#12383a;
+  --display:Optima,Candara,"Noto Sans",sans-serif;
+  --body:"Avenir Next",Avenir,"Segoe UI",Roboto,sans-serif;
+  --pad:clamp(1.25rem,5vw,5rem);
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{font:400 1.0625rem/1.65 var(--body);color:var(--ink);background:var(--foam)}
+h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.05;text-wrap:balance}
+a{color:inherit;text-underline-offset:.25em}
+:focus-visible{outline:3px solid var(--lichen);outline-offset:4px}
+
+.hero{position:relative;height:min(82vh,860px);min-height:590px;overflow:hidden;color:var(--sky-ink,#12383a);transition:color .35s}
+.scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+.top{position:relative;display:flex;justify-content:space-between;align-items:baseline;gap:1rem;padding:1.5rem var(--pad)}
+.top b{font:400 1.35rem var(--display)}
+.top nav{display:flex;gap:1.5rem;font-size:.95rem}
+.top nav a{text-decoration:none;padding:.4rem 0}
+.top nav a:hover{text-decoration:underline}
+.intro{position:relative;padding:clamp(1rem,4vh,3rem) var(--pad) 0;max-width:46rem}
+h1{font-size:clamp(2.8rem,7vw,5.6rem);letter-spacing:-.025em}
+.intro p{max-width:31rem;margin-top:1.1rem;font-size:1.1rem}
+
+.tide{background:var(--deeper);color:var(--foam);padding:1.75rem var(--pad) 2.25rem}
+.read{display:flex;flex-wrap:wrap;align-items:baseline;gap:.25rem 1.5rem}
+.read output{font:400 2.5rem/1.1 var(--display);font-variant-numeric:tabular-nums;min-width:5.5rem}
+.read p{font-size:1.1rem}
+.read label{margin-left:auto;color:var(--mist);font-size:.95rem}
+.track{position:relative;height:92px;margin-top:.75rem}
+.track svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.track input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0;touch-action:pan-y}
+.track:focus-within{outline:2px solid var(--lichen);outline-offset:6px}
+.dot{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:var(--lichen);pointer-events:none;box-shadow:0 0 0 6px #e9b92f33}
+.hours{display:flex;justify-content:space-between;font-size:.85rem;color:var(--mist);font-variant-numeric:tabular-nums;margin-top:.5rem}
+
+.shore{background:linear-gradient(#eef3f1 0%,#c9dcd9 38%,#4f8583 72%,#12383a 100%);padding:clamp(4.5rem,10vw,8.5rem) var(--pad) clamp(5rem,9vw,8rem)}
+h2{font-size:clamp(2.2rem,4.8vw,3.9rem);letter-spacing:-.02em;max-width:15em}
+.shore>p{max-width:34rem;margin-top:1.25rem}
+.zone{display:grid;grid-template-columns:minmax(150px,250px) minmax(0,27rem);gap:clamp(1.5rem,4vw,4rem);align-items:center;margin-top:clamp(3.5rem,7vw,6rem)}
+.zone:nth-of-type(2){margin-left:18%}
+.zone:nth-of-type(3){margin-left:36%;color:var(--foam)}
+.zone svg{width:100%;height:auto;display:block}
+.zone h3{font-size:1.9rem;margin-bottom:.7rem}
+
+.cross{background:var(--deep);color:var(--foam);padding:clamp(4rem,8vw,7rem) var(--pad);display:grid;grid-template-columns:1fr 1.15fr;gap:clamp(2.5rem,7vw,7rem);align-items:start}
+.cross p{margin-top:1.25rem;max-width:32rem;color:#dbe7e5}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+caption{text-align:left;color:var(--mist);padding-bottom:1rem}
+th,td{text-align:left;padding:1rem .75rem 1rem 0;border-top:1px solid #ffffff2b;font-weight:400}
+thead th{border:0;font-size:.95rem;color:var(--mist);padding-block:.4rem}
+tbody th{font:400 1.25rem var(--display)}
+tbody tr:first-child{color:var(--lichen)}
+
+footer{background:var(--lichen);color:#12383a;padding:2.5rem var(--pad);display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem 3rem}
+footer p{max-width:36rem}
+
+@keyframes drift{to{transform:translateX(-240px)}}
+.w1{animation:drift 11s linear infinite}
+.w2{animation:drift 17s linear infinite reverse}
+@media(max-width:760px){
+  .read label{margin-left:0;width:100%}
+  .zone,.zone:nth-of-type(2),.zone:nth-of-type(3){margin-left:0;grid-template-columns:1fr}
+  .zone svg{max-width:190px}
+  .cross{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){.w1,.w2{animation:none}html{scroll-behavior:auto}.hero{transition:none}}
+</style>
+</head>
+<body>
+<header class="hero" id="top">
+  <svg class="scene" id="scene" viewBox="0 0 1440 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop id="s1" offset="0"/><stop id="s2" offset=".78"/></linearGradient>
+    </defs>
+    <rect x="-600" y="-900" width="2700" height="1700" fill="url(#sky)"/>
+    <g id="stars" fill="#fff"></g>
+    <circle id="sun" r="38" fill="#fff3c4"/>
+    <path d="M-600 575 C-300 545 -100 560 90 540 S420 562 620 552 S1100 566 1400 538 S1800 550 2100 560 V720 H-600Z" fill="#6f9a9d" opacity=".5"/>
+    <!-- island -->
+    <path d="M735 660 C780 610 800 575 850 556 C890 540 905 482 965 462 C1015 446 1040 478 1090 474 C1150 468 1180 520 1225 548 C1275 578 1310 620 1350 665 V800 H735Z" fill="#2b5b50"/>
+    <path d="M850 556 C890 540 905 482 965 462 C1015 446 1040 478 1090 474 C1040 500 1010 500 975 525 C940 552 900 552 850 556Z" fill="#55805a"/>
+    <path d="M735 660 C780 610 800 575 850 556 C870 585 930 590 980 600 S1200 590 1260 577 C1295 605 1325 635 1350 665 V800 H735Z" fill="#234348"/>
+    <!-- buildings -->
+    <path d="M1078 474 L1084 372 H1104 L1110 474Z" fill="#f3f5ef"/>
+    <path d="M1081.500 425 L1083 400 H1105 L1106.500 425Z" fill="#c8553d"/>
+    <rect x="1080" y="366" width="28" height="6" fill="#12383a"/>
+    <rect class="lit" x="1085" y="349" width="18" height="17"/>
+    <path d="M1081 349 L1094 336 L1107 349Z" fill="#12383a"/>
+    <path id="beam" d="M1085 357 L620 300 V415Z" fill="#fff1b0"/>
+    <g fill="#f3f5ef"><rect x="905" y="520" width="42" height="27"/><rect x="957" y="508" width="34" height="27"/><rect x="1003" y="514" width="48" height="27"/></g>
+    <g fill="#354d57"><path d="M900 521 L911 505 H941 L952 521Z"/><path d="M952 509 L962 494 H986 L996 509Z"/><path d="M998 515 L1010 498 H1044 L1056 515Z"/></g>
+    <g class="lit"><rect x="914" y="528" width="7" height="8"/><rect x="931" y="528" width="7" height="8"/><rect x="970" y="516" width="7" height="8"/><rect x="1014" y="522" width="7" height="8"/><rect x="1033" y="522" width="7" height="8"/></g>
+    <!-- seabed and causeway -->
+    <path d="M-600 706 C-200 690 200 712 500 700 S1000 706 1400 694 S1900 706 2100 700 V800 H-600Z" fill="#a89d7c"/>
+    <path d="M-600 645 H800 L835 712 H-600Z" fill="#6d7467"/>
+    <path d="M-600 645 H800 L804 653 H-600Z" fill="#c3c4ac"/>
+    <g id="posts"></g>
+    <g id="water">
+      <path class="w2" d="" fill="#5f9c9e" opacity=".6"/>
+      <path class="w1" d="" fill="#236268" opacity=".84"/>
+    </g>
+    <rect id="night" x="-600" y="-900" width="2700" height="1700" fill="#071c30" pointer-events="none"/>
+  </svg>
+  <div class="top"><b>Skerrow</b><nav aria-label="Main"><a href="#shore">The shore</a><a href="#cross">Crossing</a></nav></div>
+  <div class="intro">
+    <h1>An island,<br>twice a day.</h1>
+    <p>When the sea draws back, a stone causeway rises and you can walk to Skerrow. When it returns, you stay.</p>
+  </div>
+</header>
+
+<main>
+<section class="tide" aria-label="Tide control">
+  <div class="read"><output id="clock" for="time">08:10</output><p id="state"></p><label for="time">Drag along the curve to move the tide</label></div>
+  <div class="track" id="track">
+    <svg viewBox="0 0 1000 92" preserveAspectRatio="none" aria-hidden="true"><g id="open" fill="#e9b92f" opacity=".2"></g><path id="curve" fill="none" stroke="#c9d8d8" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
+    <span class="dot" id="dot"></span>
+    <input id="time" type="range" min="0" max="1440" step="5" value="490">
+  </div>
+  <div class="hours" aria-hidden="true"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>
+</section>
+
+<section class="shore" id="shore">
+  <h2>Walk downhill, and the neighbours change</h2>
+  <p>Every step toward the water is a different bargain between drying out and being drowned. Look closely, and put each stone back the way you found it.</p>
+
+  <article class="zone">
+    <svg viewBox="0 0 220 200" aria-hidden="true"><path d="M14 184 Q45 124 112 137 Q180 122 208 184Z" fill="#8b9995"/><g fill="none" stroke="#8a7424" stroke-width="9" stroke-linecap="round"><path d="M110 145 Q105 100 72 72 M103 108 Q84 107 53 112 M84 82 Q82 55 88 36 M84 82 Q64 70 43 66"/><path d="M112 145 Q121 98 151 74 M121 108 Q147 107 172 116 M140 82 Q138 55 130 38 M140 82 Q163 74 181 60"/></g></svg>
+    <div><h3>The splash line</h3><p>Channelled wrack lives so high that it can spend days out of water. It dries until it is black and crisp, then softens again when the sea comes back.</p></div>
+  </article>
+  <article class="zone">
+    <svg viewBox="0 0 220 200" aria-hidden="true"><g fill="none" stroke="#c8553d" stroke-width="10" stroke-linecap="round"><path d="M80 105 Q50 90 28 99 M83 98 Q60 65 34 57 M94 94 Q84 53 65 30 M107 92 Q107 48 105 20 M121 94 Q134 53 151 30 M132 98 Q157 66 184 57 M136 105 Q166 91 193 101"/></g><path d="M66 184 Q80 150 70 113 Q108 83 148 113 Q137 150 153 184Z" fill="#963829"/><ellipse cx="109" cy="111" rx="39" ry="15" fill="#d9735b"/><ellipse cx="109" cy="111" rx="14" ry="5" fill="#752a20"/><g fill="#5b9fc7"><circle cx="77" cy="121" r="4"/><circle cx="93" cy="127" r="4"/><circle cx="110" cy="129" r="4"/><circle cx="127" cy="127" r="4"/><circle cx="142" cy="121" r="4"/></g></svg>
+    <div><h3>The middle pools</h3><p>Beadlet anemones open like flowers underwater. Left bare by the tide, they fold in their tentacles and wait as small, glossy red domes.</p></div>
+  </article>
+  <article class="zone">
+    <svg viewBox="0 0 220 200" aria-hidden="true"><path d="M110 188 Q98 146 110 106" fill="none" stroke="#d1a13b" stroke-width="10" stroke-linecap="round"/><g fill="#d1a13b"><path d="M104 112 Q52 105 25 46 Q64 70 110 98Z"/><path d="M105 108 Q65 65 72 14 Q91 54 114 98Z"/><path d="M106 105 Q99 48 120 8 Q128 60 117 105Z"/><path d="M109 105 Q134 58 170 25 Q158 76 117 112Z"/><path d="M110 110 Q156 80 202 75 Q166 116 112 117Z"/></g><path d="M110 184 L82 194 M110 184 L98 198 M110 184 L124 198 M110 184 L139 193" stroke="#d1a13b" stroke-width="6" stroke-linecap="round"/></svg>
+    <div><h3>The kelp edge</h3><p>Only the lowest tides reach this far. For a short while the oarweed lies flat and shining, and you can stand where there is usually a forest.</p></div>
+  </article>
+</section>
+
+<section class="cross" id="cross">
+  <div><h2>Go early, turn back sooner</h2><p>The causeway is a 25-minute walk. Set out near the beginning of an opening, wear boots that can get wet, and follow the yellow-topped posts.</p><p>If water is already touching the stones, stay where you are. The path will be back in a few hours.</p></div>
+  <table><caption>Causeway openings, starting from the day shown above</caption><thead><tr><th scope="col">Day</th><th scope="col">First opening</th><th scope="col">Second opening</th></tr></thead><tbody id="rows"></tbody></table>
+</section>
+</main>
+<footer><p>Skerrow is an imagined place. For a real tidal crossing, always use official local tide times.</p><a href="#top">Back to the water</a></footer>
+
+<script>
+const $=id=>document.getElementById(id), HIGH=3, PERIOD=12.4, LIMIT=.35;
+const level=t=>.5+.5*Math.cos((t-HIGH)/PERIOD*2*Math.PI);
+const half=PERIOD/2-Math.acos(2*LIMIT-1)/(2*Math.PI)*PERIOD;
+const fmt=h=>{const m=Math.round(h*60)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+const NS='http://www.w3.org/2000/svg';
+function add(parent,tag,attrs){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);parent.append(e)}
+
+for(let i=0;i<70;i++)add($('stars'),'circle',{cx:(i*397)%1440,cy:(i*173)%430,r:.7+(i%4)*.4});
+for(let x=-560;x<790;x+=90){add($('posts'),'rect',{x,y:535,width:6,height:112,fill:'#3d4a45'});add($('posts'),'rect',{x:x-1,y:535,width:8,height:16,fill:'#e9b92f'})}
+document.querySelectorAll('#water path').forEach((p,i)=>{
+  let d='M-960 '+(i?0:-5);
+  for(let x=-960;x<2400;x+=120)d+=' q30 '+(i?-7:-9)+' 60 0 t60 0';
+  p.setAttribute('d',d+' V500 H-960Z');
+});
+let d='';for(let i=0;i<=240;i++)d+=(i?'L':'M')+(i/240*1000).toFixed(1)+' '+(82-level(i/10)*72).toFixed(1);
+$('curve').setAttribute('d',d);
+const low=HIGH+PERIOD/2;
+[low,low+PERIOD].forEach(l=>{const a=l-half,b=Math.min(24,l+half);add($('open'),'rect',{x:a/24*1000,y:0,width:(b-a)/24*1000,height:92})});
+['Today','Tomorrow','Day three','Day four','Day five'].forEach((name,i)=>{
+  const l=low+i*.8,r=$('rows').insertRow(),th=document.createElement('th');th.scope='row';th.textContent=name;r.append(th);
+  [l,l+PERIOD].forEach(v=>r.insertCell().textContent=fmt(v-half)+' to '+fmt(v+half));
+});
+
+// hour, upper sky, horizon, darkness
+const skies=[[0,[13,29,54],[38,65,88],.42],[5,[23,42,72],[76,91,116],.34],[6.6,[164,181,207],[246,198,181],.06],[9,[166,204,216],[232,238,226],0],[16,[155,199,215],[235,237,218],0],[18.6,[176,174,204],[248,190,151],.06],[20.2,[32,47,82],[104,91,122],.32],[24,[13,29,54],[38,65,88],.42]];
+function sky(t){let i=0;while(i<skies.length-2&&t>skies[i+1][0])i++;const a=skies[i],b=skies[i+1],k=(t-a[0])/(b[0]-a[0]),m=(x,y)=>x+(y-x)*k;return[a[1].map((v,j)=>m(v,b[1][j])),a[2].map((v,j)=>m(v,b[2][j])),m(a[3],b[3])]}
+
+function draw(){
+  const t=$('time').value/60,h=level(t),[a,b,n]=sky(t);
+  $('s1').setAttribute('stop-color','rgb('+a.map(Math.round)+')');
+  $('s2').setAttribute('stop-color','rgb('+b.map(Math.round)+')');
+  $('night').setAttribute('opacity',n);
+  $('stars').setAttribute('opacity',Math.max(0,(n-.1)*3));
+  $('beam').setAttribute('opacity',Math.max(0,(n-.1)*1.3));
+  document.querySelectorAll('.lit').forEach(e=>e.setAttribute('fill',n>.12?'#ffd965':'#48666c'));
+  document.querySelector('.hero').style.setProperty('--sky-ink',(a[0]+a[1]+a[2])/3<120?'#f6f8f4':'#12383a');
+  const p=(t-5.5)/14;
+  $('sun').setAttribute('cx',480+p*760);$('sun').setAttribute('cy',600-Math.sin(Math.PI*p)*440);
+  $('sun').setAttribute('opacity',p>0&&p<1?1:0);
+  $('water').setAttribute('transform','translate(0 '+(690-h*130)+')');
+  $('dot').style.left=t/24*100+'%';$('dot').style.top=82-h*72+'px';
+  const time=fmt(t),open=h<LIMIT;
+  let msg;
+  if(open){let l=low;while(l+half<t)l+=PERIOD;msg='The causeway is open until '+fmt(l+half)+'.'}
+  else{let l=low-PERIOD;while(l-half<t)l+=PERIOD;msg='The causeway is under water. It opens at '+fmt(l-half)+'.'}
+  $('clock').textContent=time;$('state').textContent=msg;
+  $('time').setAttribute('aria-valuetext',time+'. '+msg);
+}
+$('time').addEventListener('input',draw);
+const narrow=matchMedia('(max-width:760px)');
+const frame=()=>$('scene').setAttribute('viewBox',narrow.matches?'670 0 500 800':'0 0 1440 800');
+narrow.addEventListener('change',frame);
+frame();draw();
+</script>
+</body>
+</html>

@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Name Draft: type a word, weave a cloth</title>
+<style>
+:root{
+  --ground:#f5b9c8; --ink:#4a0a1f; --warp:#b3122d; --weft:#fde9ec;
+  --s:18px; --lab:24px; --pad:clamp(16px,3vw,44px);
+}
+*{box-sizing:border-box;margin:0}
+html{background:var(--ground);-webkit-text-size-adjust:100%}
+body{
+  font-family:Futura,Jost,"Century Gothic","URW Gothic","Avenir Next",Avenir,sans-serif;
+  font-weight:500;color:var(--ink);background:var(--ground);
+  font-size:18px;line-height:1.5;transition:background .5s,color .5s;overflow-x:hidden;
+}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+
+/* The first screen is laid out as a weaver's draft */
+.loom{height:100vh;height:100svh;min-height:600px;display:flex;flex-direction:column}
+.draft{
+  position:relative;flex:1;min-height:0;display:grid;overflow:hidden;
+  grid-template-columns:minmax(0,1fr) calc(var(--s)*8);
+  grid-template-rows:calc(var(--s)*8 + var(--lab)) minmax(0,1fr);
+  gap:10px;
+}
+.draft>div{position:relative;overflow:hidden;min-width:0;min-height:0}
+canvas{display:block}
+.draft canvas{position:absolute;left:0;top:0}
+#cloth{cursor:crosshair;background:var(--warp)}
+#tie{display:grid;grid-template-columns:repeat(8,var(--s));grid-auto-rows:var(--s);align-content:end;touch-action:none}
+#tie button{border:0;padding:0;background:var(--weft);box-shadow:inset 0 0 0 .5px var(--ink);border-radius:0}
+#tie button[aria-pressed=true]{background:var(--ink)}
+#tie button:hover{background:var(--warp)}
+#tie button:focus-visible{outline-offset:-3px;outline-color:var(--warp);z-index:1}
+.trace{position:absolute!important;background:var(--ink);pointer-events:none;opacity:0}
+.trace.on{opacity:.75}
+
+.bench{padding:20px var(--pad) 22px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 48px;align-items:end}
+.bench h1{font-size:18px;font-weight:500;line-height:1.3}
+#word{
+  display:block;width:100%;height:1.22em;border:0;background:none;padding:0;border-radius:0;
+  font-size:150px;line-height:1.2;letter-spacing:-.035em;caret-color:var(--warp);outline:0;
+  box-shadow:inset 0 -4px 0 var(--ink);
+}
+#word:focus{box-shadow:inset 0 -8px 0 var(--warp)}
+#word::placeholder{color:var(--ink);opacity:.35}
+.controls{display:grid;gap:14px}
+fieldset{border:0;padding:0;min-width:0}
+legend{padding:0;font-size:16px;margin-bottom:4px}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+.row button{
+  min-height:40px;padding:6px 14px;border:2px solid var(--ink);background:transparent;border-radius:0;
+  font-size:16px;line-height:1.2;display:flex;align-items:center;gap:8px;
+}
+.row button:hover{background:var(--weft)}
+.row button[aria-pressed=true]{background:var(--ink);color:var(--weft)}
+.row i{width:16px;height:16px;border-radius:50%;flex:none}
+
+.how{
+  padding:clamp(72px,11vw,150px) var(--pad);
+  display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:48px clamp(40px,8vw,130px);align-items:center;
+}
+.shafts{list-style:none;padding:0;border-top:2px solid var(--ink)}
+.shafts li{display:grid;grid-template-columns:3.2em repeat(4,1fr);align-items:center;border-bottom:2px solid var(--ink);font-size:clamp(24px,3.3vw,44px);line-height:1.35}
+.shafts b{font-weight:500;font-size:16px}
+.shafts span{text-align:center;transition:background .3s,color .3s}
+.shafts span.in{background:var(--warp);color:var(--weft)}
+.how h2,.book h2{font-weight:500;font-size:clamp(32px,4vw,54px);line-height:1.08;letter-spacing:-.025em;text-wrap:balance}
+.how p{margin-top:20px;max-width:34em}
+
+.book{padding:0 0 64px}
+.book h2{padding:0 var(--pad) 28px}
+.swatches{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+.swatches button{border:0;background:none;padding:0;text-align:left;border-radius:0}
+.swatches canvas{width:100%;height:auto;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.swatches button:hover canvas{transform:translateY(-10px)}
+.swatches span{display:block;padding:10px 12px;font-size:clamp(17px,1.6vw,22px)}
+.book p{padding:36px var(--pad) 0;max-width:44em}
+
+@media(max-width:820px){
+  :root{--s:14px;--lab:20px}
+  .bench{grid-template-columns:minmax(0,1fr);gap:4px;padding-top:14px}
+  .controls{margin-top:14px;gap:10px}
+  .row button{padding:6px 10px;font-size:15px}
+  .loom{min-height:720px}
+  .how{grid-template-columns:minmax(0,1fr)}
+  .how div{order:-1}
+  .swatches{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<section class="loom" aria-label="Loom">
+  <div class="draft" id="draft">
+    <div id="threading"><canvas aria-hidden="true"></canvas></div>
+    <div id="tie" role="group" aria-label="Tie-up: which shafts each treadle lifts. Use arrow keys to move."></div>
+    <div id="cloth"><canvas role="img" aria-label="Woven cloth generated from your word"></canvas></div>
+    <div id="treadling"><canvas aria-hidden="true"></canvas></div>
+    <span class="trace" id="tv"></span><span class="trace" id="th"></span>
+  </div>
+  <div class="bench">
+    <div>
+      <h1><label for="word">Type a word and it becomes cloth</label></h1>
+      <input id="word" value="magnolia" maxlength="18" placeholder="your name" autocomplete="off" autocapitalize="none" spellcheck="false">
+    </div>
+    <div class="controls">
+      <fieldset><legend>Weave</legend><div class="row" id="weaves"></div></fieldset>
+      <fieldset><legend>Dye</legend><div class="row" id="dyes"></div></fieldset>
+    </div>
+  </div>
+</section>
+
+<section class="how">
+  <ol class="shafts" id="shafts" aria-label="Letters assigned to each shaft"></ol>
+  <div>
+    <h2>Every letter has a shaft to sit on</h2>
+    <p>Handweavers call this a name draft. The alphabet is shared out over the shafts of a loom, here eight of them, and a word becomes the order in which the threads are hung.</p>
+    <p>Between one letter and the next, the threads walk shaft by shaft along the shortest way. At the end of the word they turn and walk back. The strip above the cloth is that walk, and the strip beside it is the same walk made by the feet.</p>
+    <p>The small square where the strips meet decides which shafts each treadle lifts. Draw in it, and the same word makes a different cloth.</p>
+  </div>
+</section>
+
+<section class="book">
+  <h2>Six words, already woven</h2>
+  <div class="swatches" id="swatches"></div>
+  <p>Pick one to put it on the loom. Then move across the cloth to follow a single thread back to its shaft.</p>
+</section>
+</main>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id), N=8;
+const still=matchMedia('(prefers-reduced-motion:reduce)');
+const DYES={
+  Madder:{ground:'#f5b9c8',ink:'#4a0a1f',warp:'#b3122d',weft:'#fde9ec'},
+  Lincoln:{ground:'#d5da62',ink:'#1d2c12',warp:'#1c5e3c',weft:'#f4f5c4'},
+  Woad:{ground:'#a8c8ea',ink:'#0d1d4a',warp:'#1c3c9e',weft:'#ecf4fc'},
+  Logwood:{ground:'#ceb9ea',ink:'#2c0e44',warp:'#6b2190',weft:'#f8effe'}
+};
+const mod=n=>((n%N)+N)%N;
+const make=f=>Array.from({length:N},(_,t)=>Array.from({length:N},(_,s)=>!!f(t,s)));
+const WEAVES={
+  Twill:make((t,s)=>[0,1,2,5].includes(mod(s-t))),
+  Satin:make((t,s)=>mod(s-3*t)===0),
+  Basket:make((t,s)=>((s>>1)+(t>>1))%2===0),
+  Plain:make((t,s)=>(s+t)%2===0)
+};
+const copy=t=>t.map(r=>r.slice());
+let dye='Madder', tie=copy(WEAVES.Twill), draft, tiles, geo, raf=0;
+
+function clean(w){return w.normalize('NFD').toLowerCase().replace(/[^a-z]/g,'')}
+// Turn a word into a sequence of shafts, always stepping to a neighbour
+function thread(word){
+  const L=[...clean(word)], at=L.map(c=>(c.charCodeAt(0)-97)%N);
+  let seq=[at.length?at[0]:0], marks={};
+  if(L.length) marks[0]=L[0];
+  const walk=(d,n)=>{for(let i=0;i<n;i++)seq.push(mod(seq[seq.length-1]+d))};
+  for(let i=1;i<at.length;i++){
+    const up=mod(at[i]-at[i-1]);
+    if(up===0) walk(1,N); else if(up<=N/2) walk(1,up); else walk(-1,N-up);
+    marks[seq.length-1]=L[i];
+  }
+  if(L.length<2) walk(1,N);
+  return {seq:seq.concat(seq.slice(1,-1).reverse()),marks};
+}
+// Yarn tiles: [warp on top, weft on top], four slight shade variants each
+function makeTiles(cp,d){
+  const one=(vert,v)=>{
+    const c=document.createElement('canvas');c.width=c.height=cp;
+    const x=c.getContext('2d');
+    x.fillStyle=vert?d.warp:d.weft;x.fillRect(0,0,cp,cp);
+    x.fillStyle=v%2?'rgba(0,0,0,'+v*.022+')':'rgba(255,255,255,'+v*.035+')';x.fillRect(0,0,cp,cp);
+    const g=vert?x.createLinearGradient(0,0,cp,0):x.createLinearGradient(0,0,0,cp);
+    g.addColorStop(0,'rgba(0,0,0,.34)');g.addColorStop(.2,'rgba(0,0,0,.04)');
+    g.addColorStop(.42,'rgba(255,255,255,.2)');g.addColorStop(.75,'rgba(0,0,0,.03)');g.addColorStop(1,'rgba(0,0,0,.3)');
+    x.fillStyle=g;x.fillRect(0,0,cp,cp);
+    return c;
+  };
+  return [true,false].map(v=>[0,1,2,3].map(i=>one(v,i)));
+}
+const shade=i=>((i*2654435761)>>>13)&3;
+function weave(x,seq,tu,tl,cp,cols,r0,r1){
+  const n=seq.length;
+  for(let r=r0;r<r1;r++){
+    const lift=tu[seq[r%n]], sr=shade(r+91);
+    for(let c=0;c<cols;c++)
+      x.drawImage(lift[seq[c%n]]?tl[0][shade(c)]:tl[1][sr],c*cp,r*cp);
+  }
+}
+function size(cv,w,h,dpr){cv.width=w;cv.height=h;cv.style.width=w/dpr+'px';cv.style.height=h/dpr+'px'}
+
+function measure(){
+  const dpr=Math.min(window.devicePixelRatio||1,2), box=$('cloth').getBoundingClientRect();
+  const cp=Math.round((innerWidth<820?7:9)*dpr), cell=cp/dpr;
+  const cs=getComputedStyle(document.documentElement);
+  geo={dpr,cp,cell,cols:Math.ceil(box.width/cell),rows:Math.ceil(box.height/cell),
+    s:parseFloat(cs.getPropertyValue('--s')),lab:parseFloat(cs.getPropertyValue('--lab'))};
+  size($('cloth').firstChild,geo.cols*cp,geo.rows*cp,dpr);
+  tiles=makeTiles(cp,DYES[dye]);
+}
+function strips(){
+  const {dpr,cell,cols,rows,s,lab}=geo,d=DYES[dye],{seq,marks}=draft,n=seq.length;
+  const a=$('threading').firstChild,b=$('treadling').firstChild;
+  size(a,Math.ceil(cols*cell*dpr),Math.ceil((lab+N*s)*dpr),dpr);
+  size(b,Math.ceil(N*s*dpr),Math.ceil(rows*cell*dpr),dpr);
+  const x=a.getContext('2d'),y=b.getContext('2d');
+  x.scale(dpr,dpr);y.scale(dpr,dpr);
+  x.fillStyle=y.fillStyle=d.weft;
+  x.fillRect(0,lab,cols*cell,N*s);y.fillRect(0,0,N*s,rows*cell);
+  x.fillStyle=y.fillStyle=d.ink;x.globalAlpha=y.globalAlpha=.3;
+  for(let i=0;i<=N;i++){x.fillRect(0,lab+i*s-.5,cols*cell,1);y.fillRect(i*s-.5,0,1,rows*cell)}
+  x.globalAlpha=y.globalAlpha=1;
+  x.font='500 14px '+getComputedStyle(document.body).fontFamily;x.textAlign='center';
+  for(let c=0;c<cols;c++){
+    const m=marks[c%n];
+    x.fillStyle=m?d.ink:d.warp;
+    x.fillRect(c*cell,lab+seq[c%n]*s,cell,s);
+    if(m)x.fillText(m,Math.max(6,c*cell+cell/2),lab-6);
+  }
+  for(let r=0;r<rows;r++){
+    y.fillStyle=marks[r%n]?d.ink:d.warp;
+    y.fillRect(seq[r%n]*s,r*cell,s,cell);
+  }
+}
+function cloth(animate){
+  cancelAnimationFrame(raf);
+  const x=$('cloth').firstChild.getContext('2d'),{cp,cols,rows}=geo;
+  if(!animate||still.matches){weave(x,draft.seq,tie,tiles,cp,cols,0,rows);return}
+  let done=0;const t0=performance.now(),dur=850;
+  (function step(now){
+    const to=Math.max(done,Math.min(rows,Math.ceil(rows*(now-t0)/dur)));
+    weave(x,draft.seq,tie,tiles,cp,cols,done,to);done=to;
+    if(done<rows)raf=requestAnimationFrame(step);
+  })(t0);
+}
+function fit(){
+  const i=$('word'),w=i.clientWidth,len=Math.max(i.value.length||9,5);
+  const max=innerWidth<820?92:Math.min(170,innerHeight*.19);
+  i.style.fontSize=Math.max(24,Math.min(max,w/(len*.64)))+'px';
+}
+function letters(){
+  const used=new Set(clean($('word').value));
+  $('shafts').querySelectorAll('span').forEach(e=>e.classList.toggle('in',used.has(e.textContent)));
+}
+function setWord(animate){draft=thread($('word').value);fit();letters();strips();cloth(animate)}
+function press(box,name){[...box.children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.n===name))}
+function showTie(){
+  [...$('tie').children].forEach((b,i)=>b.setAttribute('aria-pressed',tie[i%N][i/N|0]));
+  const k=Object.keys(WEAVES).find(k=>JSON.stringify(WEAVES[k])===JSON.stringify(tie));
+  press($('weaves'),k);
+}
+function setDye(name){
+  dye=name;
+  for(const k in DYES[name])document.documentElement.style.setProperty('--'+k,DYES[name][k]);
+  press($('dyes'),name);
+}
+
+for(const k in WEAVES){
+  const b=document.createElement('button');b.type='button';b.dataset.n=k;b.textContent=k;
+  b.onclick=()=>{tie=copy(WEAVES[k]);showTie();cloth(true)};$('weaves').append(b);
+}
+for(const k in DYES){
+  const b=document.createElement('button'),i=document.createElement('i');
+  b.type='button';b.dataset.n=k;i.style.background=DYES[k].warp;i.style.boxShadow='0 0 0 2px '+DYES[k].ground;
+  b.append(i,k);b.onclick=()=>{setDye(k);tiles=makeTiles(geo.cp,DYES[k]);strips();cloth(true)};$('dyes').append(b);
+}
+// Tie-up: rows are shafts, columns are treadles. Press and drag to draw.
+let paint=null;
+for(let i=0;i<N*N;i++){
+  const b=document.createElement('button');b.type='button';b.tabIndex=i?-1:0;
+  b.setAttribute('aria-label','Treadle '+(i%N+1)+', shaft '+((i/N|0)+1));$('tie').append(b);
+}
+const cells=[...$('tie').children];
+function put(i,v){if(tie[i%N][i/N|0]!==v){tie[i%N][i/N|0]=v;showTie();cloth(false)}}
+$('tie').addEventListener('pointerdown',e=>{
+  const i=cells.indexOf(e.target);if(i<0)return;
+  paint=!tie[i%N][i/N|0];put(i,paint);
+});
+addEventListener('pointermove',e=>{
+  if(paint===null)return;
+  const i=cells.indexOf(document.elementFromPoint(e.clientX,e.clientY));if(i>=0)put(i,paint);
+});
+['pointerup','pointercancel'].forEach(t=>addEventListener(t,()=>paint=null));
+$('tie').addEventListener('click',e=>{ // keyboard and assistive tech only
+  const i=cells.indexOf(e.target);if(i>=0&&e.detail===0)put(i,!tie[i%N][i/N|0]);
+});
+$('tie').addEventListener('keydown',e=>{
+  const i=cells.indexOf(e.target),d={ArrowLeft:-1,ArrowRight:1,ArrowUp:-N,ArrowDown:N}[e.key];
+  if(!d||i<0)return;e.preventDefault();
+  const j=i+d;if(j<0||j>=N*N||(Math.abs(d)===1&&(i/N|0)!==(j/N|0)))return;
+  cells[i].tabIndex=-1;cells[j].tabIndex=0;cells[j].focus();
+});
+// Trace one warp thread and one weft pick back to the strips
+$('cloth').addEventListener('pointermove',e=>{
+  const r=$('cloth').getBoundingClientRect(),o=$('draft').getBoundingClientRect(),c=geo.cell;
+  const col=Math.floor((e.clientX-r.left)/c),row=Math.floor((e.clientY-r.top)/c);
+  $('tv').style.cssText='left:'+col*c+'px;width:'+c+'px;top:'+geo.lab+'px;bottom:0';
+  $('th').style.cssText='top:'+(r.top-o.top+row*c)+'px;height:'+c+'px;left:0;right:0';
+  $('tv').classList.add('on');$('th').classList.add('on');
+});
+$('cloth').addEventListener('pointerleave',()=>{$('tv').classList.remove('on');$('th').classList.remove('on')});
+
+for(let s=0;s<N;s++){
+  const li=document.createElement('li');li.innerHTML='<b>Shaft '+(s+1)+'</b>';
+  for(let c=s;c<26;c+=N){const e=document.createElement('span');e.textContent=String.fromCharCode(97+c);li.append(e)}
+  $('shafts').append(li);
+}
+[['marmalade','Lincoln','Twill'],['harbour','Woad','Basket'],['elbow','Madder','Twill'],
+ ['thunder','Logwood','Satin'],['sofia','Woad','Twill'],['umbrella','Madder','Basket']].forEach(([w,d,k])=>{
+  const b=document.createElement('button'),c=document.createElement('canvas'),t=document.createElement('span');
+  b.type='button';t.textContent=w;c.width=56*10;c.height=76*10;c.setAttribute('aria-hidden','true');
+  weave(c.getContext('2d'),thread(w).seq,WEAVES[k],makeTiles(10,DYES[d]),10,56,0,76);
+  b.append(c,t);
+  b.onclick=()=>{
+    $('word').value=w;tie=copy(WEAVES[k]);setDye(d);showTie();
+    tiles=makeTiles(geo.cp,DYES[d]);setWord(true);
+    scrollTo({top:0,behavior:still.matches?'auto':'smooth'});
+  };
+  $('swatches').append(b);
+});
+
+$('word').addEventListener('input',()=>setWord(true));
+setDye(dye);showTie();fit();measure();setWord(true);
+let last=innerWidth+'x'+$('cloth').clientHeight;
+new ResizeObserver(()=>{
+  const now=innerWidth+'x'+$('cloth').clientHeight;
+  if(now===last)return;last=now;fit();measure();strips();cloth(false);
+}).observe($('cloth'));
+addEventListener('resize',fit);
+})();
+</script>
+</body>
+</html>

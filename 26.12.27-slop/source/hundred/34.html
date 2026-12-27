@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Year of Daylight</title>
+<meta name="description" content="See every sunrise, sunset and twilight of the year, at any latitude on Earth.">
+<style>
+:root{
+  --sky:#e2ebf3; --ink:#111c3d; --soft:#46547a; --line:#b4c4d6;
+  --night:#0b1430; --sun:#f9c266; --pale:#fdf3cf;
+  --pad:clamp(1.15rem,4.5vw,4.5rem);
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--sky);color:var(--ink);font:1.08rem/1.6 Optima,Candara,"Gill Sans","Gill Sans MT","Noto Sans",sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2{font-weight:400;line-height:1.04;letter-spacing:-.02em;text-wrap:balance}
+h1{font-size:clamp(2.7rem,8vw,6.6rem)}
+h2{font-size:clamp(2rem,4.4vw,3.5rem)}
+p{text-wrap:pretty}
+a{color:inherit;text-underline-offset:.2em}
+:focus-visible{outline:3px solid #a84f12;outline-offset:4px}
+section,header,footer{padding-inline:var(--pad)}
+
+header{padding-top:clamp(1.8rem,4vw,3.5rem);padding-bottom:clamp(1.5rem,3vw,2.6rem);display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:1.2rem 3rem}
+header p{max-width:23rem;color:var(--soft)}
+
+.chart{display:grid;grid-template-columns:3rem minmax(0,1fr)}
+.hours{position:relative;font-size:.85rem;color:var(--soft);font-variant-numeric:tabular-nums}
+.hours span{position:absolute;transform:translateY(-50%)}
+.hours span:first-child{transform:none}
+.hours span:last-child{transform:translateY(-100%)}
+#year{display:block;width:100%;height:clamp(290px,54vh,580px);border-radius:3px;cursor:ew-resize;touch-action:pan-y}
+.months{grid-column:2;position:relative;height:2rem;font-size:.85rem;color:var(--soft)}
+.months span{position:absolute;top:.45rem}
+.months i{font-style:normal}
+
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem clamp(1.5rem,5vw,5rem);padding-top:1.3rem;padding-left:3rem}
+.controls label{display:flex;justify-content:space-between;gap:1rem}
+.controls output{font-variant-numeric:tabular-nums;color:var(--soft)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:none;cursor:pointer;display:block}
+input::-webkit-slider-runnable-track{height:2px;background:var(--ink)}
+input::-moz-range-track{height:2px;background:var(--ink)}
+input::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-12px;border-radius:50%;background:var(--sun);border:2px solid var(--ink)}
+input::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--sun);border:2px solid var(--ink)}
+
+.reading{padding-block:clamp(2rem,5vw,4.5rem) clamp(4rem,9vw,8rem)}
+.reading p{font-size:clamp(1.55rem,3.5vw,2.8rem);line-height:1.28;letter-spacing:-.012em;max-width:27em;min-height:5.2em;font-variant-numeric:tabular-nums}
+.reading b{font-weight:400;background:linear-gradient(transparent 62%,var(--sun) 62%,var(--sun) 92%,transparent 92%)}
+
+.tilt{background:var(--night);color:#e8eef8;padding-block:clamp(3.5rem,8vw,7rem);display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center;gap:2.5rem clamp(2rem,6vw,6rem)}
+.tilt svg{width:100%;height:auto;display:block}
+.tilt p{margin-top:1.3rem;max-width:32rem;color:#c0cce3}
+.tilt .live{color:var(--sun);min-height:3.3em}
+
+.places{padding-block:clamp(4rem,9vw,8rem)}
+.intro{max-width:34rem;margin-top:1rem;color:var(--soft)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2.6rem clamp(1rem,2.5vw,2.2rem);margin-top:2.8rem}
+.grid button{font:inherit;color:inherit;text-align:left;background:none;border:0;padding:0;cursor:pointer}
+.grid canvas{display:block;width:100%;aspect-ratio:5/3;border-radius:3px;margin-bottom:.8rem;transition:box-shadow .2s}
+.grid button:hover canvas{box-shadow:0 0 0 3px var(--sky),0 0 0 5px var(--soft)}
+.grid button[aria-pressed=true] canvas{box-shadow:0 0 0 3px var(--sky),0 0 0 6px var(--ink)}
+.grid strong{font-weight:400;font-size:1.4rem;line-height:1.2;display:block}
+.grid small{font-size:.95rem;color:var(--soft);display:block;font-variant-numeric:tabular-nums}
+
+.dusk{padding-bottom:clamp(4rem,9vw,8rem)}
+.bands{list-style:none;padding:0;margin-top:2.8rem;border-radius:3px;overflow:hidden}
+.bands li{display:grid;grid-template-columns:11rem minmax(0,1fr) auto;gap:.3rem 2rem;align-items:baseline;padding:1.35rem clamp(1rem,2.5vw,2rem)}
+.bands strong{font-weight:400;font-size:1.35rem}
+.bands span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+
+footer{border-top:1px solid var(--line);padding-block:2rem 3rem;color:var(--soft);font-size:.98rem}
+footer p{max-width:44rem}
+
+@media(max-width:760px){
+  .tilt{grid-template-columns:minmax(0,1fr)}
+  .controls{grid-template-columns:minmax(0,1fr);padding-left:0;gap:.6rem}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bands li{grid-template-columns:1fr auto}
+  .bands li span:nth-child(2){grid-row:2;grid-column:1/-1}
+  .months i{display:none}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>A year of daylight</h1>
+  <p>Each column is one day, midnight to midnight. Drag across the year, then change your latitude and watch the light move.</p>
+</header>
+
+<main>
+<section aria-label="Daylight chart">
+  <div class="chart">
+    <div class="hours" aria-hidden="true"><span style="top:0">00:00</span><span style="top:25%">06:00</span><span style="top:50%">12:00</span><span style="top:75%">18:00</span><span style="top:100%">24:00</span></div>
+    <canvas id="year" role="img" aria-label="Daylight, twilight and darkness for every day of the year at the chosen latitude"></canvas>
+    <div class="months" id="months" aria-hidden="true"></div>
+  </div>
+  <div class="controls">
+    <div><label for="day"><span>Day</span><output id="dayOut" for="day"></output></label><input id="day" type="range" min="1" max="365" value="361"></div>
+    <div><label for="lat"><span>Latitude</span><output id="latOut" for="lat"></output></label><input id="lat" type="range" min="-89" max="89" step="0.1" value="60"></div>
+  </div>
+</section>
+
+<section class="reading" aria-label="Reading for the chosen day"><p id="reading"></p></section>
+
+<section class="tilt">
+  <svg viewBox="-260 -200 480 400" role="img" aria-label="Earth seen from the side, lit from the left, with its axis tilted for the chosen day">
+    <g stroke="#f9c266" stroke-width="1.5" opacity=".7">
+      <path d="M-250-120H-150M-250-60H-172M-250 0H-180M-250 60H-172M-250 120H-150"/>
+    </g>
+    <circle r="150" fill="#1d3068"/>
+    <path d="M0-150A150 150 0 0 0 0 150Z" fill="#fbe3a0"/>
+    <g id="globe">
+      <path d="M0-185V-150M0 150V185" stroke="#e8eef8" stroke-width="2"/>
+      <path d="M-150 0H150" stroke="#7284b5" stroke-width="1.5" stroke-dasharray="3 6"/>
+      <text y="-189" text-anchor="middle" fill="#e8eef8" font-size="15">N</text>
+      <line id="dark" stroke="#8fa6e0" stroke-width="5"/>
+      <line id="lit" stroke="#c25a14" stroke-width="5"/>
+    </g>
+  </svg>
+  <div>
+    <h2>It all comes from a lean</h2>
+    <p>Earth’s axis tips about 23.4° from upright and keeps pointing the same way as we circle the sun. For half the year the north leans into the light. For the other half, the south does.</p>
+    <p>The thick line is your latitude. As the planet turns, you travel around it, through the lit side and then the dark one.</p>
+    <p class="live" id="tiltText"></p>
+  </div>
+</section>
+
+<section class="places">
+  <h2>Six places, six years</h2>
+  <p class="intro">Near the equator, the year is a steady stripe. Towards the poles it swells and pinches until day and night swallow each other whole. Choose one to load it in the chart.</p>
+  <div class="grid" id="grid"></div>
+</section>
+
+<section class="dusk">
+  <h2>Night arrives in stages</h2>
+  <p class="intro" id="duskIntro"></p>
+  <ul class="bands">
+    <li style="background:#fbe3a0"><strong>Daylight</strong><span>The sun’s upper edge is above the horizon.</span><span data-b="0"></span></li>
+    <li style="background:#f3a874"><strong>Civil twilight</strong><span>Sun down to 6° below. Usually bright enough to be outside without a lamp.</span><span data-b="1"></span></li>
+    <li style="background:#3f5a99;color:#fff"><strong>Nautical twilight</strong><span>6° to 12° below. The sea horizon still shows, and bright stars are out.</span><span data-b="2"></span></li>
+    <li style="background:#1b2c5e;color:#fff"><strong>Astronomical twilight</strong><span>12° to 18° below. It looks dark, though the faintest stars are still hidden.</span><span data-b="3"></span></li>
+    <li style="background:#0b1430;color:#fff"><strong>Night</strong><span>More than 18° below. No sunlight is left in the sky.</span><span data-b="4"></span></li>
+  </ul>
+</section>
+</main>
+
+<footer><p>Times are solar time, with the sun highest at 12:00. Your clock will differ with time zone, longitude and daylight saving. Sunrise and sunset allow for typical atmospheric refraction, but not for hills. <a href="#year">Back to the chart</a></p></footer>
+
+<script>
+const $=id=>document.getElementById(id), R=Math.PI/180, SUN=-0.833;
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const names=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const starts=[0,31,59,90,120,151,181,212,243,273,304,334];
+let lat=60, day=1, anim=0;
+
+const decl=n=>{const g=2*Math.PI/365*(n-1);
+  return .006918-.399912*Math.cos(g)+.070257*Math.sin(g)-.006758*Math.cos(2*g)+.000907*Math.sin(2*g)-.002697*Math.cos(3*g)+.00148*Math.sin(3*g)};
+// Hours per day the sun spends above altitude a (degrees)
+const above=(a,f,n)=>{const d=decl(n),c=(Math.sin(a*R)-Math.sin(f*R)*Math.sin(d))/(Math.cos(f*R)*Math.cos(d));
+  return Math.acos(Math.max(-1,Math.min(1,c)))/R/7.5};
+
+// Colour lookup, indexed by sine of solar altitude
+const stops=[[-90,8,14,36],[-18,11,20,48],[-12,27,44,94],[-6,63,90,153],[-3,146,126,168],[-.8,240,146,100],[4,249,194,102],[15,251,227,160],[40,253,243,207],[90,255,250,240]];
+const N=4096, lut=new Uint8Array((N+1)*3);
+for(let i=0;i<=N;i++){
+  const a=Math.asin(i/N*2-1)/R; let k=1; while(k<stops.length-1&&a>stops[k][0])k++;
+  const p=stops[k-1],q=stops[k],t=Math.max(0,Math.min(1,(a-p[0])/(q[0]-p[0])));
+  for(let c=0;c<3;c++)lut[i*3+c]=p[c+1]+(q[c+1]-p[c+1])*t;
+}
+function sky(cv,f,w,h){
+  cv.width=w;cv.height=h;
+  const x=cv.getContext('2d'),im=x.createImageData(w,h),D=im.data,sf=Math.sin(f*R),cf=Math.cos(f*R);
+  const ch=Array.from({length:h},(_,j)=>-Math.cos((j+.5)/h*2*Math.PI));
+  for(let i=0;i<w;i++){
+    const d=decl(1+i/(w-1)*364),A=sf*Math.sin(d),B=cf*Math.cos(d);
+    for(let j=0;j<h;j++){
+      const k=Math.max(0,Math.min(N,Math.round((A+B*ch[j]+1)/2*N)))*3,o=(j*w+i)*4;
+      D[o]=lut[k];D[o+1]=lut[k+1];D[o+2]=lut[k+2];D[o+3]=255;
+    }
+  }
+  x.putImageData(im,0,0);
+}
+
+const cv=$('year'), off=document.createElement('canvas');
+let skyLat=null;
+function drawChart(){
+  const r=Math.min(devicePixelRatio||1,2),w=cv.clientWidth,h=cv.clientHeight;
+  if(!w)return;
+  if(cv.width!==Math.round(w*r)||cv.height!==Math.round(h*r)){cv.width=Math.round(w*r);cv.height=Math.round(h*r)}
+  if(skyLat!==lat){sky(off,lat,365,288);skyLat=lat}
+  const x=cv.getContext('2d');
+  x.setTransform(r,0,0,r,0,0);x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
+  x.drawImage(off,0,0,w,h);
+  x.strokeStyle='rgba(255,255,255,.85)';x.lineWidth=1.25;
+  for(const s of[-1,1]){
+    x.beginPath();let pen=false;
+    for(let n=1;n<=365;n++){
+      const L=above(SUN,lat,n);
+      if(L<=0||L>=24){pen=false;continue}
+      const X=(n-1)/364*w,Y=(12+s*L/2)/24*h;
+      pen?x.lineTo(X,Y):x.moveTo(X,Y);pen=true;
+    }
+    x.stroke();
+  }
+  const X=Math.max(1.5,Math.min(w-1.5,(day-1)/364*w)),L=above(SUN,lat,day);
+  x.strokeStyle='rgba(255,255,255,.75)';x.lineWidth=4;x.beginPath();x.moveTo(X,0);x.lineTo(X,h);x.stroke();
+  x.strokeStyle='#111c3d';x.lineWidth=1.5;x.stroke();
+  if(L>0&&L<24)for(const s of[-1,1]){
+    x.beginPath();x.arc(Math.max(8,Math.min(w-8,X)),(12+s*L/2)/24*h,6,0,7);
+    x.fillStyle='#f9c266';x.fill();x.lineWidth=2;x.stroke();
+  }
+}
+
+const dateOf=n=>{let m=11;while(starts[m]>=n)m--;return (n-starts[m])+' '+names[m]};
+const latText=f=>{const v=Math.abs(f).toFixed(1).replace('.0','');return +v===0?'0° (equator)':v+'° '+(f>0?'N':'S')};
+const clock=h=>{const m=Math.round(h*60);return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+const dur=h=>{const m=Math.round(h*60),a=Math.floor(m/60),b=m%60;return !m?'none':(a?a+' h':'')+(a&&b?' ':'')+(b?b+' min':'')};
+
+function render(){
+  drawChart();
+  const L=above(SUN,lat,day),P=above(SUN,lat,day===1?365:day-1),date=dateOf(day),where=latText(lat);
+  $('day').value=day;$('lat').value=lat;$('dayOut').textContent=date;$('latOut').textContent=where;
+  $('day').setAttribute('aria-valuetext',date);$('lat').setAttribute('aria-valuetext',where);
+  const lead=`On ${date} at ${where}, `;let s;
+  if(L>=24)s=lead+'<b>the sun never sets</b>. It circles the sky and stays above the horizon all day.';
+  else if(L<=0)s=lead+'<b>the sun never rises</b>. '+(above(-6,lat,day)>0?'The most you get is twilight around noon.':'Even noon is dark.');
+  else{
+    const d=Math.round((L-P)*3600),q=Math.abs(d),t=(q>=60?Math.floor(q/60)+' min ':'')+(q%60?q%60+' s':'');
+    s=lead+`the sun rises at <b>${clock(12-L/2)}</b> and sets at <b>${clock(12+L/2)}</b>. That is ${dur(L)} of daylight, `+(q<1?'the same as the day before.':`${t.trim()} ${d>0?'more':'less'} than the day before.`);
+  }
+  $('reading').innerHTML=s;
+
+  const d=decl(day),r=150,y=r*Math.sin(lat*R),e=r*Math.cos(lat*R),t=Math.max(-e,Math.min(e,y*Math.tan(d)));
+  $('globe').setAttribute('transform',`rotate(${-d/R})`);
+  const line=(id,a,b)=>{const l=$(id);l.setAttribute('x1',a);l.setAttribute('x2',b);l.setAttribute('y1',-y);l.setAttribute('y2',-y);l.style.display=b-a<.5?'none':''};
+  line('lit',-e,t);line('dark',t,e);
+  const deg=Math.abs(d/R);
+  $('tiltText').textContent=deg<.5?`On ${date}, neither pole leans towards the sun, and day and night are close to equal everywhere.`:`On ${date}, the ${d>0?'north':'south'} pole leans ${deg.toFixed(1)}° towards the sun.`;
+
+  const a=[SUN,-6,-12,-18].map(v=>above(v,lat,day)),b=[a[0],a[1]-a[0],a[2]-a[1],a[3]-a[2],24-a[3]];
+  document.querySelectorAll('[data-b]').forEach(el=>el.textContent=dur(b[el.dataset.b]));
+  $('duskIntro').textContent=`Between sunset and true darkness there are three twilights. The totals here are for ${date} at ${where}, morning and evening together.`;
+  document.querySelectorAll('#grid button').forEach(el=>el.setAttribute('aria-pressed',Math.abs(el.dataset.lat-lat)<.05));
+}
+
+function glide(to,ms){
+  cancelAnimationFrame(anim);
+  if(still){lat=to;return render()}
+  const from=lat,t0=performance.now();
+  (function step(now){
+    const t=Math.max(0,Math.min(1,(now-t0)/ms)),k=1-Math.pow(1-t,3);
+    lat=t<1?from+(to-from)*k:to;render();
+    if(t<1)anim=requestAnimationFrame(step);
+  })(t0);
+}
+
+$('months').innerHTML=names.map((m,i)=>`<span style="left:${starts[i]/364*100}%">${m[0]}<i>${m.slice(1,3)}</i></span>`).join('');
+
+[['Tromsø',69.6],['Edinburgh',55.9],['Kyoto',35],['Quito',-.2],['Cape Town',-33.9],['Ushuaia',-54.8]].forEach(([n,f])=>{
+  const b=document.createElement('button'),c=document.createElement('canvas');b.type='button';b.dataset.lat=f;
+  sky(c,f,300,180);c.setAttribute('aria-hidden','true');
+  const all=Array.from({length:365},(_,i)=>above(SUN,f,i+1)),lo=Math.min(...all),hi=Math.max(...all);
+  const range=lo<=0&&hi>=24?'From no sunrise to no sunset':`Daylight from ${dur(lo)} to ${dur(hi)}`;
+  b.innerHTML=`<strong>${n}</strong><small>${latText(f)}</small><small>${range}</small>`;
+  b.prepend(c);
+  b.onclick=()=>{cv.scrollIntoView({block:'center',behavior:still?'auto':'smooth'});glide(f,1300)};
+  $('grid').append(b);
+});
+
+$('day').oninput=e=>{day=+e.target.value;render()};
+$('lat').oninput=e=>{cancelAnimationFrame(anim);lat=+e.target.value;render()};
+const pick=e=>{const b=cv.getBoundingClientRect();day=Math.max(1,Math.min(365,Math.round((e.clientX-b.left)/b.width*364)+1));render()};
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pick(e)};
+cv.onpointermove=e=>{if(cv.hasPointerCapture(e.pointerId))pick(e)};
+new ResizeObserver(drawChart).observe(cv);
+
+const now=new Date();day=Math.min(365,starts[now.getMonth()]+now.getDate());
+lat=still?60:0;render();glide(60,2200);
+</script>
+</body>
+</html>

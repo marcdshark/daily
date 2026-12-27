@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Force: the Beaufort wind scale, from calm to hurricane</title>
+<meta name="description" content="Raise the wind from calm to hurricane and watch the sea answer. An illustrated guide to the Beaufort scale.">
+<style>
+:root{
+  --deep:#0f2a33; --deep2:#173b45; --foam:#e9f2ef; --mist:#a9c4c3; --oilskin:#f4c430;
+  --ink:#0f2a33;
+  --serif:Baskerville,"Libre Baskerville","Baskerville Old Face","Times New Roman",serif;
+  --sans:"Avenir Next",Avenir,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+  --pad:clamp(1.25rem,5vw,5rem);
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--deep);color:var(--foam);font:400 1.0625rem/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--oilskin);outline-offset:4px}
+
+.hero{position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;overflow:hidden;background:#cfe4e0}
+.scene{position:relative;flex:1;min-height:440px;color:var(--ink);transition:color .5s}
+.scene.dark{color:var(--foam)}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.over{position:relative;padding:1.5rem var(--pad)}
+nav{display:flex;justify-content:space-between;align-items:baseline;gap:1rem}
+.brand{font:italic 1.5rem/1 var(--serif);text-decoration:none}
+nav div{display:flex;gap:1.5rem}
+nav div a{text-underline-offset:.3em;text-decoration-thickness:1px;font-size:1rem;padding:.4rem 0}
+.title{margin-top:clamp(1.5rem,6vh,4.5rem)}
+h1{font:400 clamp(3.1rem,10.5vw,9rem)/.95 var(--serif);letter-spacing:-.035em;text-wrap:balance}
+.speed{margin-top:1rem;font-size:clamp(1.05rem,1.8vw,1.35rem);font-variant-numeric:tabular-nums}
+
+.helm{position:relative;background:var(--deep);padding:1.75rem var(--pad) 2rem;display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:1.5rem clamp(1.5rem,4vw,4rem)}
+.helm label{display:block;font-weight:600;margin-bottom:.6rem}
+.helm h2{font:600 1rem/1.6 var(--sans);color:var(--oilskin)}
+.helm p{min-height:4.8em;max-width:36ch}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:32px;background:none;cursor:grab;display:block}
+input[type=range]:active{cursor:grabbing}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:var(--mist)}
+input[type=range]::-moz-range-track{height:2px;background:var(--mist)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-13px;border-radius:50%;background:var(--oilskin);border:0}
+input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:var(--oilskin);border:0}
+.ticks{display:flex;justify-content:space-between;font-size:.875rem;color:var(--mist);font-variant-numeric:tabular-nums}
+.ticks span{width:28px;text-align:center}
+.ticks .on{color:var(--oilskin);font-weight:700}
+
+.story{background:var(--foam);color:var(--ink);padding:clamp(4rem,11vw,9rem) var(--pad);display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(2rem,7vw,7rem)}
+.story h2,.scale h2{font:400 clamp(2.2rem,5vw,4.25rem)/1.05 var(--serif);letter-spacing:-.025em;text-wrap:balance}
+.story p{max-width:58ch}
+.story p+p{margin-top:1.2em}
+
+.scale{padding:clamp(4rem,10vw,8rem) var(--pad)}
+.scale>p{margin:1.25rem 0 3rem;max-width:54ch;color:var(--mist)}
+.rows{list-style:none;padding:0}
+.row{width:100%;display:grid;grid-template-columns:3.5rem 13rem 1fr 11rem;gap:1.5rem;align-items:center;text-align:left;background:none;border:0;border-top:1px solid #2b525c;color:inherit;font:inherit;padding:1rem 0;cursor:pointer;transition:background .2s}
+.row:hover{background:var(--deep2)}
+.row b{font:400 2.25rem/1 var(--serif);font-variant-numeric:lining-nums}
+.row .n{font:italic 1.4rem/1.2 var(--serif)}
+.row .d{color:var(--mist);line-height:1.45}
+.row .k{font-size:.95rem;font-variant-numeric:tabular-nums}
+.row i{display:block;height:4px;margin-top:.45rem;background:var(--mist)}
+.row[aria-current=true] b,.row[aria-current=true] .n{color:var(--oilskin)}
+.row[aria-current=true] i{background:var(--oilskin)}
+
+footer{background:var(--oilskin);color:var(--ink);padding:clamp(3rem,7vw,6rem) var(--pad);display:flex;flex-wrap:wrap;gap:2rem;justify-content:space-between;align-items:end}
+footer p{font:400 clamp(1.8rem,4vw,3.25rem)/1.12 var(--serif);letter-spacing:-.02em;max-width:19ch;text-wrap:balance}
+footer a{font-weight:600;text-underline-offset:.3em}
+footer :focus-visible,.story :focus-visible{outline-color:var(--ink)}
+
+@media(max-width:820px){
+  .helm{grid-template-columns:1fr 1fr}
+  .helm .control{grid-column:1/-1}
+  .story{grid-template-columns:1fr}
+  .row{grid-template-columns:2.75rem 1fr auto;gap:.35rem 1rem}
+  .row .d{grid-column:2/-1;grid-row:2}
+  .row .k{width:6.5rem}
+}
+@media(max-width:480px){
+  .helm{gap:1.25rem}
+  .helm p{font-size:1rem;line-height:1.45;min-height:7.3em}
+  .ticks{font-size:.8rem}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="hero" id="top">
+  <div class="scene" id="scene">
+    <canvas id="sea" aria-hidden="true"></canvas>
+    <div class="over">
+      <nav aria-label="Main">
+        <a class="brand" href="#top">Force</a>
+        <div><a href="#story">Origins</a><a href="#scale">The scale</a></div>
+      </nav>
+      <div class="title">
+        <h1 id="name">Moderate breeze</h1>
+        <p class="speed" id="speed">11–16 knots, waves around 1 m</p>
+      </div>
+    </div>
+  </div>
+  <div class="helm">
+    <div class="control">
+      <label for="force">Raise the wind</label>
+      <input id="force" type="range" min="0" max="12" step="1" value="4">
+      <div class="ticks" id="ticks" aria-hidden="true"></div>
+    </div>
+    <div><h2>At sea</h2><p id="atsea">Small waves, growing longer. Fairly frequent white horses.</p></div>
+    <div><h2>On land</h2><p id="onland">Dust and loose paper lift. Small branches move.</p></div>
+  </div>
+</header>
+
+<main>
+  <section class="story" id="story">
+    <h2>A way to measure wind by looking at what it does</h2>
+    <div>
+      <p>In 1805 Francis Beaufort, a Royal Navy officer, began grading the wind in his journal by number. One captain’s stiff breeze was another’s soft one, and he wanted a word that meant the same thing on every deck.</p>
+      <p>His scale did not mention speed. It described how much sail a man-of-war could carry, from barely enough wind to steer by up to a wind no canvas could withstand. Robert FitzRoy used it aboard the <em>Beagle</em> in the 1830s, and the Navy soon adopted it for its logs.</p>
+      <p>As sail gave way to steam, the signs changed. Sailors read the surface of the water, and in 1906 the meteorologist George Simpson added signs for land: smoke, leaves, umbrellas, chimney pots. You still need no instrument to use it.</p>
+    </div>
+  </section>
+
+  <section class="scale" id="scale">
+    <h2>Thirteen kinds of wind</h2>
+    <p>Choose any force to see it on the water. The bars show the lowest wind speed at which each one begins.</p>
+    <ol class="rows" id="rows"></ol>
+  </section>
+</main>
+
+<footer>
+  <p>Look out of the window. What force is it now?</p>
+  <a href="#top">Set the wind to match</a>
+</footer>
+
+<script>
+const F=[
+["Calm","Under 1 knot",0,"flat water","The sea is like a mirror.","Smoke rises straight up."],
+["Light air","1–3 knots",1,"waves around 0.1 m","Ripples like scales, without foam crests.","Smoke drifts. Weather vanes stay still."],
+["Light breeze","4–6 knots",4,"waves around 0.2 m","Small wavelets with glassy crests that do not break.","You feel it on your face. Leaves rustle."],
+["Gentle breeze","7–10 knots",7,"waves around 0.6 m","Large wavelets. Crests begin to break, with scattered white horses.","Leaves and twigs keep moving. Light flags extend."],
+["Moderate breeze","11–16 knots",11,"waves around 1 m","Small waves, growing longer. Fairly frequent white horses.","Dust and loose paper lift. Small branches move."],
+["Fresh breeze","17–21 knots",17,"waves around 2 m","Moderate, longer waves. Many white horses and a chance of spray.","Small trees in leaf begin to sway."],
+["Strong breeze","22–27 knots",22,"waves around 3 m","Large waves form, with white foam crests everywhere.","Large branches move. Umbrellas are hard to use."],
+["Near gale","28–33 knots",28,"waves around 4 m","The sea heaps up. Foam begins to blow in streaks.","Whole trees move. Walking into it takes effort."],
+["Gale","34–40 knots",34,"waves around 5.5 m","Moderately high, long waves. Crests break into spindrift.","Twigs snap off trees. Walking is difficult."],
+["Strong gale","41–47 knots",41,"waves around 7 m","High waves and dense streaks of foam. Spray cuts visibility.","Slight damage to buildings. Chimney pots and slates come off."],
+["Storm","48–55 knots",48,"waves around 9 m","Very high waves with overhanging crests. The surface looks white.","Trees are uprooted. Buildings suffer real damage."],
+["Violent storm","56–63 knots",56,"waves around 11.5 m","Exceptionally high waves. Foam covers the sea.","Widespread damage. Very rarely felt inland."],
+["Hurricane","64 knots or more",64,"waves of 14 m and over","The air fills with foam and spray. Almost nothing is visible.","Devastation."]
+];
+const $=id=>document.getElementById(id);
+const input=$("force"),scene=$("scene"),cv=$("sea"),c=cv.getContext("2d");
+const still=matchMedia("(prefers-reduced-motion: reduce)");
+let target=4,f=4,W=0,H=0,t=0,last=0,visible=true,raf=0;
+
+F.forEach((d,i)=>{
+  const s=document.createElement("span");s.textContent=i;$("ticks").append(s);
+  const li=document.createElement("li");
+  li.innerHTML=`<button class="row" type="button"><b>${i}</b><span class="n">${d[0]}</span><span class="d">${d[4]}</span><span class="k">${d[1]}<i style="width:${Math.max(1,d[2]/64*100)}%"></i></span></button>`;
+  li.firstChild.onclick=()=>{set(i);$("top").scrollIntoView();input.focus({preventScroll:true})};
+  $("rows").append(li);
+});
+function set(i){
+  target=i;input.value=i;const d=F[i];
+  $("name").textContent=d[0];
+  $("speed").textContent=d[1]+", "+d[3];
+  $("atsea").textContent=d[4];$("onland").textContent=d[5];
+  input.setAttribute("aria-valuetext",`Force ${i}, ${d[0]}, ${d[1]}`);
+  scene.classList.toggle("dark",i>6);
+  [...$("ticks").children].forEach((e,n)=>e.classList.toggle("on",n===i));
+  document.querySelectorAll(".row").forEach((e,n)=>e.setAttribute("aria-current",n===i));
+  if(still.matches){f=i;draw()}
+}
+input.oninput=()=>set(+input.value);
+
+// Each stop: force, sky top, sky at horizon, far water, near water, sun
+const P=[
+[0,[190,221,222],[250,232,205],[164,205,203],[48,122,130],[255,250,232]],
+[4,[166,209,218],[232,238,222],[118,178,182],[20,88,102],[255,248,220]],
+[6,[164,190,196],[214,221,212],[104,148,152],[20,70,82],[240,240,222]],
+[7,[52,82,94],[132,156,156],[82,120,124],[14,54,65],[196,208,200]],
+[12,[17,30,40],[74,92,98],[58,82,88],[9,32,41],[110,128,130]]];
+const mix=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k);
+const rgb=(a,o=1)=>`rgba(${a.map(Math.round).join()},${o})`;
+function palette(){
+  let i=0;while(i<P.length-2&&f>P[i+1][0])i++;
+  const a=P[i],b=P[i+1],k=Math.min(1,Math.max(0,(f-a[0])/(b[0]-a[0])));
+  return [1,2,3,4,5].map(n=>mix(a[n],b[n],k));
+}
+const N=13;
+function wave(x,r){
+  const z=r/(N-1),s=.35+z*1.5,p=f/12;
+  const amp=(.5+Math.pow(p,1.35)*H*.085)*s;
+  const len=(90+p*230)*s;
+  const a=x/len*Math.PI-t*(1+r*.03)+r*2.13;
+  const crest=1-Math.abs(Math.sin(a));
+  const swell=Math.sin(x/(len*1.9)-t*.55+r*1.7);
+  const chop=Math.sin(x/(21*s)-t*2.1+r)*.09;
+  return amp*(.45-crest*(.7+.3*swell)-swell*.35+chop);
+}
+const horizon=()=>H*.6;
+const rowY=r=>horizon()+Math.pow(r/(N-1),1.45)*(H*.38)+f*.7;
+
+function boat(){
+  const r=4,x=W*(W<700?.72:.74),y=rowY(r)+wave(x,r);
+  const s=Math.min(1.25,Math.max(.72,W/1100));
+  const slope=Math.atan2(wave(x+22,r)-wave(x-22,r),44);
+  c.save();c.translate(x,y+3);c.rotate(slope*.75+f*.018);c.scale(s,s);
+  const sail=Math.max(.16,1-f/12.5);
+  c.strokeStyle="#0f2a33";c.lineWidth=2;
+  c.beginPath();c.moveTo(0,-8);c.lineTo(0,-92);c.stroke();
+  c.fillStyle="#f4c430";
+  const h=76*sail,b=f*.7;
+  c.beginPath();c.moveTo(3,-14-h);c.quadraticCurveTo(20+b,-14-h*.45,42*(.45+sail*.55),-14);c.lineTo(3,-14);c.fill();
+  if(f<7.5){c.fillStyle="#fffdf3";c.beginPath();c.moveTo(-3,-14-h*.9);c.quadraticCurveTo(-9,-14-h*.35,-30*sail-4,-14);c.lineTo(-3,-14);c.fill()}
+  c.fillStyle="#0f2a33";
+  c.beginPath();c.moveTo(-38,-9);c.lineTo(42,-9);c.quadraticCurveTo(32,9,18,10);c.lineTo(-22,10);c.quadraticCurveTo(-34,6,-38,-9);c.fill();
+  c.restore();
+}
+function draw(){
+  if(!W)return;
+  const [top,low,far,near,sun]=palette();
+  let g=c.createLinearGradient(0,0,0,horizon());
+  g.addColorStop(0,rgb(top));g.addColorStop(1,rgb(low));
+  c.fillStyle=g;c.fillRect(0,0,W,H);
+  const R=Math.min(W,H)*.13;
+  c.fillStyle=rgb(sun,Math.max(.12,1-f*.07));
+  c.beginPath();c.arc(W*.86,horizon()-R*.55-f*2,R,0,7);c.fill();
+  for(let r=0;r<N;r++){
+    const base=rowY(r),k=r/(N-1),step=W>1400?8:6;
+    c.beginPath();c.moveTo(0,H);
+    for(let x=0;x<=W+step;x+=step)c.lineTo(x,base+wave(x,r));
+    c.lineTo(W+step,H);c.closePath();
+    c.fillStyle=rgb(mix(far,near,k));c.fill();
+    // foam gathers where the surface rides highest
+    if(f>2.3){
+      const reach=Math.min(1,(f-2.3)/8);
+      const cut=-(.5+Math.pow(f/12,1.35)*H*.085)*(.35+k*1.5)*(.5-reach*.42);
+      c.strokeStyle=`rgba(240,248,245,${.35+reach*.45})`;
+      c.lineWidth=(.8+reach*2.4)*(.5+k);c.lineCap="round";c.beginPath();
+      let on=false;
+      for(let x=0;x<=W+step;x+=step){
+        const w=wave(x,r);
+        if(w<cut&&Math.sin(x*.021+r*4.7-t*.3)>.55-reach*1.3){
+          on?c.lineTo(x,base+w):c.moveTo(x,base+w);on=true;
+        }else on=false;
+      }
+      c.stroke();
+    }
+    if(r===4)boat();
+  }
+  if(f>6.5){
+    const n=Math.round((f-6.5)*24);
+    c.lineWidth=1;c.strokeStyle=`rgba(233,242,239,${Math.min(.38,(f-6.5)*.07)})`;c.beginPath();
+    for(let i=0;i<n;i++){
+      const l=20+(i*37%60),v=180+(i*53%160);
+      const x=(i*197.3+t*v)%(W+160)-80;
+      const y=H*.38+(i*83.7%(H*.6));
+      c.moveTo(x,y);c.lineTo(x+l,y+l*.12);
+    }
+    c.stroke();
+  }
+}
+function loop(now){
+  const dt=Math.min(.05,(now-last)/1000||0);last=now;
+  f+=(target-f)*Math.min(1,dt*2.6);
+  t+=dt*(.35+f*.13);
+  draw();
+  raf=visible&&!still.matches?requestAnimationFrame(loop):0;
+}
+function start(){
+  if(still.matches){f=target;draw()}
+  else if(!raf&&visible){last=performance.now();raf=requestAnimationFrame(loop)}
+}
+new ResizeObserver(()=>{
+  const d=Math.min(devicePixelRatio||1,2);
+  W=scene.clientWidth;H=scene.clientHeight;
+  cv.width=W*d;cv.height=H*d;c.setTransform(d,0,0,d,0,0);draw();
+}).observe(scene);
+new IntersectionObserver(e=>{visible=e[e.length-1].isIntersecting;start()}).observe(scene);
+still.addEventListener("change",start);
+set(4);start();
+</script>
+</body>
+</html>

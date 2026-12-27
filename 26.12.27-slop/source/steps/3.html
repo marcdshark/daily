@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Say it in flags</title>
+<style>
+:root{
+  --sea:#8dbba9; --ink:#0c1f1a; --deep:#0f3a30; --foam:#e4f3ec; --yellow:#ffd000;
+  --pad:clamp(1.1rem,4vw,4rem);
+}
+*{box-sizing:border-box;margin:0}
+body{
+  background:var(--sea);color:var(--ink);
+  font-family:"Avenir Next Condensed","Roboto Condensed","Arial Narrow","Helvetica Neue",Arial,sans-serif;
+  font-stretch:condensed;font-size:1.2rem;line-height:1.4;
+}
+h1,h2,h3,input{font-weight:800;line-height:1}
+h2{font-size:clamp(2.4rem,6vw,5.2rem);letter-spacing:-.015em;text-wrap:balance}
+
+.hero{height:100vh;height:100svh;min-height:540px;display:grid;grid-template-rows:minmax(0,1fr) auto}
+.sky{position:relative;min-height:0}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.say{padding:1rem var(--pad) 1.6rem}
+.say div{display:flex;flex-wrap:wrap;gap:.2rem 1.5rem;justify-content:space-between;align-items:baseline}
+h1{font-size:1.5rem}
+input{
+  width:100%;font-family:inherit;font-stretch:inherit;color:inherit;
+  font-size:clamp(1.75rem,7.4vw,7rem);text-transform:uppercase;letter-spacing:-.01em;
+  background:none;border:0;border-bottom:6px solid var(--ink);border-radius:0;
+  padding:.12em 0 .06em;caret-color:#c8102e;outline:none
+}
+input:focus-visible{border-color:var(--foam)}
+input::selection{background:var(--yellow);color:var(--ink)}
+
+.locker{padding:clamp(4rem,10vw,9rem) var(--pad)}
+.intro{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:1.5rem 4rem;align-items:end;margin-bottom:clamp(3rem,6vw,5.5rem)}
+.intro p{max-width:32rem}
+.flags{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,10.5rem),1fr));gap:3.2rem clamp(1.4rem,3vw,3rem)}
+.flags img{width:100%;display:block;margin-bottom:.9rem}
+.flags h3{font-size:1.65rem;margin-bottom:.35rem}
+.flags p{line-height:1.3}
+
+.pairs{background:var(--deep);color:var(--foam);padding:clamp(4rem,10vw,9rem) var(--pad)}
+.pairs h2{max-width:14em;margin-bottom:clamp(3rem,6vw,5rem)}
+.pairs ul{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:3.5rem clamp(1.5rem,3vw,3rem)}
+.pair{display:flex;flex-direction:column;gap:.5rem;width:clamp(6rem,11vw,9.5rem);border-left:3px solid var(--foam);padding-bottom:1.6rem;margin-bottom:1.1rem}
+.pair img{width:100%;display:block}
+.pairs h3{font-size:2rem;margin-bottom:.35rem}
+.end{margin-top:clamp(4rem,8vw,7rem);max-width:36rem}
+a{color:var(--yellow);font-weight:700;text-underline-offset:.2em}
+a:focus-visible{outline:3px solid var(--yellow);outline-offset:4px}
+@media(max-width:480px){.flags{grid-template-columns:1fr 1fr}.flags p{font-size:1.08rem}}
+</style>
+</head>
+<body>
+<main>
+  <section class="hero" id="top">
+    <div class="sky"><canvas id="c" role="img" aria-label="Signal flags"></canvas></div>
+    <div class="say">
+      <div><h1>Say it in flags</h1><label for="msg">Type a message. Each word gets its own line, read from the top down.</label></div>
+      <input id="msg" value="Fair wind and calm sea" maxlength="28" autocomplete="off" spellcheck="false">
+    </div>
+  </section>
+
+  <section class="locker">
+    <div class="intro">
+      <h2>Every letter is also a sentence</h2>
+      <p>Flown alone, a flag from the International Code of Signals carries a whole message, the same one in every language. Five colours do all the work, because red, yellow, blue, black and white are the ones that still read apart at a distance.</p>
+    </div>
+    <ul class="flags" id="flags"></ul>
+  </section>
+
+  <section class="pairs">
+    <h2>Two together say something more particular</h2>
+    <ul id="pairs"></ul>
+    <p class="end">A ship’s locker may hold only one of each letter, so repeats are signalled with special pennants called substitutes. The locker on this page never runs out. <a href="#top">Hoist another message</a></p>
+  </section>
+</main>
+
+<script>
+const R='#d3122e',B='#0a45a6',Y='#ffd000',W='#fff',K='#111';
+const r=(x,y,w,h,f)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"/>`;
+const p=(pts,f)=>`<polygon points="${pts}" fill="${f}"/>`;
+const all=f=>r(0,0,60,60,f);
+const saltire=f=>`<path d="M0 0L60 60M60 0L0 60" stroke="${f}" stroke-width="12"/>`;
+const quarters=(a,b)=>all(b)+r(0,0,30,30,a)+r(30,30,30,30,a);
+let checks=all(W),bars='',slants=all(R);
+for(let y=0;y<4;y++)for(let x=0;x<4;x++)if((x+y)%2===0)checks+=r(x*15,y*15,15,15,B);
+for(let i=0;i<6;i++)bars+=r(i*10,0,10,60,i%2?B:Y);
+for(let i=0;i<10;i+=2){const a=i*12,b=a+12;slants+=p(`${a},0 ${b},0 0,${b} 0,${a}`,Y)}
+
+const F={
+A:['Alfa','I have a diver down. Keep well clear at slow speed.',r(0,0,30,60,W)+p('30,0 60,0 45,30 60,60 30,60',B)],
+B:['Bravo','I am loading, unloading or carrying dangerous goods.',p('0,0 60,0 45,30 60,60 0,60',R)],
+C:['Charlie','Yes.',all(W)+r(0,0,60,12,B)+r(0,24,60,12,R)+r(0,48,60,12,B)],
+D:['Delta','Keep clear of me. I am manoeuvring with difficulty.',all(Y)+r(0,12,60,36,B)],
+E:['Echo','I am altering my course to starboard.',all(R)+r(0,0,60,30,B)],
+F:['Foxtrot','I am disabled. Communicate with me.',all(W)+p('30,0 60,30 30,60 0,30',R)],
+G:['Golf','I require a pilot.',bars],
+H:['Hotel','I have a pilot on board.',all(R)+r(0,0,30,60,W)],
+I:['India','I am altering my course to port.',all(Y)+`<circle cx="30" cy="30" r="15" fill="${K}"/>`],
+J:['Juliett','I am on fire and have dangerous cargo. Keep well clear.',all(B)+r(0,20,60,20,W)],
+K:['Kilo','I wish to communicate with you.',all(B)+r(0,0,30,60,Y)],
+L:['Lima','You should stop your vessel instantly.',quarters(Y,K)],
+M:['Mike','My vessel is stopped and making no way through the water.',all(B)+saltire(W)],
+N:['November','No.',checks],
+O:['Oscar','Man overboard.',all(Y)+p('0,0 60,0 60,60',R)],
+P:['Papa','In harbour: everyone report on board, we are about to sail.',all(B)+r(20,20,20,20,W)],
+Q:['Quebec','My vessel is healthy and I request permission to enter port.',all(Y)],
+R:['Romeo','No meaning on its own. The only letter without one.',all(R)+r(24,0,12,60,Y)+r(0,24,60,12,Y)],
+S:['Sierra','My engines are going astern.',all(W)+r(20,20,20,20,B)],
+T:['Tango','Keep clear of me. I am pair trawling.',all(W)+r(0,0,20,60,R)+r(40,0,20,60,B)],
+U:['Uniform','You are running into danger.',quarters(R,W)],
+V:['Victor','I require assistance.',all(W)+saltire(R)],
+W:['Whiskey','I require medical assistance.',all(B)+r(12,12,36,36,W)+r(22,22,16,16,R)],
+X:['X-ray','Stop what you are doing and watch for my signals.',all(W)+r(24,0,12,60,B)+r(0,24,60,12,B)],
+Y:['Yankee','I am dragging my anchor.',slants],
+Z:['Zulu','I require a tug.',p('0,0 60,0 30,30',Y)+p('60,0 60,60 30,30',B)+p('0,60 60,60 30,30',R)+p('0,0 0,60 30,30',K)]
+};
+const uri=l=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 60 60">${F[l][2]}</svg>`);
+const pic=l=>`<img src="${uri(l)}" width="240" height="240" alt="Flag ${l}">`;
+
+document.getElementById('flags').innerHTML=Object.keys(F).map(l=>`<li>${pic(l)}<h3>${F[l][0]}</h3><p>${F[l][1]}</p></li>`).join('');
+document.getElementById('pairs').innerHTML=[
+ ['UW','I wish you a pleasant voyage.'],
+ ['AN','I need a doctor.'],
+ ['JL','You are running the risk of going aground.'],
+ ['NC','I am in distress and require immediate assistance.'],
+ ['ED','Your distress signals are understood.']
+].map(([c,t])=>`<li><div class="pair">${[...c].map(pic).join('')}</div><h3>${c}</h3><p>${t}</p></li>`).join('');
+
+/* The hoists: each flag is drawn in thin vertical slices displaced by a travelling wave. */
+const cv=document.getElementById('c'),ctx=cv.getContext('2d'),msg=document.getElementById('msg');
+const calm=matchMedia('(prefers-reduced-motion: reduce)');
+const cloth={};
+let flags=[],cols=0,vw=0,vh=0,size=0,visible=true,raf=0,last=0;
+
+for(const l in F){
+  const im=new Image();
+  im.onload=()=>{
+    const make=dark=>{
+      const o=document.createElement('canvas');o.width=o.height=240;
+      const g=o.getContext('2d');g.drawImage(im,0,0,240,240);
+      if(dark){g.globalCompositeOperation='source-atop';g.fillStyle='#04140f';g.fillRect(0,0,240,240)}
+      return o};
+    cloth[l]=[make(false),make(true)];
+    if(calm.matches)draw(0);
+  };
+  im.src=uri(l);
+}
+function layout(){
+  const words=msg.value.toUpperCase().replace(/[^A-Z ]/g,'').split(/\s+/).filter(Boolean);
+  const box=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);
+  vw=box.width;vh=box.height;
+  const w=Math.round(vw*d),h=Math.round(vh*d);
+  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+  ctx.setTransform(d,0,0,d,0,0);
+  cols=words.length;
+  const rows=Math.max(1,...words.map(x=>x.length));
+  size=Math.min(vh*.93/(rows*1.13),vw/(Math.max(cols,1)*1.5),200);
+  const old=new Map(flags.map(f=>[f.key,f])),pitch=vw/Math.max(cols,1);
+  flags=[];
+  words.forEach((word,i)=>[...word].forEach((l,j)=>{
+    const key=i+'-'+j+l,o=old.get(key);
+    const tx=pitch*i+(pitch-size)/2+size*.08,ty=vh*.035+j*size*1.13;
+    flags.push({key,l,i,j,tx,ty,x:o?o.x:tx,y:o?o.y:vh+j*size*1.13,s:o?o.s:size});
+  }));
+  cv.setAttribute('aria-label',words.length?'Signal flags spelling: '+words.join(' '):'Empty halyards');
+  if(calm.matches)draw(0);
+}
+function draw(t){
+  const still=calm.matches,dt=Math.min(50,t-last||16);last=t;
+  const k=still?1:1-Math.exp(-dt/260);
+  ctx.clearRect(0,0,vw,vh);
+  const seen=new Set();
+  ctx.textAlign='right';ctx.textBaseline='top';
+  for(const f of flags){
+    f.x+=(f.tx-f.x)*k;f.y+=(f.ty-f.y)*k;f.s+=(size-f.s)*k;
+    if(!seen.has(f.i)){seen.add(f.i);ctx.fillStyle='#0c1f1a';ctx.fillRect(f.x-3,0,3,vh)}
+    ctx.fillStyle='#0c1f1a';
+    ctx.font=`800 ${Math.max(11,f.s*.19)}px "Avenir Next Condensed","Roboto Condensed","Arial Narrow",Arial,sans-serif`;
+    ctx.fillText(f.l,f.x-Math.max(6,f.s*.07),f.y);
+    const c=cloth[f.l];if(!c)continue;
+    const step=2,n=Math.ceil(f.s/step);
+    for(let q=0;q<n;q++){
+      const u=q/n,a=u*6.4-t*.0036+f.i*1.3+f.j*.55;
+      const dy=Math.sin(a)*f.s*.042*Math.min(1,u*1.8);
+      const sx=u*240,sw=Math.min(240/n,240-sx),x=f.x+q*step;
+      ctx.drawImage(c[0],sx,0,sw,240,x,f.y+dy,step+.4,f.s);
+      ctx.globalAlpha=.15*(1+Math.cos(a))*Math.min(1,.25+u*1.5);
+      ctx.drawImage(c[1],sx,0,sw,240,x,f.y+dy,step,f.s);
+      ctx.globalAlpha=1;
+    }
+  }
+}
+function loop(t){raf=0;draw(t);run()}
+function run(){if(visible&&!calm.matches&&!raf)raf=requestAnimationFrame(loop)}
+msg.addEventListener('input',layout);
+new ResizeObserver(layout).observe(cv);
+new IntersectionObserver(e=>{visible=e[0].isIntersecting;run()}).observe(cv);
+calm.addEventListener('change',()=>{layout();run()});
+layout();run();
+</script>
+</body>
+</html>

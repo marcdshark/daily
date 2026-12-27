@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Low Water: a day on a rocky shore</title>
+<meta name="description" content="Drag through a day of tides and see who lives between high and low water.">
+<style>
+:root{
+  --ink:#10302f; --foam:#e3edea; --mist:#c9dbd6; --deep:#0c343c; --glass:#9fd0c3;
+  --star:#e58a35; --pink:#e0607f; --soft:#46625f;
+  --display:Optima,Candara,"Gill Sans","Gill Sans MT","Trebuchet MS",sans-serif;
+  --text:Charter,"Iowan Old Style","Bitstream Charter","Palatino Linotype",Georgia,serif;
+  --pad:clamp(20px,5vw,72px);
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{font:400 1.0625rem/1.6 var(--text);color:var(--ink);background:var(--foam);-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.06;text-wrap:balance}
+a{color:inherit;text-underline-offset:.25em;text-decoration-thickness:1px}
+:focus-visible{outline:2px solid var(--star);outline-offset:4px;border-radius:2px}
+
+.hero{position:relative;height:calc(100svh - 158px);min-height:530px;overflow:hidden;color:#fff;background:#23697a}
+.hero>svg{position:absolute;inset:0;width:100%;height:100%}
+.top{position:relative;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:22px var(--pad);font-family:var(--display)}
+.mark{font-size:1.3rem;text-decoration:none}
+nav{display:flex;gap:clamp(16px,3vw,34px)}
+nav a{text-decoration:none;padding:6px 0;border-bottom:1px solid transparent}
+nav a:hover{border-color:currentColor}
+.intro{position:relative;padding:clamp(16px,4vh,48px) var(--pad) 0;max-width:calc(620px + var(--pad))}
+h1{font-size:clamp(2.7rem,5.6vw,5rem);letter-spacing:-.02em}
+.intro p{margin-top:16px;max-width:36ch;font-size:1.125rem;line-height:1.5}
+
+.tide{background:var(--deep);color:#fff;height:158px;display:grid;grid-template-columns:230px 1fr;gap:28px;align-items:center;padding:12px var(--pad)}
+.now{font-family:var(--display);font-variant-numeric:tabular-nums}
+.now b{display:block;font-weight:400;font-size:2.5rem;line-height:1.05}
+.now span{color:var(--glass)}
+.now button{display:block;margin-top:6px;font:inherit;font-size:.95rem;color:#fff;background:none;border:1px solid #ffffff66;border-radius:99px;padding:4px 14px;cursor:pointer}
+.now button:hover{background:#ffffff1c}
+.chart{position:relative;height:124px;min-width:0;border-radius:4px}
+.chart svg{width:100%;height:100px;display:block;overflow:visible}
+.chart input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0;touch-action:pan-y;-webkit-appearance:none;appearance:none}
+.chart input::-webkit-slider-thumb{-webkit-appearance:none;width:2px;height:120px}
+.chart input::-moz-range-thumb{width:2px;height:120px;border:0}
+.chart:focus-within:has(:focus-visible){outline:2px solid var(--star);outline-offset:6px}
+.pin{position:absolute;top:0;height:100px;width:1px;background:#ffffff80;pointer-events:none}
+.pin i{position:absolute;left:-8px;width:17px;height:17px;border-radius:50%;background:var(--star);border:3px solid var(--deep);transform:translateY(-50%)}
+.hours{display:flex;justify-content:space-between;font:.85rem var(--display);color:var(--glass);margin-top:4px}
+
+.res{padding:clamp(72px,11vw,150px) var(--pad);max-width:1360px;margin:auto}
+.lead{display:grid;grid-template-columns:1.25fr 1fr;gap:24px 60px;align-items:end;margin-bottom:clamp(36px,6vw,72px)}
+h2{font-size:clamp(2.1rem,4.2vw,3.6rem);letter-spacing:-.015em}
+.lead p{max-width:48ch}
+.row{display:grid;grid-template-columns:130px minmax(0,1fr) minmax(0,1.05fr);gap:16px clamp(20px,4vw,56px);align-items:center;padding:26px 0;border-top:1px solid #10302f2e}
+.row>svg{width:130px;height:98px}
+.row h3{font-size:1.6rem;margin-bottom:6px}
+.row p{max-width:46ch}
+.meta{display:flex;justify-content:space-between;gap:12px;font-family:var(--display);font-variant-numeric:tabular-nums;margin-bottom:8px}
+.state{color:var(--soft)}
+.wet .state{color:#0b5f6d}
+.bar{position:relative;height:26px;background:var(--mist);border-radius:3px;overflow:hidden}
+.bar u{position:absolute;top:0;bottom:0;background:#17697a}
+.bar s{position:absolute;top:0;bottom:0;width:3px;margin-left:-1px;background:var(--star)}
+
+.visit{background:var(--deep);color:#fff;padding:clamp(72px,10vw,140px) var(--pad)}
+.visit>div{max-width:1216px;margin:auto}
+.visit h2{max-width:15ch}
+.steps{list-style:none;padding:0;margin-top:clamp(40px,6vw,76px);display:grid;grid-template-columns:repeat(3,1fr);gap:40px}
+.steps li{border-top:2px solid var(--glass);padding-top:20px}
+.steps li:nth-child(2){border-color:var(--star)}
+.steps time{font:2.4rem/1 var(--display);font-variant-numeric:tabular-nums}
+.steps h3{font-size:1.3rem;margin:12px 0 8px;color:var(--glass)}
+.steps p{max-width:36ch}
+.note{margin-top:56px;max-width:62ch;color:#cfe3de}
+footer{padding:30px var(--pad);display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;font-family:var(--display)}
+
+@media(max-width:800px){
+  .lead,.steps{grid-template-columns:1fr}
+  .row{grid-template-columns:92px minmax(0,1fr)}
+  .row>svg{width:92px;height:70px;align-self:start}
+  .row>.when{grid-column:1/-1}
+  .tide{grid-template-columns:1fr;height:auto;gap:12px;padding-block:16px}
+  .now{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center}
+  .now b{font-size:1.9rem}.now button{margin:0}
+  .hero{height:calc(100svh - 220px);min-height:500px}
+  .intro p{font-size:1.05rem}
+  #sun{display:none}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="hero" id="top">
+  <svg id="scene" viewBox="0 0 1440 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <g id="stars" fill="#fff"></g>
+    <circle id="sun" r="38" fill="#fff0cf"/>
+    <path id="far" opacity=".55"/>
+    <g id="kelp" fill="none" stroke-linecap="round" stroke-linejoin="round"></g>
+    <g id="life"></g>
+    <path id="sea" opacity=".78"/>
+    <path id="foam" fill="none" stroke="#e8f6f1" stroke-width="2.5" opacity=".8"/>
+    <g id="house">
+      <path id="beam" d="M1352 176 L860 90 L860 250Z" fill="#ffe9ae"/>
+      <path d="M1334 290 L1341 192 H1363 L1370 290Z" fill="#f2f5ef"/>
+      <path d="M1337.500 246 L1339.500 218 H1364.500 L1366.500 246Z" fill="#e0607f"/>
+      <path d="M1336 192H1368V187H1336Z M1341 168 L1352 156 L1363 168Z" fill="#10302f"/>
+      <rect x="1343" y="168" width="18" height="19" fill="#ffe9ae"/>
+    </g>
+    <path id="rock" fill="#2d3d42"/>
+    <path id="rock2" fill="#223136"/>
+    <path id="rock3" fill="#192529"/>
+    <g id="crust"></g>
+  </svg>
+  <div class="top">
+    <a class="mark" href="#top">Low Water</a>
+    <nav aria-label="Main"><a href="#residents">Residents</a><a href="#visit">Visiting</a></nav>
+  </div>
+  <div class="intro">
+    <h1>Twice a day, the sea lets go.</h1>
+    <p>Drag the tide below and watch a rocky shore change hands between water and air.</p>
+  </div>
+</header>
+
+<section class="tide" aria-label="Tide control">
+  <div class="now"><b id="clock">01:18</b><span id="level"></span><button id="play" type="button">Play the day</button></div>
+  <div class="chart" id="chart">
+    <svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><path id="area" fill="#1c6472"/><path id="line" fill="none" stroke="#9fd0c3" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
+    <div class="pin" id="pin"><i id="dot"></i></div>
+    <div class="hours" aria-hidden="true"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+    <input id="range" type="range" min="0" max="1440" step="5" value="80" aria-label="Time of day">
+  </div>
+</section>
+
+<main>
+<section class="res" id="residents">
+  <div class="lead">
+    <h2>Six neighbours, and how each one waits for the water</h2>
+    <p>A metre of height decides everything here. Higher up means longer in the sun and wind; lower down means more time to feed, and more things that want to eat you. The blue bars show when each resident is submerged.</p>
+  </div>
+  <div id="rows"></div>
+</section>
+
+<section class="visit" id="visit">
+  <div>
+    <h2>Follow the water out, and leave before it returns</h2>
+    <ol class="steps">
+      <li><time id="t1"></time><h3>An hour before low</h3><p>Start high and walk down behind the falling tide. Bare rock grips well. Green weed does not.</p></li>
+      <li><time id="t2"></time><h3>Low water</h3><p>The kelp is showing. Crouch by one pool, keep your shadow off it, and wait. Things begin to move after a minute or two.</p></li>
+      <li><time id="t3"></time><h3>An hour after low</h3><p>Turn for home. Put every stone back the way it lay, since its underside is somebody’s roof.</p></li>
+    </ol>
+    <p class="note">These times belong to the idealised tide on this page. Real tides shift by roughly 50 minutes a day and change with the moon and weather, so check a local tide table before you go.</p>
+  </div>
+</section>
+</main>
+<footer><span>Low Water, an illustrated shore</span><a href="#top">Back to the tide</a></footer>
+
+<script>
+const $=id=>document.getElementById(id), TAU=Math.PI*2;
+const tide=t=>2.5+2.1*Math.cos(TAU*(t-1.3)/12.42)+.25*Math.cos(TAU*(t-1.3)/24.84);
+const Y=h=>770-55*h;
+const fmt=t=>{const m=Math.round(t*60);return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+
+/* Shore profile: x position, height in metres */
+const P=[[0,-.3],[200,0],[330,.35],[450,.5],[540,1],[620,1.3],[700,2],[740,2.25],[762,1.6],[838,1.6],[862,2.35],[940,2.9],[1010,3.6],[1080,4.1],[1150,4.9],[1210,5.7],[1240,7.5],[1270,8.6],[1330,8.75],[1440,8.9]];
+const surf=x=>{for(let i=1;i<P.length;i++)if(x<=P[i][0]){const a=P[i-1],b=P[i];return Y(a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]))}return Y(8.9)};
+const shape=(dx,dy,j)=>'M-60 900 L-60 '+(Y(-.3)+dy)+P.map(p=>`L${p[0]+dx+(rnd()-.5)*j} ${Y(p[1])+dy+(rnd()-.5)*j}`).join('')+'L1560 '+(Y(8.9)+dy)+'L1560 900Z';
+$('rock').setAttribute('d',shape(0,0,0));
+$('rock2').setAttribute('d',shape(26,34,22));
+$('rock3').setAttribute('d',shape(60,92,34));
+$('far').setAttribute('d','M-20 560 L90 538 L190 546 L300 520 L420 541 L560 534 L690 556 L800 560 L800 800 L-20 800Z');
+
+let life='',crust='';
+for(let i=0;i<70;i++){const x=950+rnd()*135,y=surf(x),r=2.5+rnd()*3.5;life+=`<path d="M${x-r} ${y+2}L${x-r*.4} ${y-r}H${x+r*.4}L${x+r} ${y+2}Z" fill="${rnd()>.5?'#dfe3d8':'#b9c4bd'}"/>`}
+for(const x of[972,1004,1036,1062]){const y=surf(x);life+=`<path d="M${x-13} ${y+4}Q${x-5} ${y-14} ${x+1} ${y-15}Q${x+9} ${y-10} ${x+14} ${y+1}Z" fill="#c2a878"/><path d="M${x} ${y-14}L${x-5} ${y+2}M${x} ${y-14}L${x+6} ${y}" stroke="#7d6a48" fill="none"/>`}
+for(let i=0;i<46;i++){const x=868+rnd()*76,y=surf(x)-rnd()*7;life+=`<ellipse cx="${x}" cy="${y}" rx="8" ry="4" transform="rotate(${-90+rnd()*80} ${x} ${y})" fill="${['#27395c','#1c2a47','#3d5480'][i%3]}"/>`}
+for(let i=0;i<60;i++){const x=1155+rnd()*56,y=surf(x)+rnd()*12;crust+=`<circle cx="${x}" cy="${y}" r="${1.5+rnd()*4}" fill="${rnd()>.35?'#d9a53a':'#0f181a'}"/>`}
+const anemone=(x,y,s,c)=>{let o='';for(let i=0;i<11;i++){const a=Math.PI*(1.08+i*.084);o+=`<path d="M${x} ${y-10*s}Q${x+Math.cos(a)*12*s} ${y-10*s+Math.sin(a)*8*s} ${x+Math.cos(a)*20*s} ${y-10*s+Math.sin(a)*18*s}" stroke="${c}" stroke-width="${3*s}" stroke-linecap="round" fill="none"/>`}return o+`<path d="M${x-9*s} ${y+3}L${x-7*s} ${y-12*s}H${x+7*s}L${x+9*s} ${y+3}Z" fill="#a83a56"/>`};
+const starfish=(x,y,r,rot)=>{let o='';for(let i=0;i<5;i++){const a=rot+i*TAU/5;o+=`M${x} ${y}L${x+Math.cos(a)*r} ${y+Math.sin(a)*r}`}return`<path d="${o}" stroke="#e58a35" stroke-width="${r*.46}" stroke-linecap="round" fill="none"/><path d="${o}" stroke="#ffd19a" stroke-width="${r*.09}" stroke-dasharray="1 ${r*.2}" stroke-linecap="round" fill="none"/>`};
+life+=`<path d="M746 ${Y(2.18)}H856L842 ${Y(1.5)}H758Z" fill="#4f9d9c" opacity=".75"/>`+anemone(782,Y(1.6),1,'#e0607f')+anemone(818,Y(1.6),.75,'#ee8b9f');
+$('life').innerHTML=life;
+$('crust').innerHTML=crust+starfish(584,Y(1.05),19,.4)+starfish(655,Y(1.42),13,1);
+
+const fronds=[];
+for(let i=0;i<24;i++){const x=-10+i*20.5+rnd()*12;fronds.push({x,y:surf(Math.max(0,x))+4,len:70+rnd()*85,ph:rnd()*6});
+  $('kelp').insertAdjacentHTML('beforeend',`<path stroke="${['#8a6a26','#6d5420','#a3812f'][i%3]}" stroke-width="${6+rnd()*6}"/>`)}
+const kel=[...$('kelp').children];
+let st='';for(let i=0;i<70;i++)st+=`<circle cx="${rnd()*1440}" cy="${rnd()*430}" r="${.6+rnd()*1.2}"/>`;$('stars').innerHTML=st;
+
+/* Sky colour through the day: hour, top, horizon, sea */
+const K=[[0,'0b1c2c','1d3b4a','08222e'],[5,'14283c','3d5563','0a2a38'],[6.5,'3b4a66','e0a08a','143f4d'],[9,'23697a','a5cfc2','0d4c58'],[16,'23697a','a5cfc2','0d4c58'],[18.6,'4a4263','e79b76','173c4c'],[20.6,'14263a','3f5060','0a2a38'],[24,'0b1c2c','1d3b4a','08222e']];
+const mix=(a,b,f)=>'rgb('+[0,2,4].map(i=>{const p=parseInt(a.substr(i,2),16),q=parseInt(b.substr(i,2),16);return Math.round(p+(q-p)*f)})+')';
+const sky=t=>{let i=1;while(i<K.length-1&&t>K[i][0])i++;const a=K[i-1],b=K[i],f=(t-a[0])/(b[0]-a[0]);return[1,2,3].map(n=>mix(a[n],b[n],f))};
+
+/* Residents */
+const art={
+ limpet:'<path d="M14 76Q38 28 58 20Q86 34 108 76Z" fill="#c2a878"/><path d="M58 20L34 76M58 20L52 76M58 20L70 76M58 20L90 76" stroke="#7d6a48" stroke-width="2" fill="none"/>',
+ barnacle:'<path d="M12 78L34 36H56L74 78Z" fill="#b4c2bb"/><path d="M34 36L42 78M56 36L52 78" stroke="#6f837c" stroke-width="2"/><path d="M45 38Q42 14 26 10M45 38Q48 12 42 4M45 38Q54 16 60 8M45 38Q60 24 72 20" stroke="#10302f" stroke-width="2" fill="none"/><path d="M70 78L82 54H96L110 78Z" fill="#cdd8d1"/>',
+ mussel:'<path d="M20 74Q22 28 66 14Q104 8 102 30Q92 70 20 74Z" fill="#27395c"/><path d="M27 68Q40 34 82 24M32 71Q62 60 90 36" stroke="#7288b5" stroke-width="2" fill="none"/><path d="M22 72L8 84M26 73L22 88M32 73L40 88" stroke="#a3812f" stroke-width="2"/>',
+ anemone:anemone(60,80,2,'#e0607f'),
+ star:starfish(60,46,36,-Math.PI/2),
+ kelp:'<g fill="none" stroke-linecap="round"><path d="M60 86V54" stroke="#6d5420" stroke-width="7"/><path d="M60 54Q30 44 24 10M60 54Q46 34 46 6M60 54Q64 30 70 5M60 54Q88 40 96 12" stroke="#8a6a26" stroke-width="10"/></g><path d="M44 88Q60 76 76 88Z" fill="#6d5420"/>'
+};
+const R=[
+ ['limpet','Common limpet',3.9,'Clamps down to hold in moisture. It grazes nearby, then returns to the same spot, where its shell has worn to fit the rock.'],
+ ['barnacle','Acorn barnacle',3.4,'Shuts its plates like a hatch. When the sea is back it opens up and combs the water for food with its feathery legs.'],
+ ['mussel','Common mussel',2.6,'Closes tight and shares shade with the crowd. Tough threads, spun from its own foot, moor it to the rock.'],
+ ['anemone','Beadlet anemone',1.9,'Pulls in its tentacles and becomes a blob of wine-gum jelly. In a pool it can stay open all day.'],
+ ['star','Common starfish',1.2,'Creeps down to damp crevices as the tide drops. Lose an arm to a crab and it can slowly grow another.'],
+ ['kelp','Oarweed',.65,'Simply lies down. Its bendy stalk flops over at the lowest tides, and the fronds keep one another wet.']];
+$('rows').innerHTML=R.map(([k,n,h,d])=>{
+  let segs='',start=null,tot=0;
+  for(let m=0;m<=1440;m++){const w=m<1440&&tide(m/60)>h;if(w){tot++;if(start===null)start=m}else if(start!==null){segs+=`<u style="left:${start/14.4}%;width:${(m-start)/14.4}%"></u>`;start=null}}
+  const T=`${Math.floor(tot/60)} h ${tot%60} min`;
+  return`<article class="row"><svg viewBox="0 0 120 90" aria-hidden="true">${art[k]}</svg><div><h3>${n}</h3><p>${d}</p></div><div class="when"><div class="meta"><span>${T} under water</span><span class="state"></span></div><div class="bar" role="img" aria-label="Submerged for ${T} of the day">${segs}<s></s></div></div></article>`}).join('');
+const rows=[...document.querySelectorAll('.row')].map((e,i)=>({e,h:R[i][2],s:e.querySelector('.state'),m:e.querySelector('s')}));
+
+/* Tide chart */
+const cy=h=>94-h*17.5;let d='';for(let i=0;i<=200;i++)d+=(i?'L':'M')+i*5+' '+cy(tide(i*.12)).toFixed(1);
+$('line').setAttribute('d',d);$('area').setAttribute('d',d+'L1000 100L0 100Z');
+let low=5;for(let t=5;t<10;t+=1/60)if(tide(t)<tide(low))low=t;
+$('t1').textContent=fmt(low-1);$('t2').textContent=fmt(low);$('t3').textContent=fmt(low+1);
+
+let T=1.3;
+function update(){
+  const h=tide(T),rising=tide(T+.02)>h,c=sky(T);
+  $('top').style.background=`linear-gradient(${c[0]} 38%,${c[1]} 84%)`;
+  $('sea').setAttribute('fill',c[2]);$('far').setAttribute('fill',c[2]);
+  const night=Math.max(0,Math.min(1,T<12?(6.3-T)/1.3:(T-18.8)/1.4));
+  $('stars').setAttribute('opacity',night*.8);$('beam').setAttribute('opacity',night*.28);
+  const f=(T-5.8)/13.4;
+  $('sun').setAttribute('cx',800+f*400);$('sun').setAttribute('cy',590-Math.sin(Math.PI*f)*420);$('sun').setAttribute('opacity',f>0&&f<1?.92:0);
+  $('clock').textContent=fmt(T);
+  $('level').textContent=`${h.toFixed(1)} m, ${rising?'rising':'falling'}`;
+  $('pin').style.left=T/.24+'%';$('dot').style.top=cy(h)+'px';
+  $('range').value=T*60;$('range').setAttribute('aria-valuetext',`${fmt(T)}, tide ${h.toFixed(1)} metres and ${rising?'rising':'falling'}`);
+  for(const r of rows){const w=h>r.h;r.e.classList.toggle('wet',w);r.s.textContent=`${fmt(T)}: ${w?'submerged':'in the air'}`;r.m.style.left=T/.24+'%'}
+}
+function water(s){
+  const y=Y(tide(T));let p='';
+  for(let x=-20;x<=1460;x+=20)p+=(p?'L':'M')+x+' '+(y+Math.sin(x*.016+s*1.1)*3.5+Math.sin(x*.037-s*1.6)*1.8).toFixed(1);
+  $('foam').setAttribute('d',p);$('sea').setAttribute('d',p+'L1460 820L-20 820Z');
+  fronds.forEach((k,i)=>{
+    const up=Math.max(7,Math.min(k.len,k.y-y-5)),over=Math.sqrt(Math.max(0,k.len*k.len-up*up))*.75,w=Math.sin(s*.9+k.ph)*Math.min(14,up*.2);
+    kel[i].setAttribute('d',`M${k.x} ${k.y}C${k.x+w} ${k.y-up*.6} ${k.x-w} ${k.y-up} ${k.x+w+over*.45} ${k.y-up}S${k.x+over} ${k.y-up*.8} ${k.x+over+w} ${k.y-up*.72}`)});
+}
+
+/* Motion: opening ebb, then play on request */
+let mode=still?'':'ebb',t0=null,last=0,seen=true;
+const setMode=m=>{mode=m;$('play').textContent=m==='play'?'Pause':'Play the day'};
+$('range').addEventListener('input',e=>{setMode('');T=+e.target.value/60;update();if(still)water(0)});
+$('play').addEventListener('click',()=>{if(mode==='play')setMode('');else{if(T>=23.99)T=0;setMode('play');if(still)requestAnimationFrame(frame)}});
+new IntersectionObserver(e=>seen=e[0].isIntersecting).observe($('top'));
+function frame(ms){
+  const dt=Math.min(.05,(ms-last)/1000);last=ms;
+  if(mode==='ebb'){t0??=ms;const f=Math.min(1,Math.max(0,(ms-t0-700)/5500)),e=f*f*(3-2*f);T=1.3+(low-1.3)*e;update();if(f===1)setMode('')}
+  else if(mode==='play'){T+=dt*.8;if(T>=24){T=24;setMode('')}update()}
+  if(seen)water(still?0:ms/1000);
+  if(!still||mode==='play')requestAnimationFrame(frame);
+}
+if(still)T=low;
+update();water(0);
+if(!still)requestAnimationFrame(frame);
+</script>
+</body>
+</html>

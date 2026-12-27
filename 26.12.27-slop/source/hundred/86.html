@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slack Water: a day on the shore</title>
+<meta name="description" content="Drag through one day on an imagined shore and see what the tide uncovers.">
+<style>
+:root{
+  --deep:#0f2c30; --deep2:#173d40; --foam:#eef3ec; --sand:#eadfc6; --coral:#ff8a66; --kelp:#2d5a52;
+  --face:Optima,Candara,"Gill Sans","Gill Sans MT","Trebuchet MS",sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--deep);color:var(--foam);font:1.0625rem/1.6 var(--face)}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-weight:500;line-height:1.08;text-wrap:balance}
+a{color:inherit;text-underline-offset:.25em}
+:focus-visible{outline:3px solid var(--coral);outline-offset:4px}
+.wrap{width:min(1180px,100% - 2.5rem);margin-inline:auto}
+
+/* the shore */
+.hero{min-height:100vh;min-height:100svh;display:flex;flex-direction:column}
+.scene{position:relative;flex:1;min-height:460px;overflow:hidden;background:#3b4f7d}
+.scene canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.over{position:relative;padding-top:1.4rem}
+.bar{display:flex;justify-content:space-between;align-items:baseline;gap:1rem}
+.brand{font-size:1.2rem;text-decoration:none}
+.bar nav{display:flex;gap:1.4rem}
+.bar nav a{padding:.4rem 0}
+h1{font-size:clamp(2.6rem,6.6vw,5.6rem);letter-spacing:-.025em;max-width:11ch;margin-top:clamp(1.4rem,5vh,3.5rem)}
+
+.dock{padding:1.2rem 0 1.4rem;background:var(--deep)}
+.dock .wrap{display:grid;grid-template-columns:15rem 1fr auto;gap:1rem 2.2rem;align-items:center}
+.clock{font-size:2.3rem;line-height:1;font-variant-numeric:tabular-nums}
+.say{margin-top:.45rem;line-height:1.35;min-height:2.7em;color:#c3d5cf}
+.curve{position:relative;height:88px;border-radius:4px}
+.curve svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.curve:focus-within{outline:3px solid var(--coral);outline-offset:6px}
+.mark{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--coral);pointer-events:none}
+.mark i{position:absolute;left:50%;width:16px;height:16px;margin:-8px;border-radius:50%;background:var(--coral);border:3px solid var(--deep)}
+.curve input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;-webkit-appearance:none;appearance:none;touch-action:pan-y}
+.curve input::-webkit-slider-thumb{-webkit-appearance:none;width:2px;height:88px}
+.curve input::-moz-range-thumb{width:2px;height:88px;border:0}
+button{font:inherit;color:var(--foam);background:none;border:1.5px solid #6d918b;border-radius:99px;min-width:6.4rem;padding:.55rem 1.1rem;cursor:pointer}
+button:hover{background:var(--deep2);border-color:var(--foam)}
+
+/* the ladder */
+.intro{background:var(--foam);color:var(--deep);padding:clamp(4rem,10vw,8rem) 0 clamp(3rem,6vw,5rem)}
+h2{font-size:clamp(2rem,4.4vw,3.5rem);letter-spacing:-.02em;max-width:17ch}
+.intro p{max-width:58ch;margin-top:1.4rem;font-size:1.15rem}
+.band{padding:clamp(2rem,4vw,3.2rem) 0}
+.band .wrap{display:grid;grid-template-columns:200px 1fr 13rem;gap:1.5rem clamp(1.5rem,5vw,4.5rem);align-items:center}
+.band svg{width:100%;max-width:200px;height:auto;display:block}
+.band h3{font-size:clamp(1.5rem,2.6vw,2.1rem)}
+.band p{max-width:52ch;margin-top:.6rem}
+.band .now{margin:0;line-height:1.35}
+.now b{display:block;font-size:1.25rem;font-weight:500}
+.b1{background:var(--sand);color:#26312c}
+.b2{background:#c5ceb4;color:#1c302b}
+.b3{background:var(--kelp)}
+.b4{background:#123a42}
+
+/* going */
+.go{padding:clamp(4rem,10vw,8rem) 0;background:var(--deep)}
+.go .wrap{display:grid;grid-template-columns:1fr 1.25fr;gap:2.5rem clamp(2rem,7vw,6rem)}
+.go dl{margin:0}
+.go dt{font-size:1.4rem;line-height:1.25}
+.go dd{margin:.45rem 0 2rem;color:#c3d5cf;max-width:54ch}
+.go dd:last-child{margin-bottom:0}
+footer{padding:1.6rem 0 2.4rem;background:var(--deep);color:#c3d5cf}
+footer .wrap{display:flex;flex-wrap:wrap;gap:.6rem 2rem;justify-content:space-between}
+
+@media(max-width:820px){
+  .dock .wrap{grid-template-columns:1fr auto;gap:.9rem 1rem}
+  .curve{grid-column:1/-1;grid-row:2;height:70px}
+  .say{min-height:2.7em}
+  .band .wrap{grid-template-columns:96px 1fr;align-items:start}
+  .band .now{grid-column:2}
+  .go .wrap{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="hero" id="top">
+  <div class="scene">
+    <canvas id="c" role="img" aria-label="A drawn shoreline whose sky, light and water level follow the chosen hour"></canvas>
+    <div class="wrap over">
+      <div class="bar">
+        <a class="brand" href="#top">Slack Water</a>
+        <nav aria-label="Main"><a href="#ladder">Who lives here</a><a href="#go">Going</a></nav>
+      </div>
+      <h1>The sea leaves twice a day.</h1>
+    </div>
+  </div>
+  <div class="dock">
+    <div class="wrap">
+      <div><div class="clock" id="clock">06:36</div><p class="say" id="say">Low water. The pools are open.</p></div>
+      <div class="curve">
+        <svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">
+          <path id="area" fill="#1f5054"/><path id="line" fill="none" stroke="#a9cdc5" stroke-width="2" vector-effect="non-scaling-stroke"/>
+        </svg>
+        <div class="mark" id="mark"><i id="dot"></i></div>
+        <input id="hour" type="range" min="0" max="24" step="0.05" value="6.6" aria-label="Hour of the day">
+      </div>
+      <button id="play" type="button">Pause</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="intro" id="ladder">
+    <div class="wrap">
+      <h2>Every animal picks a height and lives with it.</h2>
+      <p>A rocky shore is a ladder. Higher up, the trouble is sun and thirst. Lower down, it is being eaten. The notes beside each rung follow the hour you chose above.</p>
+    </div>
+  </section>
+
+  <section class="band b1" data-h="3.8"><div class="wrap">
+    <svg viewBox="0 0 200 150" aria-hidden="true"><path d="M8 132Q60 108 112 118T194 126V150H8Z" fill="#8d8a78"/><path d="M52 114C38 84 62 44 104 40c36-3 58 22 54 50-3 20-20 30-42 30Z" fill="#4c5a5c"/><path d="M142 108c-34 8-62-10-56-34 5-20 36-24 46-8 8 14-8 26-20 18" fill="none" stroke="#eadfc6" stroke-width="5" stroke-linecap="round"/><path d="M58 112c-12-2-24 2-32 10h62Z" fill="#c9785a"/><path d="M36 114l-9-15M46 111l-4-17" stroke="#c9785a" stroke-width="4" stroke-linecap="round"/></svg>
+    <div><h3>Periwinkle</h3><p>Lives in the splash, where water is mostly a rumour. When the rock dries it pulls in and shuts a small door behind itself, keeping a sip of sea inside.</p></div>
+    <p class="now"><b></b><span></span></p>
+  </div></section>
+
+  <section class="band b2" data-h="2.9"><div class="wrap">
+    <svg viewBox="0 0 200 150" aria-hidden="true"><path d="M0 128Q90 104 200 124V150H0Z" fill="#66776a"/><g fill="#f4f1e2" stroke="#66776a" stroke-width="3" stroke-linejoin="round"><path d="M18 126L42 72H78L104 122Z"/><path d="M96 122L116 54H154L184 124Z"/></g><path d="M42 72L60 82 78 72 60 64ZM116 54L135 66 154 54 135 44Z" fill="#33463f"/><path d="M50 78L46 122M70 78L78 120M126 62L120 118M145 62L158 120" stroke="#aab49c" stroke-width="3"/><path d="M135 52C132 32 120 22 106 24M135 52C136 30 134 20 128 10M135 52C140 32 150 22 164 24M135 52C138 32 142 20 148 10" fill="none" stroke="#b9573c" stroke-width="3" stroke-linecap="round"/></svg>
+    <div><h3>Barnacle</h3><p>Glues its head to the rock once, for life, and builds a house around the decision. Underwater, the roof opens and it combs dinner from the current with its legs.</p></div>
+    <p class="now"><b></b><span></span></p>
+  </div></section>
+
+  <section class="band b3" data-h="1.8"><div class="wrap">
+    <svg viewBox="0 0 200 150" aria-hidden="true"><path d="M0 130Q100 112 200 130V150H0Z" fill="#17342f"/><g stroke="#2d5a52" stroke-width="3"><path d="M30 128C14 90 32 46 62 28c24 26 26 74 4 102Z" fill="#26355c"/><path d="M126 130c-18-34-6-82 28-104 28 28 30 76 6 106Z" fill="#2f4270"/><path d="M74 132C58 98 72 60 102 42c26 24 28 66 8 92Z" fill="#3b518a"/></g><path d="M84 122c-8-24 0-46 18-62M38 116c-6-26 2-50 20-68M136 118c-8-28 0-54 16-72" fill="none" stroke="#9fb4d8" stroke-width="3" stroke-linecap="round"/><path d="M80 132l-14 12M92 134l-2 12M104 134l12 11" stroke="#d9b777" stroke-width="2"/></svg>
+    <div><h3>Mussel</h3><p>Ties itself down with threads it spins from its own foot, then crowds in shoulder to shoulder. A packed bed holds water between tides, so the neighbours are worth it.</p></div>
+    <p class="now"><b></b><span></span></p>
+  </div></section>
+
+  <section class="band b4" data-h="0.8"><div class="wrap">
+    <svg viewBox="0 0 200 150" aria-hidden="true"><path d="M0 136Q90 118 200 134V150H0Z" fill="#0a2529"/><path d="M100 14Q110 48 122 54 146 50 174 48 150 72 138 82 144 108 156 136 124 122 100 112 76 122 44 136 56 108 62 82 50 72 26 48 54 50 78 54 90 48 100 14Z" fill="#ff8a66" stroke="#ff8a66" stroke-width="12" stroke-linejoin="round"/><path d="M100 24V78L162 53M100 78L146 126M100 78L54 126M100 78L38 53" fill="none" stroke="#ffd9c4" stroke-width="5" stroke-dasharray="0 10" stroke-linecap="round"/></svg>
+    <div><h3>Sea star</h3><p>Climbs to the mussels when the water is up. It pulls a shell open by a crack, slides its stomach in through the gap, and eats without ever bringing the meal home.</p></div>
+    <p class="now"><b></b><span></span></p>
+  </div></section>
+
+  <section class="go" id="go">
+    <div class="wrap">
+      <h2>If you go down to a real one</h2>
+      <dl>
+        <dt>Arrive before the low, not at it.</dt>
+        <dd>Follow the water out for an hour or two. The best pools are the last to appear and the first to go.</dd>
+        <dt>Put every stone back the way it was.</dt>
+        <dd>The underside is someone's shade. Left facing the sky, it becomes a very bad afternoon.</dd>
+        <dt>Know your way back.</dt>
+        <dd>Check a local tide table, watch the channels behind you, and leave when the water turns.</dd>
+      </dl>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap"><span>This shore is imagined and its tide is only a curve. Please don't navigate by it.</span><a href="#top">Back to the water</a></div></footer>
+
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},cv=$('c'),g=cv.getContext('2d'),
+    slider=$('hour'),btn=$('play'),W=0,H=0,t=6.6,clock=0,last=0,visible=true,
+    calm=matchMedia('(prefers-reduced-motion: reduce)').matches,playing=!calm;
+function tide(h){return 2.2+1.9*Math.cos(2*Math.PI*(h-.6)/12.42)}
+
+// hour, upper sky, horizon, water, sand
+var keys=[[0,'0b1730','1d3550','10283a','2a3238'],[5,'1b2a50','6d6480','2b4259','4a4a52'],
+[6.6,'3b4f7d','f2b08a','54788c','a58a78'],[9,'2a6d8c','cfe3dc','3f8a93','d9c6a0'],
+[13,'23708f','d4e8e4','2f8791','e3d0a6'],[17,'2f6686','f3d9a8','44808a','d6b88c'],
+[18.8,'45406f','ef8a62','5a6482','9c7468'],[20.5,'1a2148','5a4a70','263a56','454252'],
+[24,'0b1730','1d3550','10283a','2a3238']].map(function(k){
+  return [k[0]].concat(k.slice(1).map(function(s){return [0,2,4].map(function(i){return parseInt(s.substr(i,2),16)})}))});
+function mix(a,b,p){return a.map(function(v,i){return v+(b[i]-v)*p})}
+function css(c,a){return 'rgba('+c.map(Math.round).join(',')+','+(a==null?1:a)+')'}
+function light(h){
+  var i=0;while(i<keys.length-2&&h>keys[i+1][0])i++;
+  var a=keys[i],b=keys[i+1],p=(h-a[0])/(b[0]-a[0]);
+  return [1,2,3,4].map(function(n){return mix(a[n],b[n],p)});
+}
+var seed=11;function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647}
+var stars=[],i;for(i=0;i<120;i++)stars.push([rnd(),rnd(),rnd()]);
+var ripples=[];for(i=0;i<90;i++)ripples.push([rnd(),rnd(),rnd()]);
+var grains=[];for(i=0;i<160;i++)grains.push([rnd(),rnd()]);
+// x, base (0 = low water line, 1 = high water line), width, height
+var rocks=[[.63,-.18,.15,.10],[.9,.02,.22,.17],[.4,.1,.12,.07],[.72,.42,.2,.15],[.1,.35,.22,.13],[.97,.85,.26,.2],[.34,.86,.14,.08]]
+.map(function(r){var p=[],n=9;for(var j=0;j<=n;j++){var a=j/n;
+  p.push([a-.5,j===0||j===n?0:Math.pow(Math.sin(Math.PI*a),.6)*(.72+rnd()*.32)])}return {r:r,p:p}});
+var pools=[[.52,.3,.09],[.25,.62,.11],[.56,.74,.13],[.82,.68,.07]];
+
+function size(){
+  var b=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);
+  W=b.width;H=b.height;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);draw();
+}
+function edgeY(x,base){return base+Math.sin(x*.008+clock*.5)*5+Math.sin(x*.021-clock*.8)*2.5}
+function waterPath(hz,e){
+  g.beginPath();g.moveTo(0,hz);g.lineTo(W,hz);
+  for(var x=W;x>=-12;x-=12)g.lineTo(x,edgeY(x,e));g.closePath();
+}
+function draw(){
+  if(!W)return;
+  var L=light(t),hz=H*.57,lo=H*.69,hi=H*.95,lvl=(tide(t)-.3)/3.8,e=lo+(hi-lo)*lvl,
+      scale=Math.min(Math.max(W,560),1250),gr,x,y,j;
+  gr=g.createLinearGradient(0,0,0,hz);
+  gr.addColorStop(0,css(L[0]));gr.addColorStop(.5,css(mix(L[0],L[1],.3)));gr.addColorStop(1,css(L[1]));
+  g.fillStyle=gr;g.fillRect(0,0,W,hz+1);
+  var dark=Math.max(0,Math.min(1,t<12?(6-t)/1.5:(t-19)/1.5));
+  if(dark)stars.forEach(function(s){
+    g.fillStyle='rgba(255,250,235,'+dark*(.3+.6*s[2])+')';
+    g.beginPath();g.arc(s[0]*W,s[1]*hz*.92,.5+s[2]*.9,0,7);g.fill()});
+  // sun by day, moon by night
+  var day=t>=5.8&&t<=19.2,p=day?(t-5.8)/13.4:((t+24-19.2)%24)/10.6,
+      sx=W*(.36+.56*p),sy=hz-Math.sin(Math.PI*p)*H*.2+8,
+      sc=day?mix([255,214,160],[255,248,224],Math.sin(Math.PI*p)):[232,236,226],sr=day?H*.036:H*.025;
+  g.save();g.beginPath();g.rect(0,0,W,hz);g.clip();
+  gr=g.createRadialGradient(sx,sy,0,sx,sy,H*.32);
+  gr.addColorStop(0,css(sc,day?.5:.2));gr.addColorStop(1,css(sc,0));
+  g.fillStyle=gr;g.fillRect(0,0,W,hz);
+  g.fillStyle=css(sc);g.beginPath();g.arc(sx,sy,sr,0,7);g.fill();g.restore();
+  // headlands
+  [[.5,.055,.0062,1.5],[.72,.035,.011,4]].forEach(function(m,n){
+    g.fillStyle=css(mix(L[1],L[2],m[0]));g.beginPath();g.moveTo(0,hz+1);
+    for(x=0;x<=W;x+=6){
+      var u=x/W,fall=n?Math.max(0,1-u/.42):Math.max(0,(u-.5)/.5);
+      g.lineTo(x,hz-H*m[1]*Math.sqrt(fall)*(1.2+.35*Math.sin(x*m[2]+m[3])+.12*Math.sin(x*m[2]*3.7)));
+    }
+    g.lineTo(W,hz+1);g.fill()});
+  // sand
+  gr=g.createLinearGradient(0,hz,0,H);
+  gr.addColorStop(0,css(mix(L[3],L[2],.5)));gr.addColorStop(1,css(L[3]));
+  g.fillStyle=gr;g.fillRect(0,hz,W,H-hz);
+  g.fillStyle=css(mix(L[3],[30,40,40],.4),.4);
+  grains.forEach(function(q){g.fillRect(q[0]*W,lo+q[1]*(H-lo),2,1.2)});
+  // pools
+  pools.forEach(function(q){
+    var px=q[0]*W,py=lo+(hi-lo)*q[1],rx=q[2]*scale*.55,ry=rx*.17;
+    g.fillStyle=css(mix(L[3],[25,40,40],.35));g.beginPath();g.ellipse(px,py-1.5,rx+4,ry+3,0,0,7);g.fill();
+    gr=g.createLinearGradient(0,py-ry,0,py+ry);gr.addColorStop(0,css(L[1]));gr.addColorStop(1,css(mix(L[0],L[2],.5)));
+    g.fillStyle=gr;g.beginPath();g.ellipse(px,py,rx,ry,0,0,7);g.fill()});
+  // wet sand, then water
+  waterPath(hz,e+H*.022);g.fillStyle=css(mix(L[3],L[2],.55),.55);g.fill();
+  waterPath(hz,e);
+  gr=g.createLinearGradient(0,hz,0,e);
+  gr.addColorStop(0,css(mix(L[2],L[1],.4)));gr.addColorStop(.35,css(L[2]));gr.addColorStop(1,css(mix(L[2],L[3],.2),.82));
+  g.fillStyle=gr;g.fill();
+  g.save();g.clip();
+  ripples.forEach(function(q){
+    var d=q[1]*q[1];y=hz+3+d*(hi-hz);
+    var len=(14+q[2]*60)*(.4+d*1.6);
+    x=((q[0]*W+Math.sin(clock*.35+q[2]*9)*14*(.4+d))%W);
+    g.strokeStyle=css(mix(L[2],L[1],.65),.18+.3*q[2]);g.lineWidth=.8+d*1.6;
+    g.beginPath();g.moveTo(x-len/2,y);g.quadraticCurveTo(x,y-2-d*3,x+len/2,y);g.stroke()});
+  for(j=0;j<26;j++){
+    var f=j/26;y=hz+2+f*f*(hi-hz);
+    var ww=sr*(1.1+f*2.2)*(.55+.45*Math.sin(j*2.3+clock*1.3));
+    g.fillStyle=css(sc,(day?.55:.35)*(1-f*.75));
+    g.fillRect(sx-ww/2+Math.sin(j*1.7+clock)*sr*.3,y,ww,1+f*3)}
+  g.restore();
+  // foam at the edge
+  g.strokeStyle=css(mix(L[1],[255,255,255],.5),.8);g.lineWidth=2.5;g.beginPath();
+  for(x=0;x<=W+12;x+=12)g.lineTo(x,edgeY(x,e));g.stroke();
+  // rocks, cut at their own waterline
+  rocks.forEach(function(k,n){
+    var r=k.r,rx=r[0]*W,by=lo+(hi-lo)*r[1],rw=r[2]*scale,rh=r[3]*scale*.62,
+        wl=e>by?by-(e-by)*.5:by+6;
+    if(wl<by-rh*1.05)return;
+    g.save();g.beginPath();g.rect(0,0,W,wl);g.clip();
+    g.beginPath();k.p.forEach(function(q){g.lineTo(rx+q[0]*rw,by-q[1]*rh)});
+    g.quadraticCurveTo(rx,by+rh*.1,rx-rw/2,by);g.closePath();g.save();g.clip();
+    g.fillStyle=css(mix(L[3],[28,42,48],.62));g.fillRect(rx-rw,by-rh*1.2,rw*2,rh*1.5);
+    var side=sx<rx?-1:1;
+    g.fillStyle=css(mix(L[3],L[1],.4),.42);g.beginPath();
+    g.moveTo(rx+side*rw*.6,by-rh*1.2);g.lineTo(rx-side*rw*.12,by-rh*1.2);
+    g.lineTo(rx+side*rw*.1,by-rh*.62);g.lineTo(rx+side*rw*.22,by-rh*.3);g.lineTo(rx+side*rw*.6,by);g.fill();
+    g.fillStyle=css(mix(L[2],[44,58,28],.68));g.beginPath();g.moveTo(rx-rw,by+rh*.3);
+    for(x=-rw/2;x<=rw/2;x+=5)g.lineTo(rx+x,by-rh*(.3+.07*Math.sin(x*.19+n)+.05*Math.sin(x*.47)));
+    g.lineTo(rx+rw,by+rh*.3);g.fill();g.restore();
+    if(n===3||n===4){ // sea stars
+      var ax=rx-rw*.12,ay=by-rh*.36,R=scale*.013;
+      g.fillStyle=g.strokeStyle=css(mix(L[3],[255,98,60],.72));g.lineJoin='round';g.lineWidth=R*.35;g.beginPath();
+      for(j=0;j<10;j++){var an=j*Math.PI/5+n,q=j%2?R*.42:R;g.lineTo(ax+Math.cos(an)*q,ay+Math.sin(an)*q)}
+      g.closePath();g.fill();g.stroke()}
+    g.restore();
+    if(e>by){var s=1-(by-wl)/rh;
+      g.strokeStyle=css(mix(L[1],[255,255,255],.5),.55);g.lineWidth=2;g.beginPath();
+      g.ellipse(rx,wl,rw*(.3+.22*Math.max(0,s)),3+Math.sin(clock+n),0,0,Math.PI);g.stroke()}
+  });
+}
+
+// tide curve
+function cy(h){return 92-(h-.3)/3.8*80}
+var d='';for(i=0;i<=200;i++)d+=(i?'L':'M')+i*5+' '+cy(tide(i*.12)).toFixed(1);
+$('line').setAttribute('d',d);$('area').setAttribute('d',d+'L1000 100L0 100Z');
+
+var bands=[].map.call(document.querySelectorAll('.band'),function(el){
+  var h=+el.dataset.h,dry=0;for(var k=0;k<2400;k++)if(tide(k/100)<h)dry++;
+  el.querySelector('.now span').textContent='In the air about '+Math.round(dry/100)+' hours of this day';
+  return {h:h,b:el.querySelector('.now b')}});
+function set(el,s){if(el.textContent!==s)el.textContent=s}
+function time(){var m=Math.floor(t*60+.01)%1440;return ('0'+Math.floor(m/60)).slice(-2)+':'+('0'+m%60).slice(-2)}
+function words(){
+  var h=tide(t),up=tide(t+.05)>h;
+  if(h<.6)return 'Low water. The pools are open.';
+  if(h>3.8)return 'High water. Everyone is feeding.';
+  if(up)return h<2.2?'Coming in. Mind the channels.':'Still rising. The rocks are going under.';
+  return h>2.2?'Going out. The first rocks show.':'Still falling. Follow it down.';
+}
+function ui(){
+  var h=tide(t),s=words();
+  set($('clock'),time());set($('say'),s);
+  $('mark').style.left=t/24*100+'%';$('dot').style.top=cy(h)+'%';
+  slider.setAttribute('aria-valuetext',time()+', '+s);
+  bands.forEach(function(b){set(b.b,h>b.h?'Underwater at '+time():'Out in the air at '+time())});
+}
+function label(){btn.textContent=playing?'Pause':'Play the day'}
+slider.addEventListener('input',function(){t=+slider.value;playing=false;label();ui();draw()});
+btn.addEventListener('click',function(){playing=!playing;label()});
+function frame(now){
+  var dt=Math.min((now-last)/1000,.05);last=now;
+  if(visible&&(playing||!calm)){
+    if(!calm||playing)clock+=dt;
+    if(playing){t=(t+dt*.22)%24;slider.value=t;ui()}
+    draw();
+  }
+  requestAnimationFrame(frame);
+}
+if('IntersectionObserver' in window)new IntersectionObserver(function(en){visible=en[0].isIntersecting}).observe(document.querySelector('.hero'));
+addEventListener('resize',size);
+label();ui();size();requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

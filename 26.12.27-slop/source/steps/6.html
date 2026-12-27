@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Endless Scarf</title>
+<style>
+  :root { --ground:#F5A8C8; --hot:#E4301B; --ink:#0B3327; }
+  * { box-sizing:border-box; margin:0; }
+  html, body { height:100%; overflow:hidden; }
+  body {
+    background:var(--ground); color:var(--ink);
+    transition:background-color .9s cubic-bezier(.3,0,.1,1);
+    font-family:ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold","Hiragino Maru Gothic ProN","Varela Round",Nunito,system-ui,sans-serif;
+  }
+  canvas { position:fixed; inset:0; width:100%; height:100%; display:block; }
+  .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+  .tag {
+    position:fixed; left:50%; bottom:max(24px, env(safe-area-inset-bottom)); transform:translateX(-50%);
+    display:flex; align-items:center; gap:8px; padding:14px; width:max-content; max-width:calc(100vw - 24px);
+    background:#FFFDFC; border-radius:6px;
+    box-shadow:0 2px 0 rgba(11,51,39,.35), 0 14px 30px rgba(11,51,39,.35);
+  }
+  .tag::before {
+    content:""; position:absolute; inset:5px; border:2px dashed var(--hot);
+    border-radius:3px; pointer-events:none; transition:border-color .9s;
+  }
+  .tag > * { position:relative; }
+  .tag input, .tag button { font:inherit; font-size:16px; font-weight:700; height:44px; border-radius:22px; color:var(--ink); }
+  .tag input {
+    width:210px; min-width:0; flex:1 1 auto; border:0; background:transparent; padding:0 12px;
+    text-transform:uppercase; letter-spacing:.04em; caret-color:var(--hot);
+  }
+  .tag input::placeholder { color:#4E6B61; text-transform:none; letter-spacing:0; opacity:1; }
+  .tag button { border:0; padding:0 18px; cursor:pointer; background:#E3ECE7; white-space:nowrap; transition:transform .18s cubic-bezier(.3,1.8,.5,1); }
+  .tag button[type=submit] { background:var(--ink); color:#fff; }
+  .tag button:hover { transform:translateY(-2px); }
+  .tag button:active { transform:scale(.95); }
+  .tag :focus-visible { outline:3px solid var(--ink); outline-offset:2px; }
+  .tag input:focus-visible { outline-offset:-3px; }
+  @media (max-width:600px) {
+    .tag { flex-wrap:wrap; width:calc(100vw - 32px); }
+    .tag input { width:calc(100% - 120px); }
+    .tag button[type=button] { flex:1 1 0; }
+  }
+  #nogl { position:fixed; top:55%; left:50%; transform:translate(-50%,-50%); width:min(30ch,80vw); text-align:center; font-size:20px; font-weight:700; }
+</style>
+</head>
+<body>
+<h1 class="sr">Endless Scarf</h1>
+<p class="sr">A knitting machine runs without stopping, making one very long scarf full of patterns and words. Type a word and it is knitted in next.</p>
+<canvas id="cloth" aria-hidden="true"></canvas>
+<canvas id="machine" aria-hidden="true"></canvas>
+<p id="nogl" hidden>The scarf needs WebGL, which is switched off in this browser.</p>
+
+<form class="tag" id="form" autocomplete="off">
+  <label class="sr" for="word">Word to knit</label>
+  <input id="word" type="text" placeholder="Type a word" maxlength="12" spellcheck="false" autocapitalize="characters" enterkeyhint="go">
+  <button type="submit">Knit it</button>
+  <button type="button" id="yarn">Change yarn</button>
+  <button type="button" id="pause">Pause</button>
+</form>
+<div class="sr" id="live" aria-live="polite"></div>
+
+<script id="fs" type="x-shader">
+precision highp float;
+uniform vec2 res;
+uniform float dpr, x0, wid, top, cols, rowH, base, frac, par, time, R;
+uniform sampler2D tex;
+
+float hgt(vec2 q, float len){
+  float amp = .15 + .85*smoothstep(0., .55, q.y/len);
+  return amp*( sin(q.x*.0062 + q.y*.0125 - time*1.9)
+        + .65*sin(-q.x*.0105 + q.y*.0085 - time*1.35 + 1.3)
+        + .35*sin(q.x*.019 + q.y*.017 - time*2.6 + 4.) );
+}
+float hash(vec2 p){ p = fract(p*vec2(.1031,.1137)); p += dot(p, p.yx+33.33); return fract((p.x+p.y)*p.x*7.13); }
+
+void main(){
+  vec2 p = vec2(gl_FragCoord.x, res.y - gl_FragCoord.y);
+  float y = p.y - top;
+  if (y < 0.) { gl_FragColor = vec4(0.); return; }
+  vec2 q = vec2(p.x, y)/dpr;
+  float len = (res.y - top)/dpr;
+  float h0 = hgt(q, len);
+  vec2 g = vec2(hgt(q+vec2(2.,0.),len)-h0, hgt(q+vec2(0.,2.),len)-h0)*.5;
+  p += g*420.*dpr;
+  y = max(0., y + g.y*260.*dpr*smoothstep(0., 90., q.y));
+
+  float ex = min(p.x - x0, x0 + wid - p.x);
+  float cover = smoothstep(-.7, .7, ex);
+  float shadow = .26*(1. - smoothstep(0., 30.*dpr, -ex));
+  if (cover <= 0.) { gl_FragColor = vec4(vec3(.04,.12,.1)*shadow, shadow); return; }
+
+  float x = clamp((p.x - x0)/wid, 0., .99999);
+  float below = y/rowH;
+  float lag = below*.008;
+  float u = acos(clamp(1. - 2.*x, -1., 1.))/3.14159265;
+  float sum = 0., vel = 0.;
+  for (int i = 0; i < 5; i++) {
+    float j = float(i);
+    float odd = mod(par + j, 2.);
+    float st = mix(u, 1. - u, odd);
+    float d = frac + j - st - lag;
+    if (d > 0.) {
+      float e = exp(-6.*d);
+      sum += 1. - e*cos(9.*d);
+      vel += e*sin(9.*d);
+    }
+  }
+  float r = base + R*sum - below;
+
+  float cu = x*cols;
+  float ci = floor(cu);
+  float fx = fract(cu)*2. - 1.;
+  float side = fx < 0. ? -1. : 1.;
+  float a = abs(fx);
+  float rr = r - a*.95;
+  float row = floor(rr);
+  float fq = rr - row;
+  vec3 c = texture2D(tex, vec2((ci+.5)/128., (mod(row,256.)+.5)/256.)).rgb;
+
+  float ax = a*2. - 1., ay = fq*2. - 1.;
+  float bulk = (1. - pow(abs(ax),3.))*(1. - pow(abs(ay),3.2));
+  float gap = mix(.36, 1., smoothstep(0., .5, bulk));
+  vec3 n = normalize(vec3(side*ax*.62 - g.x*34., ay*.62 + g.y*34., 1.));
+  float dif = max(0., dot(n, normalize(vec3(-.42,.62,.75))));
+  float ply = sin((a*1.3 + fq*2.4)*6.2832);
+  float fuzz = hash(floor(vec2(cu*9., rr*8.)) + 3.) - .5;
+  float light = (.5 + .72*dif)*gap*(1. + ply*.065 + fuzz*.13);
+  light *= 1. + vel*.45;
+  light *= mix(.7, 1., smoothstep(0., 26.*dpr, ex));
+  light *= mix(.35, 1., smoothstep(0., 46.*dpr, p.y - top));
+  vec3 col = c*light + vec3(.05)*pow(dif, 8.)*gap;
+  float al = mix(shadow, 1., cover);
+  gl_FragColor = vec4(mix(vec3(.04,.12,.1)*shadow, col, cover), al);
+}
+</script>
+
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const cloth = $('cloth'), mach = $('machine'), ctx = mach.getContext('2d');
+const gl = cloth.getContext('webgl', { alpha:true, antialias:false });
+const R = 6, PASS = .64, START = 50, TW = 128, TH = 256;
+
+/* yarn sets: strong, white, second, bright, dark */
+const SETS = [
+  { ground:'#F5A8C8', y:['#E4301B','#FCF5F2','#2A49DB','#F6B80E','#0A5239'] },
+  { ground:'#9EE0C2', y:['#5B2CC9','#FFF6FA','#F0471C','#FF86B4','#12382C'] },
+  { ground:'#FFD02B', y:['#1B43DA','#FFFAF2','#E6321C','#F79AC5','#0E4231'] }
+];
+const RGB = SETS.map(s => s.y.map(h => [1,3,5].map(i => parseInt(h.substr(i,2),16))));
+const COMBOS = [[0,1,4],[1,0,2],[4,3,1],[2,1,3],[3,4,1],[4,1,0]];
+
+/* 5x7 letters, one byte per column, top row in the lowest bit */
+const FONT = {};
+('A7E1111117E B7F49494936 C3E41414122 D7F4141221C E7F49494941 F7F09090901 G3E4149497A H7F0808087F I00417F4100 J2040413F01 '+
+ 'K7F08142241 L7F40404040 M7F020C027F N7F0408107F O3E4141413E P7F09090906 Q3E4151215E R7F09192946 S4649494931 T01017F0101 '+
+ 'U3F4040403F V1F2040201F W3F4038403F X6314081463 Y0708700807 Z6151494543 03E5149453E 100427F4000 24261514946 32141454B31 '+
+ '41814127F10 52745454539 63C4A494930 70171090503 83649494936 9064949291E !00005F0000 ?0201510906 .0060600000 -0808080808 '+
+ "&3649552250 '0005030000").split(' ').forEach(s => {
+  FONT[s[0]] = [0,1,2,3,4].map(i => parseInt(s.substr(1+i*2,2),16));
+});
+FONT[' '] = [0,0,0,0,0];
+
+const HEART = ['.##...##.','####.####','#########','#########','.#######.','..#####..','...###...','....#....'];
+const CAT = ['#.........#','##.......##','###########','###########','##..###..##','##..###..##','#####.#####','####...####','.#########.'];
+const mod = (a,b) => ((a%b)+b)%b;
+
+let cols = 100, T = START, nextRow = 0, bandNo = 0, setNo = 0, shownSet = 0, band = null;
+const data = new Uint8Array(TW*TH*4);
+const queue = [], setChanges = [];
+let dirty = true;
+
+function wordBand(txt, c){
+  const units = txt.length*6 - 1;
+  const sx = Math.max(1, Math.min(6, Math.floor((cols-2)/units)));
+  const sy = Math.max(1, Math.round(sx*1.26));
+  const ox = Math.floor((cols - units*sx)/2), pad = 8, h = 7*sy + pad*2;
+  const lit = (x,y) => {
+    const gx = Math.floor((x-ox)/sx), gy = 6 - Math.floor((y-pad)/sy);
+    if (gx < 0 || gx >= units || gy < 0 || gy > 6) return false;
+    const k = gx%6; if (k === 5) return false;
+    return ((FONT[txt[(gx/6)|0]] || FONT['?'])[k] >> gy) & 1;
+  };
+  return { h, f:(x,y) => {
+    if (y < 2 || y >= h-2) return c[1];
+    if (y === 3 || y === h-4) return (x&1) ? c[2] : c[0];
+    if (lit(x,y)) return c[1];
+    if (sx > 1 && lit(x-1,y+1)) return c[2];
+    return c[0];
+  }};
+}
+function tile(art, gapX, c){
+  const w = art[0].length + gapX, H = art.length, h = (H+4)*2 + 2;
+  return { h, f:(x,y) => {
+    const line = Math.floor((y-1)/(H+4)), yy = mod(y-1,H+4) - 2;
+    const xx = mod(x - Math.floor(cols/2) + (w>>1) + (line&1 ? w>>1 : 0), w);
+    const on = yy >= 0 && yy < H && art[H-1-yy][xx] === '#';
+    return on ? (line&1 ? c[2] : c[1]) : c[0];
+  }};
+}
+const PAT = {
+  zig: c => ({ h:36, f:(x,y) => c[mod(Math.floor((y + Math.abs(mod(x-(cols>>1),24)-12))/4),3)] }),
+  hearts: c => tile(HEART, 4, c),
+  cats: c => tile(CAT, 5, c),
+  wave: c => ({ h:44, f:(x,y) => c[mod(Math.floor((y + 7*Math.sin((x-cols/2)/7))/4),4) % 3] }),
+  hound: c => ({ h:32, f:(x,y) => {
+    const warp = (x>>2)&1, weft = (y>>2)&1; return (((x+y)%4) < 2 ? warp : weft) ? c[1] : c[0]; } }),
+  argyle: c => ({ h:45, f:(x,y) => {
+    const X = mod(x-(cols>>1)+12,24)-12, Y = mod(y,30)-15;
+    const d = Math.abs(X)/12 + Math.abs(Y)/15;
+    const l = Math.abs(Math.abs(X)/12 - Math.abs(Y)/15);
+    return l < .05 ? c[2] : d < 1 ? c[1] : c[0]; } }),
+  rings: c => ({ h:40, f:(x,y) => {
+    const X = mod(x-(cols>>1)+16,32)-15.5, Y = (y-19.5)*.8;
+    const r = Math.hypot(X,Y); return r > 16 ? c[0] : c[[1,0,2,1][Math.floor(r/4)] || 0]; } }),
+  stripes: c => ({ h:8, f:(x,y) => c[(y>>1)%3] })
+};
+const SHOW = ['zig','=KNIT','hearts','wave','=LOOP','hound','cats','=PURL','argyle','rings','=WARM'];
+let combo = 0;
+function pick(){ return COMBOS[combo++ % COMBOS.length]; }
+function newBand(){
+  if (queue.length) return wordBand(queue.shift(), pick());
+  const s = SHOW[bandNo++ % SHOW.length];
+  if (bandNo > 11 && bandNo % 6 === 0) swapYarn();
+  return s[0] === '=' ? wordBand(s.slice(1), pick()) : PAT[s](pick());
+}
+function swapYarn(){
+  setNo = (setNo+1) % SETS.length;
+  setChanges.push({ row:nextRow, set:setNo });
+}
+function genRow(){
+  if (!band || band.i >= band.h) { band = newBand(); band.i = 0; }
+  const pal = RGB[setNo], o = mod(nextRow,TH)*TW*4;
+  for (let x = 0; x < cols; x++) {
+    const c = pal[band.f(x, band.i)], k = o + x*4;
+    data[k] = c[0]; data[k+1] = c[1]; data[k+2] = c[2]; data[k+3] = 255;
+  }
+  band.i++; nextRow++; dirty = true;
+}
+function ensure(){ const goal = R*(Math.floor(T)+2); while (nextRow < goal) genRow(); }
+
+/* ---------- WebGL ---------- */
+let U = {}, ok = false;
+function initGL(){
+  if (!gl) return;
+  const sh = (t,s) => { const o = gl.createShader(t); gl.shaderSource(o,s); gl.compileShader(o);
+    if (!gl.getShaderParameter(o,gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(o)); return o; };
+  const pr = gl.createProgram();
+  gl.attachShader(pr, sh(gl.VERTEX_SHADER,'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'));
+  gl.attachShader(pr, sh(gl.FRAGMENT_SHADER,$('fs').textContent.trim()));
+  gl.linkProgram(pr);
+  if (!gl.getProgramParameter(pr,gl.LINK_STATUS)) return;
+  gl.useProgram(pr);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,3,-1,-1,3]), gl.STATIC_DRAW);
+  const l = gl.getAttribLocation(pr,'p'); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);
+  ['res','dpr','x0','wid','top','cols','rowH','base','frac','par','time','R'].forEach(n => U[n] = gl.getUniformLocation(pr,n));
+  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+  [[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]]
+    .forEach(a => gl.texParameteri(gl.TEXTURE_2D,a[0],a[1]));
+  ok = true;
+}
+
+/* ---------- layout ---------- */
+let W, H, D, topY, fx0, fw, colW, rowH;
+function resize(){
+  W = innerWidth; H = innerHeight; D = Math.min(2, devicePixelRatio || 1);
+  for (const c of [cloth, mach]) { c.width = Math.round(W*D); c.height = Math.round(H*D); }
+  topY = Math.max(165, Math.min(270, H*.29));
+  fx0 = Math.max(18, W*.055); fw = W - fx0*2;
+  const nc = Math.max(50, Math.min(TW, Math.round(fw/12)));
+  colW = fw/nc; rowH = Math.max(colW*.8, (H-topY)/225);
+  $('word').maxLength = Math.min(12, Math.floor((nc-1)/6));
+  if (nc !== cols || !nextRow) {
+    cols = nc; band = null;
+    nextRow = R*(Math.floor(T)+2) - 250;
+    ensure();
+  }
+}
+
+/* ---------- the machine ---------- */
+const lint = [];
+function rr(x,y,w,h,r){ ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x,y,w,h,r) : ctx.rect(x,y,w,h); }
+let sway = 0, swayV = 0, lastX = 0, lastPass = START;
+
+function drawMachine(t, dt){
+  const pal = SETS[shownSet].y, ink = '#0B3327';
+  ctx.setTransform(D,0,0,D,0,0); ctx.clearRect(0,0,W,H);
+  const k = Math.floor(T), f = T-k, e = .5 - .5*Math.cos(Math.PI*f);
+  const p = k%2 ? 1-e : e, cx = fx0 + fw*p;
+  const v = dt > 0 ? (cx-lastX)/dt : 0; lastX = cx;
+  const lean = Math.max(-1, Math.min(1, v/(fw*2.6)));
+  if (dt > 0) { swayV += ((-lean*70 - sway)*90 - swayV*7)*dt; sway += swayV*dt; }
+  const small = W < 600, beamH = 42, by = topY - beamH;
+  const cw = small ? 92 : 136, ct = by - (small ? 30 : 38);
+
+  /* cones and strands */
+  const gapC = Math.min(160, W*.185), ch = topY*.36, tw = Math.min(74, gapC*.72), bw = tw*.3;
+  for (let i = 0; i < 5; i++) {
+    const x = W/2 + (i-2)*gapC, hop = Math.sin(t*17+i*2)*1.4*Math.abs(lean), tipY = ch + 8 + hop;
+    const ex = cx + (i-2)*(cw*.15), ey = ct + 2;
+    const dist = Math.hypot(ex-x, ey-tipY), slack = Math.max(0, 1 - dist/(W*.75));
+    const c1x = x + (ex-x)*.18 + sway*.5, c1y = tipY + (ey-tipY)*.55 + slack*18;
+    const c2x = x + (ex-x)*.72 + sway, c2y = ey - 34 - slack*14 + Math.sin(t*23+i)*4*Math.abs(lean);
+    const path = () => { ctx.beginPath(); ctx.moveTo(x,tipY-3); ctx.bezierCurveTo(c1x,c1y,c2x,c2y,ex,ey); };
+    ctx.lineCap = 'butt';
+    ctx.strokeStyle = 'rgba(11,51,39,.28)'; ctx.lineWidth = 7; path(); ctx.stroke();
+    ctx.strokeStyle = pal[i]; ctx.lineWidth = 5; path(); ctx.stroke();
+    ctx.strokeStyle = i === 1 ? 'rgba(11,51,39,.22)' : 'rgba(255,255,255,.34)';
+    ctx.lineWidth = 2; ctx.setLineDash([4,5]); ctx.lineDashOffset = -T*150; path(); ctx.stroke(); ctx.setLineDash([]);
+
+    ctx.save(); ctx.translate(x,hop);
+    ctx.fillStyle = ink; rr(-bw/2-3, ch-4, bw+6, 12, 4); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-tw/2,-10); ctx.lineTo(tw/2,-10); ctx.lineTo(bw/2,ch); ctx.lineTo(-bw/2,ch); ctx.closePath();
+    ctx.fillStyle = pal[i]; ctx.fill(); ctx.clip();
+    const turn = mod(T*26 + i*3, 9);
+    ctx.lineWidth = 1.6; ctx.strokeStyle = 'rgba(11,30,24,.24)';
+    for (let y = -40; y < ch+30; y += 9) {
+      ctx.beginPath(); ctx.moveTo(-tw/2,y+turn); ctx.quadraticCurveTo(0,y+turn+15,tw/2,y+turn-7); ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgba(255,255,255,.2)';
+    for (let y = -40; y < ch+30; y += 9) {
+      ctx.beginPath(); ctx.moveTo(-tw/2,y-turn-4); ctx.quadraticCurveTo(0,y-turn+12,tw/2,y-turn+9); ctx.stroke();
+    }
+    ctx.fillStyle = 'rgba(11,30,24,.16)'; ctx.fillRect(tw*.12,-10,tw,ch+10);
+    ctx.restore();
+  }
+
+  /* needles */
+  for (let i = 0; i < cols; i++) {
+    const x = fx0 + (i+.5)*colW, d = (x-cx)/(cw*.62);
+    const up = 9 + Math.exp(-d*d)*(small ? 16 : 24), nw = Math.max(2, colW*.26);
+    ctx.fillStyle = '#F4F8F6'; ctx.fillRect(x-nw/2, by-up, nw, up+4);
+    ctx.fillStyle = ink; ctx.fillRect(x-nw/2, by-up, nw, 3);
+    ctx.fillStyle = 'rgba(11,51,39,.3)'; ctx.fillRect(x+nw/2-1, by-up, 1, up);
+  }
+
+  /* bed */
+  ctx.fillStyle = 'rgba(5,24,18,.35)'; ctx.fillRect(fx0, topY, fw, 7);
+  ctx.fillStyle = ink; rr(fx0-12, by, fw+24, beamH, 8); ctx.fill();
+  ctx.fillStyle = '#1C5947'; ctx.fillRect(fx0-6, by+3, fw+12, 3);
+  ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle';
+  ctx.font = `700 ${small ? 15 : 18}px ${getComputedStyle(document.body).fontFamily}`;
+  ctx.textAlign = 'left'; ctx.fillText('Endless Scarf', fx0+8, by+beamH/2+2);
+  ctx.textAlign = 'right';
+  ctx.fillText(((k-START)*R + Math.floor(f*R)).toLocaleString('en') + ' rows so far', fx0+fw-8, by+beamH/2+2);
+
+  /* carriage */
+  ctx.save(); ctx.translate(cx, topY+4); ctx.transform(1+Math.abs(lean)*.07,0,-lean*.16,1-Math.abs(lean)*.03,0,0);
+  const chh = topY + 4 - ct;
+  ctx.fillStyle = 'rgba(5,24,18,.3)'; rr(-cw/2+5,-chh+6,cw,chh,16); ctx.fill();
+  ctx.fillStyle = pal[0]; rr(-cw/2,-chh,cw,chh,16); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.22)'; rr(-cw/2+9,-chh+6,cw-18,5,3); ctx.fill();
+  for (let i = 0; i < 5; i++) {
+    ctx.fillStyle = ink; ctx.beginPath(); ctx.arc((i-2)*cw*.15,-chh+1,5.5,0,7); ctx.fill();
+    ctx.fillStyle = pal[i]; ctx.beginPath(); ctx.arc((i-2)*cw*.15,-chh+1,3,0,7); ctx.fill();
+  }
+  const rad = small ? 12 : 16, wy = -chh*.42;
+  for (const s of [-1,1]) {
+    ctx.save(); ctx.translate(s*cw*.25,wy); ctx.rotate((cx-fx0)/rad);
+    ctx.fillStyle = '#FFFDFC'; ctx.beginPath(); ctx.arc(0,0,rad,0,7); ctx.fill();
+    ctx.fillStyle = ink;
+    for (let j = 0; j < 3; j++) { ctx.rotate(Math.PI*2/3); rr(-2.5,3,5,rad-6,2.5); ctx.fill(); }
+    ctx.restore();
+  }
+  ctx.restore();
+
+  /* lint puffs when the carriage turns */
+  if (k !== lastPass) {
+    lastPass = k;
+    const side = k%2 ? 1 : -1, ox = side > 0 ? fx0+fw : fx0;
+    for (let i = 0; i < 9; i++) lint.push({ x:ox+side*cw*.3, y:by-8, vx:side*(40+Math.random()*190), vy:-50-Math.random()*170,
+      a:Math.random()*6, s:5+Math.random()*7, l:1, c:pal[i%5] });
+  }
+  for (let i = lint.length-1; i >= 0; i--) {
+    const q = lint[i]; q.l -= dt*.8; if (q.l <= 0) { lint.splice(i,1); continue; }
+    q.vx *= 1-2.2*dt; q.vy += 210*dt; q.x += q.vx*dt; q.y += q.vy*dt; q.a += dt*5;
+    ctx.save(); ctx.translate(q.x,q.y); ctx.rotate(q.a); ctx.globalAlpha = Math.min(1,q.l*2);
+    ctx.strokeStyle = q.c; ctx.lineWidth = 3; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(0,0,q.s,0,2.6); ctx.stroke(); ctx.restore();
+  }
+}
+
+function drawCloth(t){
+  if (!ok) return;
+  if (dirty) { gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,TW,TH,0,gl.RGBA,gl.UNSIGNED_BYTE,data); dirty = false; }
+  const k = Math.floor(T);
+  gl.viewport(0,0,cloth.width,cloth.height);
+  gl.uniform2f(U.res, cloth.width, cloth.height);
+  const s = { dpr:D, x0:fx0*D, wid:fw*D, top:topY*D, cols, rowH:rowH*D, base:mod(R*(k-4),TH), frac:T-k, par:k%2, time:t%2000, R };
+  for (const n in s) gl.uniform1f(U[n], s[n]);
+  gl.drawArrays(gl.TRIANGLES,0,3);
+}
+
+/* ---------- run ---------- */
+let paused = matchMedia('(prefers-reduced-motion: reduce)').matches, clock = 0, last = 0, speed = 1, boost = 0;
+function applySet(n){
+  shownSet = n;
+  document.documentElement.style.setProperty('--ground', SETS[n].ground);
+  document.documentElement.style.setProperty('--hot', SETS[n].y[0]);
+}
+function frame(now){
+  const raw = Math.min(.05, (now-last)/1000 || 0); last = now;
+  speed += ((paused ? 0 : 1 + boost) - speed)*Math.min(1, raw*7);
+  if (paused && speed < .004) speed = 0;
+  boost = Math.max(0, boost - raw*.35);
+  const dt = raw*speed;
+  T += dt/PASS; clock += dt;
+  ensure();
+  while (setChanges.length && setChanges[0].row <= R*T) applySet(setChanges.shift().set);
+  drawCloth(clock); drawMachine(clock, dt);
+  requestAnimationFrame(frame);
+}
+function label(){ $('pause').textContent = paused ? 'Play' : 'Pause'; }
+
+$('form').addEventListener('submit', ev => {
+  ev.preventDefault();
+  const w = $('word').value.toUpperCase().replace(/[’‘]/g,"'").normalize('NFD').replace(/[^A-Z0-9!?.\-&' ]/g,'').trim();
+  if (!w) { $('word').focus(); return; }
+  queue.push(w);
+  if (queue.length === 1 && !(band && band.user)) { band = PAT.stripes(pick()); band.i = 0; band.user = true; }
+  $('word').value = ''; boost = .9;
+  if (paused) { paused = false; label(); }
+  $('live').textContent = 'Knitting ' + w;
+});
+$('yarn').addEventListener('click', () => {
+  swapYarn(); band = PAT.stripes(pick()); band.i = 0; boost = .6;
+  if (paused) { paused = false; label(); }
+});
+$('pause').addEventListener('click', () => { paused = !paused; label(); });
+addEventListener('keydown', ev => {
+  if (ev.key.length === 1 && ev.key !== ' ' && !ev.metaKey && !ev.ctrlKey && !ev.altKey && document.activeElement !== $('word')) $('word').focus();
+});
+addEventListener('resize', resize);
+
+initGL();
+if (!ok) $('nogl').hidden = false;
+resize(); lastX = fx0; label();
+requestAnimationFrame(n => { last = n; frame(n); });
+})();
+</script>
+</body>
+</html>

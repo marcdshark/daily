@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One Day of Light</title>
+<meta name="description" content="Scroll through a single day at the edge of a lake, from the last stars to the first.">
+<style>
+:root{--pale:#f6efe4;--dark:#1c2438;--bank:#0b1120;--glow:#ffc78a}
+*{box-sizing:border-box;margin:0}
+html{background:#141d3a;scroll-behavior:smooth}
+body{font-family:Optima,Candara,"Gill Sans","Gill Sans MT","Noto Sans",sans-serif;font-size:1.125rem;line-height:1.6;color:var(--pale)}
+canvas{position:fixed;inset:0;width:100%;height:100%;z-index:-1;display:block}
+section{height:200vh;padding:0 clamp(1.4rem,7vw,7rem)}
+section:last-of-type{height:100vh}
+.words{position:sticky;top:clamp(1.8rem,11vh,7rem);max-width:33rem}
+.day .words{color:var(--dark)}
+h1,h2{font-weight:400;line-height:1.02;letter-spacing:-.025em;text-wrap:balance}
+h1{font-size:clamp(3.2rem,8.5vw,6.8rem)}
+h2{font-size:clamp(2.7rem,6vw,4.8rem)}
+.words p{margin-top:1.3rem;max-width:29rem;text-wrap:pretty}
+.words .sun{font-style:italic;margin-top:.9rem}
+.words a{color:inherit;text-underline-offset:.25em}
+nav{position:fixed;left:0;right:0;bottom:0;padding:.6rem clamp(1rem,7vw,7rem) max(.8rem,env(safe-area-inset-bottom));display:flex;align-items:center;gap:1.5rem;color:var(--pale)}
+nav ol{list-style:none;padding:0;display:flex;flex:1;justify-content:space-between}
+nav li a{display:flex;flex-direction:column;align-items:center;gap:.45rem;padding:.5rem;min-width:2rem;color:inherit;text-decoration:none;font-size:.9rem;line-height:1.2}
+nav li a::before{content:"";width:.6rem;height:.6rem;border-radius:50%;border:1.5px solid currentColor;transition:background .4s,box-shadow .4s,border-color .4s}
+nav a[aria-current]::before{background:var(--glow);border-color:var(--glow);box-shadow:0 0 16px 3px #ffc78a88}
+nav a:hover{color:var(--glow)}
+button{font:inherit;font-size:.95rem;color:var(--bank);background:var(--pale);border:0;border-radius:2rem;padding:.55rem 1.15rem;cursor:pointer;white-space:nowrap;min-width:8.2rem}
+button:hover{background:var(--glow)}
+:focus-visible{outline:2px solid var(--glow);outline-offset:3px;border-radius:.4rem}
+@media(max-width:760px){
+ body{font-size:1.03rem}
+ nav{gap:.6rem}
+ nav li span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ nav li a{padding:.9rem .4rem;min-width:1.5rem}
+}
+@media(max-height:560px){.words p:not(.sun){font-size:.95rem;line-height:1.4;margin-top:.7rem}h1,h2{font-size:2.3rem}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#play{display:none}}
+</style>
+</head>
+<body>
+<canvas id="scene" aria-hidden="true"></canvas>
+<main>
+<section id="stars"><div class="words">
+<h1>One Day of&nbsp;Light</h1>
+<p>A lake, a few hills, and everything the sun does to them between one night and the next.</p>
+<p>It is still dark. Scroll, and morning will come.</p>
+</div></section>
+<section id="blue"><div class="words">
+<h2>The blue hour</h2>
+<p class="sun">Sun a few degrees below the horizon</p>
+<p>The sun hasn’t arrived, but its light has. It crosses the high air at a long slant, where ozone takes out much of the orange and leaves this deep, even blue. Nothing casts a shadow yet.</p>
+</div></section>
+<section id="sunrise" class="day"><div class="words">
+<h2>Sunrise</h2>
+<p class="sun">Sun at the horizon</p>
+<p>The disc you see is partly an illusion. Air bends light around the curve of the Earth, so the sun appears to clear the hills shortly before it really does.</p>
+</div></section>
+<section id="noon" class="day"><div class="words">
+<h2>Noon</h2>
+<p class="sun">Sun at its highest</p>
+<p>Shadows draw in beneath the things that make them. Light takes its shortest path through the air, and the blue part scatters in every direction until the whole sky is lit with it.</p>
+</div></section>
+<section id="golden" class="day"><div class="words">
+<h2>The golden hour</h2>
+<p class="sun">Sun low, and sinking</p>
+<p>Now the light has far more air to cross. The blue is scattered out along the way, and what reaches the water is amber. Every blade of grass gets its own edge.</p>
+</div></section>
+<section id="dusk"><div class="words">
+<h2>Dusk</h2>
+<p class="sun">Sun just gone</p>
+<p>Turn your back to the sunset and look low in the east. The dark band climbing there is the shadow of the Earth itself, cast onto its own atmosphere.</p>
+</div></section>
+<section id="night"><div class="words">
+<h2>Night again</h2>
+<p class="sun">Sun more than 18° below the horizon</p>
+<p>The last trace of sunlight has left the sky. Give your eyes twenty minutes or so and the faint stars will come forward, one behind another.</p>
+<p><a href="#stars">Go back to the morning</a></p>
+</div></section>
+</main>
+<nav aria-label="Hours of the day">
+<ol>
+<li><a href="#stars"><span>Stars</span></a></li>
+<li><a href="#blue"><span>Blue hour</span></a></li>
+<li><a href="#sunrise"><span>Sunrise</span></a></li>
+<li><a href="#noon"><span>Noon</span></a></li>
+<li><a href="#golden"><span>Golden hour</span></a></li>
+<li><a href="#dusk"><span>Dusk</span></a></li>
+<li><a href="#night"><span>Night</span></a></li>
+</ol>
+<button id="play" type="button">Play the day</button>
+</nav>
+<script>
+(() => {
+const cv = document.getElementById('scene'), c = cv.getContext('2d');
+const secs = [...document.querySelectorAll('section')];
+const words = secs.map(s => s.firstElementChild);
+const links = [...document.querySelectorAll('nav li a')];
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+const hex = h => [1,3,5].map(i => parseInt(h.substr(i,2),16));
+// sky top, middle, horizon, far hill, near hill, sun colour; sun x, sun y (0 top, 1 horizon), stars, moon
+const P = [
+ ['#0b1230','#17234c','#33406e','#2a3661','#10182f','#ffb27a',.58,1.35,1,0],
+ ['#1b3470','#3f62a0','#a9acc9','#5c74a6','#17264a','#ffb98c',.61,1.16,.25,0],
+ ['#a9bfda','#f0cfc0','#ffb68c','#c698a4','#3b3a5c','#fff0cf',.65,.86,0,0],
+ ['#79b6e2','#acd5ec','#e6f1ee','#9dbfca','#2f5a57','#fffdf0',.74,.2,0,0],
+ ['#e9c593','#f7c777','#ffdf9c','#d49a62','#4f3a30','#fff6d6',.82,.72,0,0],
+ ['#2c2a5c','#74406f','#ef8468','#7d4a72','#231c3b','#ff9c6e',.86,1.15,.15,0],
+ ['#080d22','#101a3c','#26335c','#1f2b50','#0b1226','#ff9c6e',.88,1.4,1,1]
+].map(p => p.map(v => typeof v === 'string' ? hex(v) : v));
+const lerp = (a,b,t) => a + (b-a)*t;
+const mix = (a,b,t) => a.map((v,i) => lerp(v,b[i],t));
+const rgb = (a,o=1) => `rgba(${a.map(Math.round).join()},${o})`;
+const clamp = v => Math.max(0,Math.min(1,v));
+const ease = t => t*t*(3-2*t);
+let seed = 11;
+const rnd = () => (seed = (seed*16807)%2147483647)/2147483647;
+const stars = Array.from({length:260},() => [rnd(),rnd()**1.3,rnd(),rnd()*6.28]);
+const grass = Array.from({length:240},() => [rnd(),rnd(),rnd()-.5]);
+let W,H,D,pos = 0;
+
+function size(){
+ D = Math.min(devicePixelRatio||1,1.5);
+ W = innerWidth; H = innerHeight;
+ cv.width = Math.round(W*D); cv.height = Math.round(H*D);
+ read();
+}
+function read(){
+ const y = scrollY;
+ let cur = 0;
+ secs.forEach((s,i) => { if (y >= s.offsetTop-2) cur = i; });
+ const f = clamp((y-secs[cur].offsetTop)/secs[cur].offsetHeight);
+ pos = cur === secs.length-1 ? cur : cur + ease(clamp((f-.3)/.6));
+ words.forEach((w,i) => {
+  const l = (y-secs[i].offsetTop)/(2*H);
+  const o = l < 0 ? clamp(1+l/.18) : i === secs.length-1 ? 1 : clamp(1-(l-.36)/.16);
+  w.style.opacity = o;
+ });
+ const near = Math.round(pos);
+ links.forEach((a,i) => i === near ? a.setAttribute('aria-current','true') : a.removeAttribute('aria-current'));
+ if (still.matches) draw(0);
+}
+function ridge(x,k){
+ const s = k*7.3;
+ return .5 + .26*Math.sin(x*2.1+s) + .15*Math.sin(x*4.7+s*2.1) + .06*Math.sin(x*11+s*.7) + .025*Math.sin(x*27+s*3);
+}
+function draw(t){
+ const i = Math.min(Math.floor(pos),P.length-2), f = pos-i;
+ const p = P[i].map((v,k) => Array.isArray(v) ? mix(v,P[i+1][k],f) : lerp(v,P[i+1][k],f));
+ const [top,mid,low,far,near,sun,sx,sy,st,moon] = p;
+ const hz = Math.round(H*.74), unit = Math.max(W,900)/900;
+ c.setTransform(D,0,0,D,0,0);
+ let g = c.createLinearGradient(0,0,0,hz);
+ g.addColorStop(0,rgb(top)); g.addColorStop(.55,rgb(mid)); g.addColorStop(1,rgb(low));
+ c.fillStyle = g; c.fillRect(0,0,W,H);
+ if (st > .02) for (const [x,y,m,ph] of stars){
+  const o = st*(.3+.7*m)*(1-y*.75)*(.78+.22*Math.sin(t*1.3+ph));
+  c.fillStyle = `rgba(255,247,232,${o})`;
+  c.beginPath(); c.arc(x*W,y*hz,.4+m*m*1.3,0,7); c.fill();
+ }
+ const X = sx*W, Y = sy*hz, R = Math.max(W,H)*.55;
+ const power = clamp(1.6-sy)*(st > .9 ? .25 : 1);
+ g = c.createRadialGradient(X,Y,0,X,Y,R);
+ g.addColorStop(0,rgb(sun,.75*power)); g.addColorStop(.18,rgb(sun,.3*power)); g.addColorStop(1,rgb(sun,0));
+ c.fillStyle = g; c.fillRect(0,0,W,hz);
+ if (sy < 1.12){ c.fillStyle = rgb(sun); c.beginPath(); c.arc(X,Y,22+10*unit,0,7); c.fill(); }
+ if (moon > .02){
+  const mx = W*.8, my = hz*lerp(.5,.24,moon);
+  g = c.createRadialGradient(mx,my,0,mx,my,190);
+  g.addColorStop(0,`rgba(214,224,255,${.34*moon})`); g.addColorStop(1,'rgba(214,224,255,0)');
+  c.fillStyle = g; c.fillRect(mx-190,my-190,380,380);
+  c.fillStyle = `rgba(246,240,224,${moon})`;
+  c.beginPath(); c.arc(mx,my,24,0,7); c.fill();
+ }
+ // hills, hazier with distance
+ for (let k = 0; k < 4; k++){
+  const h = H*(.25-.052*k), col = mix(far,near,k/3*.8);
+  g = c.createLinearGradient(0,hz-h,0,hz);
+  g.addColorStop(0,rgb(col)); g.addColorStop(1,rgb(mix(col,low,.32)));
+  c.fillStyle = g; c.beginPath(); c.moveTo(0,hz);
+  for (let x = 0; x <= W+4; x += 4) c.lineTo(x,hz-h*ridge(x/W*2.2*Math.min(1.3,Math.max(.6,W/1200))+k*.9,k+1));
+  c.lineTo(W+4,hz); c.fill();
+ }
+ // lake: the scene mirrored in thin, drifting strips
+ const depth = H-hz, step = 3;
+ for (let y = 0; y < depth; y += step){
+  const q = y/depth, src = hz-step-y*1.55;
+  const off = Math.sin(y*.42-t*1.5)*(1+q*7)+Math.sin(y*.13+t*.8)*q*5;
+  c.drawImage(cv,0,Math.max(0,src)*D,cv.width,step*D,off-12,hz+y,W+24,step+.6);
+ }
+ g = c.createLinearGradient(0,hz,0,H);
+ g.addColorStop(0,rgb(mid,.12)); g.addColorStop(1,rgb(near,.62));
+ c.fillStyle = g; c.fillRect(0,hz,W,depth);
+ const lx = lerp(X,W*.8,moon), la = moon > .5 ? .3*moon : clamp(1.15-sy)*.75;
+ if (la > .01) for (let n = 0; n < 34; n++){
+  const q = n/34, w = (10+q*70)*(.55+.45*Math.sin(n*2.3+t*1.7));
+  c.fillStyle = rgb(moon > .5 ? [232,234,250] : sun,la*(1-q*.7));
+  c.fillRect(lx-w/2+Math.sin(n*5.1+t)*q*16,hz+3+q*depth*.8,w,1.6);
+ }
+ // near bank and grass
+ const bank = mix(near,[11,17,32],.8);
+ const by = x => H-86-14*Math.sin(x/W*3.4+.6)-5*Math.sin(x/W*13);
+ c.fillStyle = rgb(bank); c.beginPath(); c.moveTo(0,H);
+ for (let x = 0; x <= W+8; x += 8) c.lineTo(x,by(x));
+ c.lineTo(W+8,H); c.fill();
+ c.strokeStyle = rgb(bank); c.lineWidth = 1.5; c.beginPath();
+ for (const [a,b,l] of grass){
+  const x = a*W, y = by(x)+4, h = 10+b*b*44*(.45+.55*Math.abs(Math.sin(a*8)));
+  const sway = l*16+Math.sin(t*1.1+a*9)*h*.12;
+  c.moveTo(x,y); c.quadraticCurveTo(x,y-h*.6,x+sway,y-h);
+ }
+ c.stroke();
+}
+function loop(ms){
+ if (still.matches) return;
+ draw(ms/1000); requestAnimationFrame(loop);
+}
+
+const btn = document.getElementById('play');
+let playing = false, last = 0, at = 0;
+function stop(){
+ if (!playing) return;
+ playing = false; btn.textContent = 'Play the day';
+ document.documentElement.style.scrollBehavior = '';
+}
+function advance(ms){
+ if (!playing) return;
+ const end = document.documentElement.scrollHeight-H;
+ at += Math.min(ms-last,50)*H*.00022; last = ms;
+ scrollTo(0,at);
+ if (at >= end) return stop();
+ requestAnimationFrame(advance);
+}
+btn.addEventListener('click',() => {
+ if (playing) return stop();
+ document.documentElement.style.scrollBehavior = 'auto';
+ at = scrollY;
+ if (at >= document.documentElement.scrollHeight-H-4) at = 0;
+ playing = true; btn.textContent = 'Pause'; last = performance.now();
+ requestAnimationFrame(advance);
+});
+['wheel','touchmove'].forEach(e => addEventListener(e,stop,{passive:true}));
+addEventListener('keydown',e => { if (e.target !== btn) stop(); });
+links.forEach(a => a.addEventListener('click',stop));
+addEventListener('scroll',read,{passive:true});
+addEventListener('resize',size);
+still.addEventListener('change',() => { stop(); read(); requestAnimationFrame(loop); });
+size();
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

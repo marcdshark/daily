@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Still Water: a marbling tray</title>
+<meta name="description" content="Drop ink on water, pull a comb through it, and learn four classic marbling patterns.">
+<style>
+:root{
+  --paper:#eef2f1; --ink:#15233f; --soft:#46546c; --line:#b9c5c8;
+  --madder:#b82a4b; --ochre:#eeb033; --teal:#1d7773; --sky:#a9cdd6;
+  --serif:Baskerville,"Baskerville Old Face","Libre Baskerville","Hoefler Text",Garamond,"Times New Roman",serif;
+  --gut:clamp(1.25rem,5vw,5rem);
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font:1.125rem/1.6 var(--serif);-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-weight:400;line-height:1.05;text-wrap:balance;letter-spacing:-.015em}
+h2{font-size:clamp(2.2rem,5vw,4rem)}
+p{text-wrap:pretty}
+a{color:inherit;text-underline-offset:.2em}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--madder);outline-offset:3px}
+canvas{display:block;width:100%;height:100%}
+
+.hero{position:relative;height:calc(100svh - 5rem);min-height:30rem;background:var(--sky);overflow:hidden}
+#tray{position:absolute;inset:0;cursor:crosshair;touch-action:pan-y}
+.label{position:absolute;left:var(--gut);bottom:clamp(1.25rem,6vh,4rem);width:min(27rem,calc(100% - 2*var(--gut)));
+  background:var(--paper);padding:.5rem;pointer-events:none;box-shadow:0 1px 2px #15233f55}
+.label div{border:1px solid var(--ink);padding:clamp(1.25rem,3vw,2rem)}
+.label h1{font-size:clamp(3.2rem,8vw,5.4rem);line-height:.88;margin-bottom:1.1rem}
+.label p{max-width:21rem}
+
+.tools{min-height:5rem;display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 2rem;padding:.9rem var(--gut);border-bottom:1px solid var(--line)}
+.inks,.acts{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+.acts{gap:.4rem 1.4rem;margin-left:auto}
+.inks button{width:2.6rem;height:2.6rem;border-radius:50%;border:1px solid #15233f40;background:var(--c);transition:box-shadow .2s}
+.inks button[aria-pressed=true]{box-shadow:0 0 0 3px var(--paper),0 0 0 5px var(--ink)}
+.acts button,.load{background:none;border:0;border-bottom:1px solid var(--ink);padding:.5rem 0 .2rem;line-height:1.3}
+.acts button:hover,.load:hover{color:var(--madder);border-color:currentColor}
+
+.intro{padding:clamp(4.5rem,11vw,9rem) var(--gut);display:grid;grid-template-columns:1.25fr 1fr;gap:2rem clamp(2rem,7vw,7rem);align-items:end}
+.intro h2{font-size:clamp(2.4rem,6vw,5rem)}
+.intro p{max-width:33rem}
+.intro p+p{margin-top:1rem}
+
+.patterns{padding:0 0 clamp(4rem,9vw,8rem)}
+.pat{display:grid;grid-template-columns:1.7fr 1fr;align-items:center}
+.pat:nth-child(even){grid-template-columns:1fr 1.7fr}
+.pat:nth-child(even) .sheet{order:2}
+.sheet{height:clamp(17rem,38vw,34rem);background:var(--sky)}
+.txt{padding:2rem var(--gut)}
+.txt h3{font-size:clamp(2rem,3.8vw,3.2rem);margin-bottom:1rem}
+.txt p{max-width:27rem;margin-bottom:1.1rem}
+
+.home{background:var(--ink);color:var(--paper);padding:clamp(4.5rem,10vw,8rem) var(--gut)}
+.home>p{max-width:36rem;margin:1.4rem 0 3.5rem;color:#cbd6dc}
+.home ol{list-style:none;padding:0;border-top:1px solid #4a5a78}
+.home li{display:grid;grid-template-columns:minmax(9rem,1fr) 2fr minmax(8rem,.7fr);gap:.4rem 2rem;padding:1.5rem 0;border-bottom:1px solid #4a5a78;align-items:baseline}
+.home h3{font-size:1.7rem}
+.home li p{max-width:36rem}
+.home li span{color:var(--ochre);text-align:right}
+.home :focus-visible{outline-color:var(--ochre)}
+
+.past{padding:clamp(4.5rem,10vw,8rem) var(--gut);display:grid;grid-template-columns:repeat(3,1fr);gap:3rem clamp(2rem,4vw,4rem)}
+.past h2{grid-column:1/-1;max-width:14em}
+.past h3{font-size:1.7rem;margin-bottom:.7rem}
+footer{padding:2rem var(--gut) 3rem;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:.5rem 2rem;justify-content:space-between;color:var(--soft)}
+
+@media(max-width:760px){
+  .hero{height:78svh}
+  .acts{margin-left:0}
+  .intro,.past{grid-template-columns:1fr}
+  .pat,.pat:nth-child(even){grid-template-columns:1fr}
+  .pat:nth-child(even) .sheet{order:0}
+  .txt{padding-bottom:3.5rem}
+  .home li{grid-template-columns:1fr}
+  .home li span{text-align:left}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<section class="hero" id="top" aria-label="Marbling tray">
+  <canvas id="tray" role="img" aria-label="A tray of floating ink. Click to drop ink, drag to pull it. The buttons below also work the tray."></canvas>
+  <div class="label"><div>
+    <h1>Still Water</h1>
+    <p>This is a marbling tray. Tap to drop ink on the surface, then drag to pull it into a pattern.</p>
+  </div></div>
+</section>
+<div class="tools">
+  <div class="inks" id="inks" role="group" aria-label="Choose an ink"></div>
+  <div class="acts">
+    <button data-a="scatter">Scatter ink</button>
+    <button data-a="across">Comb across</button>
+    <button data-a="down">Comb down</button>
+    <button data-a="clear">Clear the tray</button>
+    <button data-a="save">Save your sheet</button>
+  </div>
+</div>
+
+<section class="intro">
+  <h2>Ink that floats, water that holds still</h2>
+  <div>
+    <p>Marblers thicken a bath of water until it is slow enough to carry paint on its surface. Each new drop shoves the others aside without mixing, so colours stay clean however far they are dragged.</p>
+    <p>A sheet of paper laid on top lifts the whole picture off in one go. The bath is then skimmed, and that exact pattern never comes back.</p>
+  </div>
+</section>
+
+<section class="patterns" aria-label="Four patterns">
+  <article class="pat"><div class="sheet"><canvas data-p="stone" role="img" aria-label="Rounded drops of ink pressed together like pebbles"></canvas></div>
+    <div class="txt"><h3>Stone</h3><p>Drops only, no tools. The first ones laid down get squeezed into thin veins by those that follow. Turkish marblers call it battal, and most other patterns begin here.</p><button class="load" data-l="stone">Lay stone in the tray</button></div></article>
+  <article class="pat"><div class="sheet"><canvas data-p="gelgit" role="img" aria-label="Ink drawn into long opposing tongues"></canvas></div>
+    <div class="txt"><h3>Gel-git</h3><p>The name means “come and go”. A stylus or wide rake runs one way through the stone pattern, then back between its own tracks, drawing the drops into long tongues.</p><button class="load" data-l="gelgit">Lay gel-git in the tray</button></div></article>
+  <article class="pat"><div class="sheet"><canvas data-p="nonpareil" role="img" aria-label="Fine rows of small repeating arches"></canvas></div>
+    <div class="txt"><h3>Nonpareil</h3><p>One pass of a fine comb, straight across a gel-git. Every tooth pulls the stripes into a small arch. You will find it inside the covers of many nineteenth-century books.</p><button class="load" data-l="nonpareil">Lay nonpareil in the tray</button></div></article>
+  <article class="pat"><div class="sheet"><canvas data-p="curl" role="img" aria-label="Rows of spiral curls"></canvas></div>
+    <div class="txt"><h3>French curl</h3><p>Pegs set in a board are lowered into the bath and moved in a small circle together. Each one winds the ink around itself, which is why it is also known as snail.</p><button class="load" data-l="curl">Lay French curl in the tray</button></div></article>
+</section>
+
+<section class="home">
+  <h2>Try it with real water</h2>
+  <p>A shallow tray, a few acrylics and a free table are enough. Start the bath the day before you want to print.</p>
+  <ol>
+    <li><h3>Thicken</h3><p>Blend carrageenan, a seaweed powder, into water. Use about two tablespoons per US gallon, then let the bubbles rise out.</p><span>Rest overnight</span></li>
+    <li><h3>Prepare</h3><p>Sponge the paper with alum dissolved in water so the paint will grip. Mark the back, and wear gloves.</p><span>Dry until just damp</span></li>
+    <li><h3>Drop</h3><p>Thin the acrylics to the consistency of milk. Skim the bath with newspaper, then let the paint fall from close to the surface.</p><span>If it sinks, thin it more</span></li>
+    <li><h3>Pull</h3><p>Draw a skewer or a wide-toothed comb through the top few millimetres. Go slowly, and stop earlier than you think.</p><span>Keep it shallow</span></li>
+    <li><h3>Print</h3><p>Lower the paper from one corner to the other in a single movement. Lift, rinse gently and hang to dry.</p><span>No second tries</span></li>
+  </ol>
+</section>
+
+<section class="past">
+  <h2>A craft that travelled by paper</h2>
+  <div><h3>Japan</h3><p>Suminagashi, “floating ink”, was in use by the twelfth century. Ink is touched to plain water in rings, and breath or a fan does the rest.</p></div>
+  <div><h3>Turkey</h3><p>Ebru grew up around calligraphy and bookbinding, with pigments floated on a thickened bath. UNESCO added it to its intangible heritage list in 2014.</p></div>
+  <div><h3>Europe</h3><p>Travellers brought marbled sheets home from the Ottoman Empire around 1600. Binders were soon making their own for covers and endpapers.</p></div>
+</section>
+</main>
+<footer><span>Every pattern here is drawn live in your browser.</span><a href="#top">Back to the tray</a></footer>
+
+<script>
+(()=>{
+const W=1600,H=1000,BATH='#a9cdd6';
+const INKS=[['Indigo','#15233f'],['Madder','#b82a4b'],['Ochre','#eeb033'],['Teal','#1d7773'],['Chalk','#f4f3ea'],['Rose','#e9a0a4']];
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const rng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+
+class Bath{
+  constructor(cv){this.cv=cv;this.g=cv.getContext('2d');this.d=[];this.dirty=true}
+  each(f,skip){for(const s of this.d){if(s===skip)continue;const p=s.p;for(let i=0;i<p.length;i+=2)f(p,i)}this.dirty=true}
+  refine(){
+    let total=0;for(const s of this.d)total+=s.p.length/2;
+    if(total>110000)return;
+    for(const s of this.d){
+      const p=s.p,n=p.length,q=[];
+      for(let i=0;i<n;i+=2){
+        const j=(i+2)%n,x=p[i],y=p[i+1],dx=p[j]-x,dy=p[j+1]-y;
+        q.push(x,y);
+        if(dx*dx+dy*dy>80)q.push(x+dx/2,y+dy/2);
+      }
+      s.p=q;
+    }
+  }
+  // Every step can be applied in fractions, so it can be animated exactly.
+  drop(x,y,r,c){
+    let s=null,area=0;
+    return{n:5,go:f=>{
+      const add=f*r*r;
+      this.each((p,i)=>{const dx=p[i]-x,dy=p[i+1]-y,k=Math.sqrt(1+add/(dx*dx+dy*dy+1e-6));p[i]=x+dx*k;p[i+1]=y+dy*k},s);
+      if(!s){
+        const m=Math.max(40,Math.round(r)),R=Math.sqrt(add);s={c,p:[]};
+        for(let i=0;i<m;i++){const a=i/m*Math.PI*2;s.p.push(x+Math.cos(a)*R,y+Math.sin(a)*R)}
+        this.d.push(s);
+      }else{
+        const k=Math.sqrt((area+add)/area),p=s.p;
+        for(let i=0;i<p.length;i+=2){p[i]=x+(p[i]-x)*k;p[i+1]=y+(p[i+1]-y)*k}
+      }
+      area+=add;
+    }};
+  }
+  comb(axis,gap,off,z,fall){
+    const o=1-axis;
+    return{n:45,go:f=>{this.refine();this.each((p,i)=>{
+      const m=(((p[i+o]-off)%gap)+gap)%gap,d=Math.min(m,gap-m);p[i+axis]+=z*f*Math.exp(-d/fall)})}};
+  }
+  curl(list,turn,fall){
+    return{n:70,go:f=>{this.refine();this.each((p,i)=>{
+      for(const[x,y]of list){
+        const dx=p[i]-x,dy=p[i+1]-y,d=dx*dx+dy*dy;
+        if(d>fall*fall*9)continue;
+        const a=turn*f*Math.exp(-d/(fall*fall)),c=Math.cos(a),s=Math.sin(a);
+        p[i]=x+dx*c-dy*s;p[i+1]=y+dx*s+dy*c;
+      }})}};
+  }
+  pull(x,y,dx,dy){
+    const R=48,n=Math.min(12,Math.ceil(Math.hypot(dx,dy)/12))||1;dx/=n;dy/=n;
+    for(let k=0;k<n;k++){const cx=x+dx*k,cy=y+dy*k;
+      this.each((p,i)=>{const a=p[i]-cx,b=p[i+1]-cy,d=a*a+b*b;if(d<R*R*7){const e=Math.exp(-d/(R*R));p[i]+=dx*e;p[i+1]+=dy*e}})}
+    this.refine();
+  }
+  size(){
+    const b=this.cv.getBoundingClientRect(),q=Math.min(devicePixelRatio||1,2);
+    this.cv.width=Math.max(1,b.width*q);this.cv.height=Math.max(1,b.height*q);this.dirty=true;
+  }
+  view(w,h){const s=Math.max(w/W,h/H);return[s,(w-W*s)/2,(h-H*s)/2]}
+  paint(){
+    const g=this.g,c=this.cv,[s,x,y]=this.view(c.width,c.height);
+    g.setTransform(1,0,0,1,0,0);g.fillStyle=BATH;g.fillRect(0,0,c.width,c.height);
+    g.setTransform(s,0,0,s,x,y);
+    for(const d of this.d){const p=d.p;g.beginPath();g.moveTo(p[0],p[1]);
+      for(let i=2;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.closePath();g.fillStyle=d.c;g.fill()}
+    this.dirty=false;
+  }
+}
+function scatter(b,r,n,lo,hi){
+  const out=[],order=[0,4,1,3,0,2,5,4];
+  for(let i=0;i<n;i++)out.push(b.drop(r()*W,r()*H,lo+r()*(hi-lo),INKS[order[Math.floor(r()*order.length)]][1]));
+  return out;
+}
+function recipe(b,name,seed){
+  const r=rng(seed),s=scatter(b,r,85,45,115);
+  if(name==='stone')return s;
+  if(name!=='curl')s.push(b.comb(0,190,40,330,42),b.comb(0,190,135,-330,42));
+  if(name==='nonpareil')s.push(b.comb(1,44,10,120,13));
+  if(name==='curl'){
+    const l=[];for(let j=0;j<5;j++)for(let i=0;i<8;i++)l.push([i*230+(j%2?115:0),j*230+40]);
+    s.push(b.comb(0,120,20,150,30),b.curl(l,7.5,72));
+  }
+  return s;
+}
+const finish=steps=>{for(const s of steps){const n=s.n>5?12:1;for(let i=0;i<n;i++)s.go(1/n)}};
+
+// Main tray
+const cv=document.getElementById('tray'),tray=new Bath(cv);
+let queue=[],cur=null,k=0;
+const ease=t=>t*t*(3-2*t);
+function play(steps){if(still)finish(steps);else queue.push(...steps)}
+function reset(){queue=[];cur=null;tray.d=[];tray.dirty=true}
+function advance(){
+  if(!cur){cur=queue.shift();k=0;if(!cur)return}
+  const n=cur.n;cur.go(n>5?ease((k+1)/n)-ease(k/n):1/n);
+  if(++k>=n)cur=null;
+}
+(function loop(){
+  // Scattered drops overlap in time; combs run one frame at a time.
+  const quick=queue.length>8&&(!cur||cur.n===5)?4:1;
+  for(let i=0;i<quick;i++)advance();
+  if(tray.dirty)tray.paint();
+  requestAnimationFrame(loop);
+})();
+new ResizeObserver(()=>{tray.size();tray.paint()}).observe(cv);
+play(recipe(tray,'curl',27));
+
+let ink=1;
+const inks=document.getElementById('inks');
+INKS.forEach(([name,c],i)=>{
+  const b=document.createElement('button');b.type='button';b.style.setProperty('--c',c);
+  b.title=name;b.setAttribute('aria-label',name);b.setAttribute('aria-pressed',i===ink);
+  b.onclick=()=>{ink=i;[...inks.children].forEach((e,j)=>e.setAttribute('aria-pressed',j===i))};
+  inks.append(b);
+});
+const at=e=>{const b=cv.getBoundingClientRect(),[s,x,y]=tray.view(b.width,b.height);return[(e.clientX-b.left-x)/s,(e.clientY-b.top-y)/s]};
+let from=null,last=null,moved=false;
+cv.addEventListener('pointerdown',e=>{if(e.button)return;from=last=at(e);moved=false;cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{
+  if(!last)return;const p=at(e);
+  if(!moved&&Math.hypot(p[0]-from[0],p[1]-from[1])<8)return;
+  moved=true;tray.pull(last[0],last[1],p[0]-last[0],p[1]-last[1]);last=p;
+});
+cv.addEventListener('pointerup',()=>{if(last&&!moved)play([tray.drop(last[0],last[1],75,INKS[ink][1])]);last=null});
+cv.addEventListener('pointercancel',()=>{last=null});
+
+let sign=1;
+const acts={
+  scatter(){const s=[];for(let i=0;i<14;i++)s.push(tray.drop(Math.random()*W,Math.random()*H,30+Math.random()*60,INKS[ink][1]));play(s)},
+  across(){play([tray.comb(0,130,Math.random()*130,200*sign,28)]);sign=-sign},
+  down(){play([tray.comb(1,130,Math.random()*130,200*sign,28)]);sign=-sign},
+  clear:reset,
+  save(){tray.paint();cv.toBlob(b=>{if(!b)return;const a=document.createElement('a'),u=URL.createObjectURL(b);a.href=u;a.download='still-water.png';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000)})}
+};
+document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>acts[b.dataset.a]());
+document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{
+  reset();play(recipe(tray,b.dataset.l,Math.random()*1e9|0));
+  document.getElementById('top').scrollIntoView();
+});
+
+// Pattern sheets, made just before they scroll into view
+const seeds={stone:11,gelgit:5,nonpareil:19,curl:8};
+const io=new IntersectionObserver(es=>es.forEach(e=>{
+  if(!e.isIntersecting)return;io.unobserve(e.target);
+  const b=new Bath(e.target),n=e.target.dataset.p;
+  finish(recipe(b,n,seeds[n]));
+  new ResizeObserver(()=>{b.size();b.paint()}).observe(e.target);
+}),{rootMargin:'500px'});
+document.querySelectorAll('[data-p]').forEach(c=>io.observe(c));
+})();
+</script>
+</body>
+</html>

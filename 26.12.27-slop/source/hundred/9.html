@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daylength: the sun, any day, anywhere</title>
+<meta name="description" content="Move the sun through any day of the year at any latitude, and see how long the light lasts.">
+<style>
+:root{--sea:#0d2c42;--sun:#ffd08a;--paper:#e8eef0;--ink:#10242f;--soft:#4a606c;--line:#bccad0}
+*{box-sizing:border-box;margin:0}
+body{font:1.0625rem/1.6 Optima,Candara,"Gill Sans","Trebuchet MS",sans-serif;color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #e58a3c;outline-offset:4px;border-radius:4px}
+.wrap{width:min(1120px,100% - 2.5rem);margin-inline:auto}
+.sky{position:relative;height:74vh;height:74svh;min-height:500px;background:#1d2f5c;color:#fff;overflow:hidden}
+#sky{position:absolute;inset:0;width:100%;height:100%;cursor:ew-resize;touch-action:pan-y;display:block}
+.over{position:absolute;inset:0;pointer-events:none;padding-top:1.6rem}
+.name{font-size:1.1rem;font-weight:600}
+h1{font-size:clamp(2.3rem,6.6vw,5rem);font-weight:400;line-height:1.05;letter-spacing:-.02em;margin-top:1.4rem;text-wrap:balance}
+.where{font-size:1.15rem;margin-top:.7rem}
+.sea{background:var(--sea);color:#fff;padding:1.8rem 0 3.4rem}
+.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:1.6rem 2.6rem}
+.controls label{display:flex;justify-content:space-between;gap:1rem}
+.controls output{font-variant-numeric:tabular-nums;color:var(--sun)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:36px;background:none;cursor:pointer;display:block}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:#ffffff80}
+input[type=range]::-moz-range-track{height:2px;background:#ffffff80}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-10px;border-radius:50%;background:var(--sun);border:0}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--sun);border:0}
+.facts{display:flex;flex-wrap:wrap;align-items:center;gap:1.2rem 2.8rem;margin-top:1.6rem}
+.facts dl{display:flex;flex-wrap:wrap;gap:1.2rem 2.8rem;flex:1}
+dt{font-size:.95rem;color:#c9dae4}
+dd{margin:0;font-size:1.45rem;line-height:1.3;font-variant-numeric:tabular-nums}
+#play{background:var(--sun);color:#1b2530;border:0;border-radius:99px;padding:.75rem 1.5rem;min-width:9.5rem;cursor:pointer;font-weight:600}
+#play:hover{background:#ffe0b0}
+section.block{padding:clamp(3.5rem,8vw,6.5rem) 0 0}
+h2{font-size:clamp(1.8rem,3.6vw,2.8rem);font-weight:400;line-height:1.15;letter-spacing:-.01em;text-wrap:balance}
+.block p{max-width:60ch;margin-top:.8rem;color:var(--soft)}
+.chart{display:grid;grid-template-columns:3.2rem 1fr;margin-top:2rem}
+.hours{display:flex;flex-direction:column;justify-content:space-between;font-size:.875rem;color:var(--soft);line-height:1;font-variant-numeric:tabular-nums}
+.plot{position:relative;height:clamp(260px,42vw,440px);cursor:crosshair;touch-action:pan-y;overflow:hidden;border-radius:3px}
+.plot canvas{width:100%;height:100%;display:block}
+#vline{position:absolute;top:0;bottom:0;width:1px;background:#fff;box-shadow:0 0 0 1px #0006;pointer-events:none}
+#dot{position:absolute;width:16px;height:16px;margin:-8px;border-radius:50%;background:var(--sun);border:2px solid #10242f;pointer-events:none}
+.months{grid-column:2;display:grid;grid-template-columns:repeat(12,1fr);font-size:.875rem;color:var(--soft);padding-top:.5rem}
+.places{list-style:none;padding:0;margin-top:1.8rem;border-top:1px solid var(--line)}
+.places button{width:100%;display:grid;grid-template-columns:9.5rem 1fr 7.5rem;gap:1.2rem;align-items:center;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:.95rem 0;cursor:pointer}
+.places button:hover{background:#dbe5e8}
+.places [aria-pressed=true] b{text-decoration:underline;text-decoration-color:#d9772b;text-decoration-thickness:3px;text-underline-offset:5px}
+.places b{font-weight:600;display:block}
+.places small{font-size:.9rem;color:var(--soft)}
+.bar{height:18px;background:#14304a;border-radius:2px;position:relative;overflow:hidden}
+.bar i{position:absolute;top:0;bottom:0;background:linear-gradient(90deg,#ee9a5a,#f7dfae 22%,#f7dfae 78%,#ee9a5a)}
+.len{text-align:right;font-variant-numeric:tabular-nums}
+.why{display:grid;grid-template-columns:1fr 1.4fr;gap:1.5rem 4rem}
+.why p:first-child{margin-top:0}
+footer{margin-top:clamp(3.5rem,8vw,6rem);padding:1.6rem 0 2.4rem;border-top:1px solid var(--line);font-size:.95rem;color:var(--soft)}
+footer p{max-width:72ch}
+@media(max-width:720px){
+.controls{grid-template-columns:1fr;gap:.6rem}
+.facts dl{display:grid;grid-template-columns:1fr 1fr;flex-basis:100%}
+.why{grid-template-columns:1fr}
+.places button{grid-template-columns:1fr auto;gap:.5rem 1rem}
+.bar{grid-column:1/-1;grid-row:2}
+.months span:nth-child(even){visibility:hidden}
+}
+</style>
+</head>
+<body>
+<header class="sky">
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="over"><div class="wrap">
+<p class="name">Daylength</p>
+<h1 id="headline">The length of a day</h1>
+<p class="where" id="where">Drag the sun to move through the day.</p>
+</div></div>
+</header>
+<main>
+<div class="sea"><div class="wrap">
+<div class="controls">
+<div><label for="time">Time <output id="timeOut" for="time"></output></label><input id="time" type="range" min="0" max="1439" step="1"></div>
+<div><label for="day">Date <output id="dayOut" for="day"></output></label><input id="day" type="range" min="0" max="364" step="1"></div>
+<div><label for="lat">Latitude <output id="latOut" for="lat"></output></label><input id="lat" type="range" min="-89" max="89" step="0.1"></div>
+</div>
+<div class="facts">
+<dl>
+<div><dt>Sunrise</dt><dd id="rise"></dd></div>
+<div><dt>Sunset</dt><dd id="set"></dd></div>
+<div><dt>Sun height at noon</dt><dd id="noon"></dd></div>
+<div><dt>Compared with the day before</dt><dd id="delta"></dd></div>
+</dl>
+<button id="play" type="button">Play the day</button>
+</div>
+</div></div>
+
+<section class="block wrap">
+<h2>A whole year of sky</h2>
+<p>Each column is one day, from midnight at the top to midnight at the bottom. Change the latitude and watch the night pinch, flatten or disappear. Select any point to go there.</p>
+<div class="chart">
+<div class="hours" aria-hidden="true"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>
+<div class="plot" id="plot"><canvas id="year" width="365" height="288" role="img" aria-label="Sky colour for every hour of every day of the year at the chosen latitude"></canvas><div id="vline"></div><div id="dot"></div></div>
+<div class="months" id="months" aria-hidden="true"></div>
+</div>
+</section>
+
+<section class="block wrap">
+<h2>The same date, six places</h2>
+<p>On <span id="dateText"></span>, light is shared out very unevenly. Choose a place to stand there.</p>
+<ul class="places" id="places"></ul>
+</section>
+
+<section class="block wrap why">
+<h2>All of this comes from a tilt</h2>
+<div>
+<p>Earth leans about 23.4 degrees from upright, and keeps leaning the same way all year as it circles the sun. In June the northern half tips towards the light. In December it tips away.</p>
+<p>Near the equator the lean hardly matters, and days stay close to twelve hours. Towards the poles it matters more and more, until the sun stays up for weeks at a time and later stays down for just as long.</p>
+<p>Twice a year, at the equinoxes, the lean points neither towards the sun nor away. For a moment, nearly everyone gets about the same day.</p>
+</div>
+</section>
+</main>
+<footer><div class="wrap"><p>Times are solar time, where the sun is highest at 12:00, so they will differ from your clock. Values come from a simplified model that allows for refraction at sunrise and sunset. They are good for curiosity, not navigation.</p></div></footer>
+
+<script>
+const $=id=>document.getElementById(id),R=Math.PI/180;
+const now=new Date();
+const s={t:930,d:0,lat:48.9};
+s.d=Math.min(364,Math.round((Date.UTC(2027,now.getMonth(),now.getDate())-Date.UTC(2027,0,1))/864e5));
+const places=[["Tromsø",69.6],["Oslo",59.9],["Paris",48.9],["Cairo",30],["Quito",-.2],["Ushuaia",-54.8]];
+const dec=d=>-23.44*Math.cos(2*Math.PI*(d+11)/365)*R;
+const alt=(m,d,l)=>{const D=dec(d),p=l*R;return Math.asin(Math.max(-1,Math.min(1,Math.sin(p)*Math.sin(D)+Math.cos(p)*Math.cos(D)*Math.cos((m/4-180)*R))))/R};
+const len=(d,l)=>{const D=dec(d),p=l*R,c=(Math.sin(-.833*R)-Math.sin(p)*Math.sin(D))/(Math.cos(p)*Math.cos(D));return c>=1?0:c<=-1?1440:Math.acos(c)/R*8};
+const stops=[
+[-18,[5,11,26],[7,16,36],[11,24,48]],
+[-10,[12,26,58],[24,38,80],[52,60,104]],
+[-4,[27,45,90],[92,78,122],[204,118,92]],
+[0,[38,68,118],[134,122,152],[242,164,100]],
+[7,[42,88,142],[132,164,186],[244,210,160]],
+[22,[30,92,148],[88,152,190],[184,216,226]],
+[90,[20,80,136],[64,136,184],[150,202,224]]];
+function colors(a){
+  if(a<=-18)return stops[0].slice(1);
+  let i=1;while(i<stops.length-1&&a>stops[i][0])i++;
+  const A=stops[i-1],B=stops[i],k=Math.min(1,(a-A[0])/(B[0]-A[0]));
+  return [1,2,3].map(j=>A[j].map((v,n)=>v+(B[j][n]-v)*k));
+}
+const rgb=(c,a=1)=>`rgba(${c.map(Math.round)},${a})`;
+const clock=m=>{m=Math.round(m)%1440;return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")};
+const dur=m=>{m=Math.round(m);return Math.floor(m/60)+" h "+m%60+" min"};
+const date=d=>new Date(Date.UTC(2027,0,1+d)).toLocaleDateString("en-GB",{day:"numeric",month:"long",timeZone:"UTC"});
+const latText=l=>Math.abs(l).toFixed(1)+"°"+(l>0?" N":l<0?" S":"");
+
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const stars=Array.from({length:190},()=>[rnd(),rnd(),rnd()*1.1+.3,rnd()*.7+.3]);
+const cv=$("sky"),g=cv.getContext("2d");
+function drawSky(){
+  const w=cv.clientWidth,h=cv.clientHeight,q=Math.min(2,devicePixelRatio||1);
+  if(cv.width!==Math.round(w*q)||cv.height!==Math.round(h*q)){cv.width=Math.round(w*q);cv.height=Math.round(h*q)}
+  g.setTransform(q,0,0,q,0,0);
+  const a=alt(s.t,s.d,s.lat),c=colors(a),hz=h*.8,sc=h*.46/90;
+  const X=m=>m/1440*w,Y=v=>hz-v*sc*(v<0?.45:1);
+  let G=g.createLinearGradient(0,0,0,hz);
+  G.addColorStop(0,rgb(c[0]));G.addColorStop(.35,rgb(c[0].map((v,i)=>v*.7+c[1][i]*.3)));G.addColorStop(.72,rgb(c[1]));G.addColorStop(1,rgb(c[2]));
+  g.fillStyle=G;g.fillRect(0,0,w,hz+1);
+  const night=Math.max(0,Math.min(1,(-a-3)/11));
+  if(night)for(const p of stars){g.fillStyle=`rgba(255,255,255,${p[3]*night})`;g.beginPath();g.arc(p[0]*w,p[1]*hz*.97,p[2],0,7);g.fill()}
+  const x=X(s.t),y=Y(a);
+  if(a>-10){
+    const r=Math.max(w,h)*.42,k=Math.min(1,(a+10)/10);
+    G=g.createRadialGradient(x,y,0,x,y,r);
+    G.addColorStop(0,`rgba(255,226,170,${.6*k})`);G.addColorStop(.25,`rgba(255,200,130,${.2*k})`);G.addColorStop(1,"rgba(255,200,130,0)");
+    g.fillStyle=G;g.fillRect(0,0,w,hz);
+  }
+  const path=()=>{g.beginPath();for(let m=0;m<=1440;m+=8){const yy=Y(alt(m,s.d,s.lat));m?g.lineTo(X(m),yy):g.moveTo(X(m),yy)}};
+  g.lineWidth=1.25;g.strokeStyle="rgba(255,255,255,.6)";path();g.stroke();
+  const disc=()=>{g.fillStyle=a>12?"#fff6de":"#ffdca0";g.beginPath();g.arc(x,y,17,0,7);g.fill()};
+  disc();
+  const sea=c[0].map((v,i)=>v*.42+[6,20,34][i]*.5),top=sea.map((v,i)=>v*.62+c[2][i]*.3);
+  G=g.createLinearGradient(0,hz,0,h);G.addColorStop(0,rgb(top));G.addColorStop(1,rgb(sea));
+  g.fillStyle=G;g.fillRect(0,hz,w,h-hz);
+  document.documentElement.style.setProperty("--sea",rgb(sea));
+  if(a>-1){
+    for(let i=0;i<26;i++){const f=i/26,yy=hz+3+f*(h-hz),ww=(12+f*70)*(.55+.45*Math.sin(i*2.7+s.t*.05));
+      g.fillStyle=`rgba(255,220,165,${.6*(1-f)*Math.min(1,a+1)})`;g.fillRect(x-ww/2+Math.sin(i*1.9)*6,yy,ww,1.8)}
+  }else{
+    g.strokeStyle="rgba(255,255,255,.28)";g.setLineDash([3,6]);path();g.stroke();g.setLineDash([]);
+    g.strokeStyle="#ffdca0";g.lineWidth=2;g.beginPath();g.arc(x,y,12,0,7);g.stroke();
+  }
+}
+const yc=$("year"),yg=yc.getContext("2d");let drawnLat=null;
+function drawYear(){
+  if(drawnLat===s.lat)return;drawnLat=s.lat;
+  const im=yg.createImageData(365,288);
+  for(let d=0;d<365;d++)for(let j=0;j<288;j++){
+    const c=colors(alt(j*5,d,s.lat))[2],k=(j*365+d)*4;
+    im.data[k]=c[0];im.data[k+1]=c[1];im.data[k+2]=c[2];im.data[k+3]=255;
+  }
+  yg.putImageData(im,0,0);
+}
+places.forEach(p=>{
+  const li=document.createElement("li"),b=document.createElement("button");
+  b.type="button";b.innerHTML=`<span><b>${p[0]}</b><small>${latText(p[1])}</small></span><span class="bar"><i></i></span><span class="len"></span>`;
+  b.onclick=()=>{s.lat=p[1];render()};
+  li.append(b);$("places").append(li);p.push(b);
+});
+$("months").innerHTML="Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ").map(m=>`<span>${m}</span>`).join("");
+function render(){
+  const L=len(s.d,s.lat),place=places.find(p=>p[1]===s.lat),dt=date(s.d);
+  $("headline").textContent=L>=1440?"The sun never sets":L<=0?"The sun never rises":dur(L)+" of daylight";
+  $("where").textContent=(place?place[0]:latText(s.lat))+", "+dt+". Drag to move the sun.";
+  $("time").value=s.t;$("day").value=s.d;$("lat").value=s.lat;
+  $("timeOut").textContent=clock(s.t);$("dayOut").textContent=dt;$("latOut").textContent=latText(s.lat);
+  $("time").setAttribute("aria-valuetext",clock(s.t));$("day").setAttribute("aria-valuetext",dt);$("lat").setAttribute("aria-valuetext",latText(s.lat));
+  const none=L<=0||L>=1440;
+  $("rise").textContent=none?"None":clock(720-L/2);$("set").textContent=none?"None":clock(720+L/2);
+  const n=alt(720,s.d,s.lat);$("noon").textContent=Math.abs(n).toFixed(1)+"°"+(n<0?" below":"");
+  const df=Math.round((L-len((s.d+364)%365,s.lat))*60),ab=Math.abs(df);
+  $("delta").textContent=ab?(ab>=60?Math.floor(ab/60)+" min ":"")+ab%60+" s "+(df>0?"longer":"shorter"):"No change";
+  $("dateText").textContent=dt;
+  for(const p of places){
+    const l=len(s.d,p[1]),b=p[2],i=b.querySelector("i");
+    i.style.left=(50-l/28.8)+"%";i.style.width=l/14.4+"%";
+    b.querySelector(".len").textContent=l>=1440?"All day":l<=0?"No sunrise":dur(l);
+    b.setAttribute("aria-pressed",p===place);
+  }
+  $("vline").style.left=$("dot").style.left=(s.d+.5)/365*100+"%";$("dot").style.top=s.t/14.4+"%";
+  drawYear();drawSky();
+}
+let raf=0,last=0;
+function stop(){cancelAnimationFrame(raf);raf=0;$("play").textContent="Play the day"}
+function tick(ts){if(last)s.t=(s.t+Math.min(60,ts-last)*.09)%1440;last=ts;render();raf=requestAnimationFrame(tick)}
+$("play").onclick=()=>{if(raf)return stop();last=0;$("play").textContent="Pause";raf=requestAnimationFrame(tick)};
+$("time").oninput=e=>{stop();s.t=+e.target.value;render()};
+$("day").oninput=e=>{s.d=+e.target.value;render()};
+$("lat").oninput=e=>{s.lat=+e.target.value;render()};
+function drag(el,fn){
+  let on=false;
+  const go=e=>{const r=el.getBoundingClientRect(),f=v=>Math.max(0,Math.min(1,v));stop();fn(f((e.clientX-r.left)/r.width),f((e.clientY-r.top)/r.height));render()};
+  el.addEventListener("pointerdown",e=>{on=true;el.setPointerCapture(e.pointerId);go(e)});
+  el.addEventListener("pointermove",e=>{if(on)go(e)});
+  for(const n of["pointerup","pointercancel"])el.addEventListener(n,()=>on=false);
+}
+drag(cv,x=>{s.t=Math.min(1439,x*1440)});
+drag($("plot"),(x,y)=>{s.d=Math.min(364,Math.floor(x*365));s.t=Math.min(1439,y*1440)});
+addEventListener("resize",drawSky);
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One Day at the Lake</title>
+<meta name="description" content="A single view of a lake, from before dawn to nearly midnight. Scroll to move the sun.">
+<style>
+  :root { --light: #f5f0e6; --dark: #10212d; --ink: var(--light); }
+  * { box-sizing: border-box; margin: 0; }
+  html { background: #0b1430; }
+  body {
+    font-family: Optima, "Gill Sans Nova", "Gill Sans", Candara, "Noto Sans", sans-serif;
+    color: var(--light); line-height: 1.6; overflow-x: hidden;
+  }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  header {
+    position: fixed; z-index: 3; top: 0; left: 0; right: 0;
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: clamp(18px, 3.4vh, 34px) clamp(20px, 6vw, 88px);
+    color: var(--ink); transition: color .5s; pointer-events: none;
+  }
+  header p { font-size: 1.05rem; }
+  #clock { font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+  main { position: relative; height: 900vh; }
+  article {
+    position: fixed; z-index: 2; pointer-events: none;
+    top: 17vh; left: clamp(20px, 6vw, 88px);
+    width: min(33rem, calc(100vw - 40px));
+    opacity: 0; will-change: opacity, transform;
+  }
+  article:first-child { opacity: 1; }
+  .on-light { color: var(--dark); }
+  h1, h2 {
+    font-weight: 400; line-height: 1.02; letter-spacing: -.025em;
+    font-size: clamp(2.5rem, min(7.4vw, 11vh), 6.2rem);
+    text-wrap: balance; margin-bottom: 2.4vh;
+  }
+  article p { font-size: clamp(1rem, 2.3vh, 1.22rem); max-width: 27rem; text-wrap: pretty; }
+  nav {
+    position: fixed; z-index: 3; bottom: 0; left: 0; right: 0;
+    padding: 0 clamp(8px, 5vw, 76px) max(14px, env(safe-area-inset-bottom));
+  }
+  nav ol { list-style: none; padding: 0; display: flex; }
+  nav li { flex: 1; }
+  nav button {
+    width: 100%; min-height: 52px; padding: 10px 4px 4px 12px; text-align: left;
+    font: inherit; font-size: .95rem; line-height: 1.3; color: var(--light);
+    background: none; border: 0; border-top: 1px solid rgb(245 240 230 / .35);
+    cursor: pointer; font-variant-numeric: tabular-nums; transition: border-color .3s;
+  }
+  nav button:hover { border-top-color: var(--light); }
+  nav button[aria-current] { border-top: 3px solid var(--light); padding-top: 8px; }
+  nav button:focus-visible { outline: 2px solid var(--light); outline-offset: -3px; border-radius: 4px; }
+  nav span { display: block; }
+  @media (max-width: 640px) {
+    nav button { padding-left: 4px; font-size: .88rem; }
+    nav .name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    article { top: 15vh; }
+  }
+  @media (max-height: 480px) {
+    article { top: 14vh; width: min(40rem, 85vw); }
+    article p { max-width: 36rem; line-height: 1.4; }
+    h1, h2 { font-size: 2rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<canvas id="scene" aria-hidden="true"></canvas>
+
+<header>
+  <p>One Day at the Lake</p>
+  <p id="clock" aria-hidden="true">05:10</p>
+</header>
+
+<main>
+  <article>
+    <h1>Before anyone is up</h1>
+    <p>The stars are thinning out and the water has gone still. This is one view of one lake, kept from now until almost midnight. Scroll to move the sun.</p>
+  </article>
+  <article class="on-light">
+    <h2>First light, then all of it</h2>
+    <p>It reaches the far ridge first and works its way down. Mist lifts off the shallows. For ten minutes the whole valley is the colour of the inside of a shell.</p>
+  </article>
+  <article class="on-light">
+    <h2>Noon has no secrets</h2>
+    <p>Short shadows, a high white sun, every pine standing plainly where it stands. A good hour for swimming, and for doing nothing with conviction.</p>
+  </article>
+  <article class="on-light">
+    <h2>The long gold hour</h2>
+    <p>The light comes in sideways now and everything it touches looks remembered. Someone at the cabin has started dinner.</p>
+  </article>
+  <article>
+    <h2>A lamp in the window</h2>
+    <p>The hills fold into one another until only their edges are left. Across the water, one small yellow square says somebody is home.</p>
+  </article>
+  <article>
+    <h2>Everything, twice</h2>
+    <p>The moon above the lake and the moon in it. Nothing here needs you to stay awake. It will all be back in the morning, in the same order.</p>
+  </article>
+</main>
+
+<nav aria-label="Times of day">
+  <ol>
+    <li><button type="button"><span>05:10</span><span class="name">Before dawn</span></button></li>
+    <li><button type="button"><span>07:00</span><span class="name">Sunrise</span></button></li>
+    <li><button type="button"><span>12:30</span><span class="name">Noon</span></button></li>
+    <li><button type="button"><span>17:40</span><span class="name">Golden hour</span></button></li>
+    <li><button type="button"><span>20:00</span><span class="name">Dusk</span></button></li>
+    <li><button type="button"><span>23:30</span><span class="name">Night</span></button></li>
+  </ol>
+</nav>
+
+<script>
+(() => {
+  const canvas = document.getElementById('scene');
+  const ctx = canvas.getContext('2d');
+  const articles = [...document.querySelectorAll('article')];
+  const buttons = [...document.querySelectorAll('nav button')];
+  const clock = document.getElementById('clock');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+  // One entry per moment: sky top, middle, horizon; far, middle and near land.
+  const hex = s => s.split(' ').map(c => [0, 2, 4].map(i => parseInt(c.substr(i, 2), 16)));
+  const moments = [
+    { h: 5.167, stars: .7, lamp: 0,  mist: .35, c: hex('0b1430 1f2c55 5a5a86 2b3560 1a2344 0a1024') },
+    { h: 7,     stars: 0,  lamp: 0,  mist: .6,  c: hex('a9c4d6 f0d0bd f9b48f b08c9b 6f6480 2a2c40') },
+    { h: 12.5,  stars: 0,  lamp: 0,  mist: 0,   c: hex('6fb4dc a9d5ea e3f3f5 8fb4c0 4f8480 1d4540') },
+    { h: 17.667,stars: 0,  lamp: .3, mist: .1,  c: hex('9fb6c0 f2c98a f79a4b b9735a 7a4448 2e1e2a') },
+    { h: 20,    stars: .35,lamp: 1,  mist: .1,  c: hex('1d2050 4a2f68 c4586a 503560 2f2148 130f24') },
+    { h: 23.5,  stars: 1,  lamp: .9, mist: .12, c: hex('050a1c 0c1a38 1f3a5c 142642 0c1830 050a16') }
+  ];
+  const last = moments.length - 1;
+  const mix = (a, b, t) => a + (b - a) * t;
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const rgb = (c, a = 1) => `rgba(${c.map(Math.round).join(',')},${a})`;
+
+  let seed = 7;
+  const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const stars = Array.from({ length: 260 }, () => [rand(), rand(), .4 + rand() * 1.1, rand() * 6.28]);
+
+  let W, H, D, shore, far, middle, near;
+
+  function ridge(base, amp, phase, scale) {
+    const p = new Path2D();
+    p.moveTo(0, shore);
+    for (let x = 0; x <= W + 4; x += 4) {
+      const u = x / Math.max(W, 700) * scale + phase;
+      const n = Math.sin(u * 2.1) * .5 + Math.sin(u * 4.7 + 1.3) * .27 +
+                Math.sin(u * 11.3) * .1 + Math.sin(u * 27) * .035 + Math.sin(u * 61) * .013;
+      p.lineTo(x, base - n * amp);
+    }
+    p.lineTo(W + 4, shore);
+    p.closePath();
+    return p;
+  }
+
+  function build() {
+    W = innerWidth; H = innerHeight;
+    D = Math.min(devicePixelRatio || 1, 1.5);
+    canvas.width = Math.round(W * D);
+    canvas.height = Math.round(H * D);
+    shore = Math.round(H * .79);
+    far = ridge(H * .675, H * .085, .6, 2.2);
+    middle = ridge(H * .725, H * .06, 3.1, 3);
+    near = new Path2D();
+    near.rect(0, shore - H * .008, W, H * .008);
+    seed = 41;
+    for (let x = -10; x < W + 10; x += 5 + rand() * 9) {
+      const u = x / W;
+      const clearing = Math.abs(u - .74) < Math.max(.045, 34 / W);
+      const h = H * (.022 + .045 * Math.pow(Math.abs(Math.sin(u * 5 + .5)), 2) * (.5 + rand() * .7));
+      if (clearing) continue;
+      const w = h * .2;
+      for (let k = 0; k < 3; k++) {
+        const top = shore - h + k * h * .24, s = w * (.55 + k * .3);
+        near.moveTo(x, top);
+        near.lineTo(x + s, top + h * .46);
+        near.lineTo(x - s, top + h * .46);
+        near.closePath();
+      }
+    }
+  }
+
+  function orb(t, r, color, glow, strength) {
+    if (t < -.12 || t > 1.12) return;
+    const x = W * mix(.5, .95, t);
+    const y = shore - H * .1 - Math.sin(t * Math.PI) * H * .57;
+    const g = ctx.createRadialGradient(x, y, r * .5, x, y, r * 9);
+    g.addColorStop(0, rgb(glow, strength));
+    g.addColorStop(.35, rgb(glow, strength * .3));
+    g.addColorStop(1, rgb(glow, 0));
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, shore);
+    ctx.fillStyle = rgb(color);
+    ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+  }
+
+  function draw(p, time) {
+    const i = Math.min(last - 1, Math.floor(p)), t = p - i;
+    const a = moments[i], b = moments[i + 1];
+    const c = a.c.map((col, k) => col.map((v, j) => mix(v, b.c[k][j], t)));
+    const hour = mix(a.h, b.h, t), lamp = mix(a.lamp, b.lamp, t);
+    const starry = mix(a.stars, b.stars, t), mist = mix(a.mist, b.mist, t);
+
+    ctx.setTransform(D, 0, 0, D, 0, 0);
+    const sky = ctx.createLinearGradient(0, 0, 0, shore);
+    sky.addColorStop(0, rgb(c[0]));
+    sky.addColorStop(.58, rgb(c[1]));
+    sky.addColorStop(.92, rgb(c[2]));
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, H);
+
+    if (starry > .02) {
+      ctx.fillStyle = '#fff8e8';
+      for (const [x, y, r, o] of stars) {
+        ctx.globalAlpha = starry * (.55 + .35 * Math.sin(time * .0011 + o)) * (1 - y * .6);
+        ctx.beginPath(); ctx.arc(x * W, y * shore * .9, r, 0, 7); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    const R = clamp(Math.min(W, H) * .036, 15, 34);
+    orb((hour - 6.4) / 12, R, [255, 247, 224], [255, 226, 170], .75);
+    orb(((hour < 12 ? hour + 24 : hour) - 19.6) / 10.4, R * .8, [240, 236, 220], [170, 195, 235], .32);
+
+    ctx.fillStyle = rgb(c[3]); ctx.fill(far);
+    ctx.fillStyle = rgb(c[4]); ctx.fill(middle);
+
+    if (mist > .02) {
+      const m = ctx.createLinearGradient(0, shore - H * .13, 0, shore);
+      m.addColorStop(0, rgb(c[2], 0));
+      m.addColorStop(1, rgb(c[2], mist));
+      ctx.fillStyle = m;
+      ctx.fillRect(0, shore - H * .13, W, H * .13);
+    }
+
+    ctx.fillStyle = rgb(c[5]); ctx.fill(near);
+
+    // The cabin
+    const s = clamp(H * .024, 13, 26), cx = W * .74, cy = shore - H * .006;
+    ctx.beginPath();
+    ctx.rect(cx - s, cy - s * .85, s * 2, s * .9);
+    ctx.moveTo(cx - s * 1.25, cy - s * .8);
+    ctx.lineTo(cx, cy - s * 1.6);
+    ctx.lineTo(cx + s * 1.25, cy - s * .8);
+    ctx.rect(cx + s * .45, cy - s * 1.75, s * .26, s * .7);
+    ctx.fill();
+    if (lamp > .02) {
+      const wx = cx - s * .25, wy = cy - s * .42;
+      const g = ctx.createRadialGradient(wx, wy, 0, wx, wy, s * 4);
+      g.addColorStop(0, `rgba(255,196,96,${lamp * .5})`);
+      g.addColorStop(1, 'rgba(255,196,96,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(wx - s * 4, wy - s * 4, s * 8, s * 8);
+      ctx.fillStyle = `rgba(255,214,130,${lamp})`;
+      ctx.fillRect(wx - s * .26, wy - s * .24, s * .52, s * .48);
+      // Chimney smoke
+      for (let k = 0; k < 9; k++) {
+        const q = (k + (time * .00025) % 1) / 9;
+        ctx.fillStyle = rgb(c[2], lamp * .16 * (1 - q));
+        ctx.beginPath();
+        ctx.arc(cx + s * .58 + Math.sin(q * 5 + time * .0003) * s * .5 * q + s * q,
+                cy - s * 1.8 - q * s * 3.4, s * (.13 + q * .42), 0, 7);
+        ctx.fill();
+      }
+    }
+
+    // The lake: the scene above, folded over in rippling strips
+    const depth = H - shore, step = 3;
+    for (let y = 0; y < depth; y += step) {
+      const k = y / depth;
+      const sy = shore - (y + step) * 2.1;
+      const dx = Math.sin(y * .34 + time * .0013) * (1 + k * 7) +
+                 Math.sin(y * .11 - time * .0008) * k * 5;
+      ctx.drawImage(canvas, 0, sy * D, canvas.width, step * D,
+                    dx - 14, shore + y, W + 28, step + .6);
+    }
+    const water = ctx.createLinearGradient(0, shore, 0, H);
+    water.addColorStop(0, rgb(c[5], .12));
+    water.addColorStop(.38, rgb(c[5], .6));
+    water.addColorStop(.62, rgb(c[5], .93));
+    water.addColorStop(1, rgb(c[5]));
+    ctx.fillStyle = water;
+    ctx.fillRect(0, shore, W, depth);
+
+    const mins = Math.round(hour * 60);
+    clock.textContent = String(Math.floor(mins / 60)).padStart(2, '0') + ':' +
+                        String(mins % 60).padStart(2, '0');
+  }
+
+  const range = () => Math.max(1, document.documentElement.scrollHeight - innerHeight);
+  const target = () => clamp(scrollY / range(), 0, 1) * last;
+  let pos = 0, current = -1;
+
+  function words(p) {
+    articles.forEach((el, i) => {
+      const d = p - i;
+      el.style.opacity = clamp(1.55 - Math.abs(d) * 3.6, 0, 1);
+      el.style.transform = calm.matches ? 'none' : `translateY(${-d * 50}px)`;
+    });
+    const n = Math.round(p);
+    if (n !== current) {
+      current = n;
+      const light = articles[n].classList.contains('on-light');
+      document.documentElement.style.setProperty('--ink', light ? 'var(--dark)' : 'var(--light)');
+      buttons.forEach((b, i) => i === n ? b.setAttribute('aria-current', 'true')
+                                        : b.removeAttribute('aria-current'));
+    }
+  }
+
+  function frame(time) {
+    const goal = target();
+    pos = calm.matches || Math.abs(goal - pos) < .0005 ? goal : pos + (goal - pos) * .1;
+    draw(pos, calm.matches ? 0 : time);
+    words(pos);
+    if (!calm.matches) requestAnimationFrame(frame);
+  }
+  const still = () => { if (calm.matches) requestAnimationFrame(frame); };
+
+  buttons.forEach((b, i) => b.addEventListener('click', () =>
+    scrollTo({ top: i / last * range(), behavior: calm.matches ? 'auto' : 'smooth' })));
+  addEventListener('resize', () => { build(); still(); });
+  addEventListener('scroll', still, { passive: true });
+  calm.addEventListener('change', () => { if (!calm.matches) requestAnimationFrame(frame); });
+
+  build();
+  pos = target();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

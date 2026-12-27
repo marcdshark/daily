@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slack Water: a field guide to one tide</title>
+<meta name="description" content="Lower the tide and see what lives beneath it. A small illustrated guide to the rocky shore.">
+<style>
+:root{
+  --sky:#d5e6e4; --foam:#eef5f3; --sea:#3c8587; --deep:#0f3a40; --ink:#12343a;
+  --muted:#3f6166; --rock:#4b4a55; --buoy:#f4c430; --coral:#d9574a; --line:#a9c5c3;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--foam);color:var(--ink);font:400 1.125rem/1.6 "Gill Sans","Gill Sans MT","Gill Sans Nova",Cabin,"Trebuchet MS",sans-serif}
+h1,h2,h3,p,ol,ul,dl,dd,figure{margin:0;padding:0}
+ol,ul{list-style:none}
+a{color:inherit;text-underline-offset:.25em}
+:focus-visible{outline:3px solid var(--coral);outline-offset:4px;border-radius:3px}
+.wrap{width:min(1160px,100% - 2.5rem);margin-inline:auto}
+h1,h2{font-weight:600;line-height:1.02;letter-spacing:-.025em;text-wrap:balance}
+h2{font-size:clamp(2.1rem,4.6vw,3.6rem)}
+h3{font-size:1.4rem;line-height:1.2;font-weight:600}
+
+.top{background:var(--sky);overflow:hidden}
+nav{display:flex;flex-wrap:wrap;gap:.5rem 2rem;align-items:baseline;padding:1.5rem 0}
+nav strong{font-size:1.25rem;margin-right:auto}
+nav a{text-decoration:none;padding:.3rem 0}
+nav a:hover{text-decoration:underline}
+.intro{display:grid;grid-template-columns:1.5fr 1fr;gap:1.5rem 4rem;align-items:end;padding:clamp(2rem,5vw,4rem) 0 1rem}
+h1{font-size:clamp(3rem,8.6vw,6.6rem);line-height:.93}
+.intro p{font-size:1.25rem;max-width:32ch;padding-bottom:.4rem}
+.scene{display:block;width:100%;height:clamp(340px,43vw,640px)}
+.weed{transition:transform .9s ease}
+.label{opacity:0;transition:opacity .4s;font-size:18px;fill:var(--ink)}
+.out .label{opacity:1}
+
+.control{background:var(--deep);color:var(--foam);padding:1.75rem 0 2.25rem}
+.control .wrap{display:grid;grid-template-columns:13rem 1fr;gap:1.25rem 3rem;align-items:center}
+.height{font-size:3.6rem;line-height:1;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.state{color:#b8d5d3}
+.control label{display:block;margin-bottom:.4rem}
+input[type=range]{width:100%;height:2.75rem;margin:0;background:none;-webkit-appearance:none;appearance:none;cursor:grab}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--sea)}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--sea)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;margin-top:-13px;border-radius:50%;background:var(--buoy);border:5px solid var(--foam)}
+input[type=range]::-moz-range-thumb{width:32px;height:32px;box-sizing:border-box;border-radius:50%;background:var(--buoy);border:5px solid var(--foam)}
+.ends{display:flex;justify-content:space-between;color:#b8d5d3;font-size:1rem}
+.found{grid-column:1/-1;min-height:3.2em;border-top:1px solid #35666a;padding-top:1rem}
+
+section{padding:clamp(4.5rem,9vw,8rem) 0}
+.lead{max-width:56ch;margin-top:1.25rem;color:var(--muted)}
+
+.zones{margin-top:3.5rem}
+.zones li{display:grid;grid-template-columns:7.5rem 15rem 1fr;gap:.5rem 2.5rem;padding:1.75rem 2rem;align-items:baseline}
+.zones li:nth-child(1){background:#dfebe8}
+.zones li:nth-child(2){background:#bcd9d6}
+.zones li:nth-child(3){background:#92c0be}
+.zones li:nth-child(4){background:#26686c;color:#fff}
+.zones li:nth-child(5){background:var(--deep);color:#fff}
+.zones p{max-width:56ch}
+.zones span{font-variant-numeric:tabular-nums}
+
+.twelfths{background:var(--buoy)}
+.twelfths .lead{color:var(--ink)}
+.bars{display:grid;grid-template-columns:repeat(6,1fr);gap:clamp(.4rem,1.5vw,1.25rem);margin-top:3rem;align-items:end}
+.bars li{text-align:center}
+.bars b{display:block;font-size:clamp(1.3rem,3vw,2.2rem);line-height:1.2}
+.bars i{display:block;height:calc(var(--n)*clamp(44px,6vw,76px));margin-bottom:.6rem;background:repeating-linear-gradient(to top,var(--deep) 0 calc(100%/var(--n) - 4px),transparent calc(100%/var(--n) - 4px) calc(100%/var(--n)))}
+
+.moons{display:grid;grid-template-columns:1fr 1fr;gap:3rem 5rem;margin-top:3.5rem}
+.moons svg{width:100%;height:auto;display:block;margin-bottom:1.5rem}
+.moons p{margin-top:.5rem;color:var(--muted);max-width:44ch}
+
+.walk{background:var(--sky)}
+.walk .wrap{display:grid;grid-template-columns:1fr 1.5fr;gap:3rem 5rem}
+.walk dl>div{padding:1.4rem 0;border-top:1px solid var(--line)}
+.walk dl>div:first-child{border-top:0;padding-top:0}
+.walk dt{font-size:1.4rem;font-weight:600;line-height:1.25}
+.walk dd{color:var(--muted);margin-top:.35rem;max-width:54ch}
+footer{background:var(--deep);color:#c9dfdd;padding:3rem 0}
+footer .wrap{display:flex;flex-wrap:wrap;gap:1rem 3rem;justify-content:space-between}
+footer p{max-width:52ch}
+
+@media(max-width:760px){
+  .intro,.control .wrap,.moons,.walk .wrap{grid-template-columns:1fr}
+  nav strong{width:100%}
+  .label{display:none}
+  .zones li{grid-template-columns:1fr;padding:1.5rem 1.25rem}
+  .found{min-height:5em}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.weed,.label{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <nav aria-label="Main">
+      <strong>Slack Water</strong>
+      <a href="#zones">The shore</a><a href="#twelfths">The pace</a><a href="#moon">The moon</a><a href="#walk">Going out</a>
+    </nav>
+    <div class="intro">
+      <h1>Twice a day, the sea lifts its lid.</h1>
+      <p>Drag the tide down the rocks and see who has been living underneath.</p>
+    </div>
+  </div>
+  <svg class="scene" viewBox="0 0 1440 620" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Cross-section of a rocky shore with the tide rising and falling over seaweeds and animals">
+    <circle cx="1090" cy="105" r="46" fill="#fff6d2"/>
+    <path d="M760 240 Q900 165 1010 190 T1240 175 T1440 205 V500 H760Z" fill="#afcdcb"/>
+    <path id="back" fill="#6aa9a8"/>
+    <g id="boat"><path d="M-46 -8H46L32 14H-32Z" fill="#d9574a"/><path d="M-3 -12V-104L-42 -20H-3Z" fill="#fff"/><path d="M4 -12V-92L36 -20H4Z" fill="#f4c430"/></g>
+    <path id="front" fill="#3c8587"/>
+    <path id="rock" fill="#4b4a55"/>
+    <path id="rock2" fill="#3a3a45"/>
+    <g id="life"></g>
+  </svg>
+</header>
+
+<div class="control">
+  <div class="wrap">
+    <div><div class="height" id="height">5.4 m</div><div class="state" id="state">High water</div></div>
+    <div>
+      <label for="tide">Move through one tide</label>
+      <input id="tide" type="range" min="0" max="745" value="0" step="5">
+      <div class="ends" aria-hidden="true"><span>High</span><span>Low</span><span>High</span></div>
+    </div>
+    <p class="found" id="found"></p>
+  </div>
+</div>
+
+<main>
+<section id="zones">
+  <div class="wrap">
+    <h2>A few metres of rock, five different worlds</h2>
+    <p class="lead">Every species here has settled how much air it can bear. The result is a set of bands you can read from the top of the beach to the bottom, as they appear on many north-east Atlantic shores.</p>
+    <ol class="zones">
+      <li><span>Above the tide</span><h3>Splash zone</h3><p>Wetted by spray, rarely by waves. Black tar lichen paints the rock, and rough periwinkles shelter in the cracks.</p></li>
+      <li><span>Upper shore</span><h3>Channelled wrack</h3><p>Its fronds curl into gutters that hold on to moisture. It can dry until it crackles, then recover when the water returns.</p></li>
+      <li><span>Middle shore</span><h3>Limpets and anemones</h3><p>Limpets graze and often return to the same spot, where shell and rock fit closely. Beadlet anemones fold into glossy red blobs.</p></li>
+      <li><span>Lower shore</span><h3>Serrated wrack</h3><p>Saw-edged fronds make a wet blanket over crabs, sponges and starfish that would not last long in the sun.</p></li>
+      <li><span>Lowest tides</span><h3>Kelp</h3><p>Oarweed marks the edge of the undersea forest. Its upper fringe is uncovered only when the tide falls especially far.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section id="twelfths" class="twelfths">
+  <div class="wrap">
+    <h2>It starts slowly. Then it doesn’t.</h2>
+    <p class="lead">Sailors use the rule of twelfths to estimate a regular tide. Split the range into twelve parts: half of it moves in the middle two hours. Local coastlines can bend the rule, so treat it as a sketch and not a timetable.</p>
+    <ol class="bars" aria-label="Twelfths of the tidal range moved in each hour">
+      <li><i style="--n:1"></i><b>1</b>Hour 1</li><li><i style="--n:2"></i><b>2</b>Hour 2</li><li><i style="--n:3"></i><b>3</b>Hour 3</li>
+      <li><i style="--n:3"></i><b>3</b>Hour 4</li><li><i style="--n:2"></i><b>2</b>Hour 5</li><li><i style="--n:1"></i><b>1</b>Hour 6</li>
+    </ol>
+  </div>
+</section>
+
+<section id="moon">
+  <div class="wrap">
+    <h2>Look up to know how far it will fall</h2>
+    <div class="moons">
+      <figure>
+        <svg viewBox="0 0 500 230" role="img" aria-label="Sun, moon and Earth in a line, with a long tidal bulge">
+          <rect width="500" height="230" fill="#0f3a40"/><circle cx="0" cy="115" r="72" fill="#f4c430"/><circle cx="205" cy="115" r="15" fill="#eef5f3"/><ellipse cx="365" cy="115" rx="98" ry="54" fill="#3c8587"/><circle cx="365" cy="115" r="46" fill="#bcd9d6"/>
+        </svg>
+        <figcaption><h3>Spring tides</h3><p>Around new and full moon, the sun and moon pull along the same line. High water is higher, low water is lower, and the kelp comes into view.</p></figcaption>
+      </figure>
+      <figure>
+        <svg viewBox="0 0 500 230" role="img" aria-label="Moon at a right angle to the sun and Earth, with a small tidal bulge">
+          <rect width="500" height="230" fill="#0f3a40"/><circle cx="0" cy="115" r="72" fill="#f4c430"/><circle cx="365" cy="26" r="15" fill="#eef5f3"/><ellipse cx="365" cy="128" rx="55" ry="66" fill="#3c8587"/><circle cx="365" cy="128" r="46" fill="#bcd9d6"/>
+        </svg>
+        <figcaption><h3>Neap tides</h3><p>Around the quarter moons, the two pull at right angles and partly cancel out. The sea moves less, and the lower shore stays hidden.</p></figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="walk" class="walk">
+  <div class="wrap">
+    <h2>Follow it out. Beat it back.</h2>
+    <dl>
+      <div><dt>Check the local tide table</dt><dd>Times and heights change every day and from one bay to the next. Check the weather and swell as well.</dd></div>
+      <div><dt>Set out while the water is falling</dt><dd>Aim to reach the lowest rocks shortly before low water, and start back by the time it turns.</dd></div>
+      <div><dt>Keep your way back in sight</dt><dd>Gullies behind you can fill before the rock you are standing on gets wet.</dd></div>
+      <div><dt>Put every stone back as you found it</dt><dd>The underside is somebody’s roof. Lower it gently, the same way up, and leave attached animals where they are.</dd></div>
+    </dl>
+  </div>
+</section>
+</main>
+<footer><div class="wrap"><p>The tide on this page is an illustration. Please don’t plan a walk by it.</p><a href="#tide">Back to the water</a></div></footer>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const pts = [[0,120],[120,128],[230,165],[330,212],[430,245],[520,300],[620,318],[700,365],[820,385],[900,430],[1020,448],[1120,492],[1280,535],[1440,560]];
+  const ground = x => {
+    for (let i = 1; i < pts.length; i++) if (x <= pts[i][0]) {
+      const [a,b] = pts[i-1], [c,d] = pts[i];
+      return b + (d-b)*(x-a)/(c-a);
+    }
+    return 560;
+  };
+  const line = o => 'M0 620 ' + pts.map(p => `L${p[0]} ${p[1]+o}`).join(' ') + ' L1440 620Z';
+  $('rock').setAttribute('d', line(0));
+  $('rock2').setAttribute('d', line(48));
+
+  const fronds = (n, h, w, c) => Array.from({length:n}, (_, i) => {
+    const x = (i-(n-1)/2)*w, hh = h*(1-.12*Math.abs(i-(n-1)/2));
+    return `<path d="M${x*.3} 4 C${x-12} ${-hh*.35} ${x+16} ${-hh*.65} ${x*1.5} ${-hh}" fill="none" stroke="${c}" stroke-width="${w*.6}" stroke-linecap="round"/>`;
+  }).join('');
+  const star = Array.from({length:10}, (_, i) => {
+    const a = i*Math.PI/5 - Math.PI/2, r = i%2 ? 8 : 25;
+    return `${(Math.cos(a)*r).toFixed(1)},${(Math.sin(a)*r-10).toFixed(1)}`;
+  }).join(' ');
+  const limpets = [-34,0,30].map((x,i) => `<path d="M${x-15} ${x*.18+4}L${x-3} ${x*.18-15-i*2}L${x+15} ${x*.18+4}Z" fill="#e3d6b4" stroke="#8d8372" stroke-width="2"/>`).join('');
+  const species = [
+    {x:385,n:'Channelled wrack',h:42,w:1,s:fronds(6,36,9,'#8a7a35')},
+    {x:565,n:'Limpets',h:34,s:limpets},
+    {x:665,n:'Beadlet anemone',h:44,s:'<path d="M-20 6Q-22 -25 0 -26T20 6Z" fill="#c23b3b"/><path d="M-9 -14Q-5 -20 1 -20" stroke="#f3a49a" stroke-width="4" fill="none" stroke-linecap="round"/>'},
+    {x:770,n:'Bladder wrack',h:68,w:1,s:fronds(5,72,13,'#6f7a2f')},
+    {x:870,n:'Common starfish',h:44,s:`<polygon points="${star}" fill="#ee8a4a" stroke="#ee8a4a" stroke-width="7" stroke-linejoin="round"/>`},
+    {x:975,n:'Serrated wrack',h:62,w:1,s:fronds(6,84,13,'#596a2c')},
+    {x:1075,n:'Oarweed',h:62,w:1,s:fronds(5,130,20,'#8b5a2b')}
+  ];
+  $('life').innerHTML = species.map(o => {
+    o.y = ground(o.x);
+    return `<g transform="translate(${o.x} ${o.y})"><g class="${o.w?'weed':''}">${o.s}</g><text class="label" text-anchor="middle" y="${-o.h}">${o.n}</text></g>`;
+  }).join('');
+  const nodes = [...$('life').children];
+
+  const input = $('tide'), still = matchMedia('(prefers-reduced-motion:reduce)');
+  const HALF = 372.5;
+  let level = 225, last = '';
+  const wave = (y, amp, len, t) => {
+    let d = 'M0 620';
+    for (let x = 0; x <= 1440; x += 24) d += `L${x} ${(y + Math.sin(x/len+t)*amp).toFixed(1)}`;
+    return d + 'L1440 620Z';
+  };
+  function draw(ms) {
+    const t = still.matches ? 0 : ms/1000;
+    $('back').setAttribute('d', wave(level-7, 5, 62, t*.7));
+    $('front').setAttribute('d', wave(level, 4, 85, -t*.9));
+    $('boat').setAttribute('transform', `translate(1265 ${level-6+Math.sin(t)*3}) rotate(${Math.sin(t*.8)*2})`);
+  }
+  function update() {
+    const m = +input.value, k = (1+Math.cos(m/HALF*Math.PI))/2;
+    level = 480 - 255*k;
+    const height = (.6+4.8*k).toFixed(1) + ' m';
+    const near = Math.abs(m-HALF) < 15;
+    const state = m < 15 || m > 730 ? 'High water' : near ? 'Low water' : m < HALF ? 'Falling' : 'Rising';
+    const time = `${Math.floor(m/60)}h ${String(m%60).padStart(2,'0')}m after high water`;
+    $('height').textContent = height;
+    $('state').textContent = state === 'High water' ? state : `${state}, ${time}`;
+    input.setAttribute('aria-valuetext', `${height}, ${state}, ${time}`);
+    const out = [];
+    species.forEach((o, i) => {
+      const dry = o.y < level;
+      nodes[i].classList.toggle('out', dry);
+      if (o.w) nodes[i].firstChild.style.transform = dry ? 'scale(1.25,.42)' : 'none';
+      if (dry) out.push(o.n.toLowerCase());
+    });
+    const text = out.length ? `Now uncovered: ${out.join(', ')}.` : 'Everything is under water. Lower the tide to begin.';
+    if (text !== last) $('found').textContent = last = text;
+    if (still.matches) draw(0);
+  }
+  let intro = !still.matches, start = null;
+  ['pointerdown','keydown','input'].forEach(e => input.addEventListener(e, () => { intro = false; }));
+  input.addEventListener('input', update);
+  function frame(ms) {
+    if (intro) {
+      start ??= ms;
+      const p = Math.min(1, Math.max(0, (ms-start-700)/3800));
+      input.value = 215*(1-Math.pow(1-p, 3));
+      update();
+      if (p === 1) intro = false;
+    }
+    draw(ms);
+    if (!still.matches) requestAnimationFrame(frame);
+  }
+  if (still.matches) input.value = 215;
+  update();
+  requestAnimationFrame(frame);
+  still.addEventListener('change', () => { intro = false; requestAnimationFrame(frame); });
+})();
+</script>
+</body>
+</html>

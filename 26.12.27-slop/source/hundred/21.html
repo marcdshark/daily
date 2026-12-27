@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Length of Days</title>
+<meta name="description" content="A whole year of daylight in one picture, for any latitude on Earth.">
+<style>
+:root{
+  --page:#dce7ec; --ink:#14203f; --soft:#465473; --line:#a9bac6; --ember:#a83e2c; --night:#0b1330;
+  --pad:clamp(1.15rem,5vw,5rem);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:1.0625rem/1.6 Optima,Candara,"Gill Sans","Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,p{margin:0}
+h1,h2{font-weight:400;text-wrap:balance}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ember);outline-offset:3px}
+
+header{padding:clamp(2.2rem,6vw,5rem) var(--pad) clamp(1.6rem,3vw,2.6rem);display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:1.5rem 4rem;align-items:end}
+h1{font-size:clamp(3rem,8.6vw,7.8rem);line-height:.95;letter-spacing:-.03em}
+header p{max-width:36ch;font-size:1.15rem;color:var(--soft)}
+
+.year{position:relative;height:clamp(300px,56vh,600px);background:var(--night);cursor:crosshair;touch-action:pan-y;overflow:hidden}
+.year canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.vline{position:absolute;top:0;bottom:0;width:1px;background:#fff;box-shadow:0 0 0 1px rgba(11,19,48,.35);pointer-events:none}
+.dot{position:absolute;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#fff;border:3px solid var(--ember);pointer-events:none}
+.months{display:flex;font-size:.9rem;color:var(--soft);padding-top:.45rem}
+.months span{text-align:center;min-width:0}
+.months i{font-style:normal}
+
+.controls{padding:1.8rem var(--pad) 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.4rem 3rem}
+.controls label{display:flex;justify-content:space-between;gap:1rem}
+.controls output{font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:32px;margin:0;accent-color:var(--ember);cursor:pointer}
+.places{padding:1.1rem var(--pad) 0;display:flex;flex-wrap:wrap;gap:.5rem}
+.places button{border:1px solid var(--line);background:none;border-radius:4px;padding:.45rem .9rem;min-height:44px;cursor:pointer}
+.places button:hover{border-color:var(--ink)}
+.places button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.places #play{margin-left:auto;background:var(--ember);border-color:var(--ember);color:#fff;min-width:9.5rem}
+.places #play:hover{background:#8d3020}
+
+.today{padding:clamp(4rem,9vw,8rem) var(--pad);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:2.5rem 5rem;align-items:center}
+.sentence{font-size:clamp(1.55rem,2.7vw,2.45rem);line-height:1.3;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.sentence b{font-weight:400;color:var(--ember)}
+.drift{margin-top:1.2rem;color:var(--soft);max-width:42ch;font-variant-numeric:tabular-nums}
+figure{margin:0}
+figure svg{display:block;width:100%;height:auto;border-radius:6px}
+figcaption{margin-top:.7rem;color:var(--soft);font-size:.95rem;font-variant-numeric:tabular-nums}
+
+.turns{background:var(--night);color:#e8eef6;padding:clamp(3.5rem,8vw,7rem) var(--pad)}
+h2{font-size:clamp(2rem,4.2vw,3.5rem);line-height:1.08;letter-spacing:-.02em}
+.turns>p{margin:1rem 0 2.4rem;max-width:56ch;color:#b4c0d8}
+.turn{display:grid;grid-template-columns:13rem minmax(0,1fr) 7rem;gap:.5rem 2rem;align-items:center;width:100%;text-align:left;background:none;border:0;border-top:1px solid #33406a;padding:1.15rem 0;cursor:pointer}
+.turn:last-child{border-bottom:1px solid #33406a}
+.turn span{display:block}
+.turn small{display:block;font-size:.95rem;color:#b4c0d8}
+.turn .bar{height:42px;border-radius:3px;box-shadow:0 0 0 1px #33406a;transition:box-shadow .2s}
+.turn:hover .bar{box-shadow:0 0 0 2px #f6c58f}
+.turn .len{text-align:right;font-size:1.25rem;font-variant-numeric:tabular-nums}
+.turns :focus-visible{outline-color:#f6c58f}
+
+.key{padding:clamp(4rem,9vw,8rem) var(--pad);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:2.5rem 5rem}
+.key .why{margin-top:1.4rem;max-width:52ch}
+dl{margin:0}
+dl div{display:grid;grid-template-columns:72px minmax(0,1fr);gap:0 1.3rem;padding-bottom:1.5rem}
+dl i{grid-row:1/3;border-radius:4px;min-height:64px}
+dt{font-size:1.25rem;line-height:1.3}
+dd{margin:0;color:var(--soft);max-width:46ch}
+footer{padding:1.6rem var(--pad) 3rem;color:var(--soft);font-size:.95rem}
+footer p{border-top:1px solid var(--line);padding-top:1.4rem;max-width:none}
+
+@media(max-width:820px){
+  header,.today,.key{grid-template-columns:minmax(0,1fr)}
+  .controls{grid-template-columns:minmax(0,1fr);gap:.7rem}
+  .places #play{margin-left:0}
+  .turn{grid-template-columns:minmax(0,1fr) auto}
+  .turn .bar{grid-column:1/-1;grid-row:2}
+  .months i{display:none}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>The Length of Days</h1>
+  <p>A whole year of light in one picture. January is on the left, December on the right, and every day runs from midnight at the top to midnight at the bottom.</p>
+</header>
+
+<main>
+  <div class="year" id="year">
+    <canvas id="chart" width="365" height="288" role="img" aria-label="Sky colour for every hour of the year at the chosen latitude. Use the sliders below to explore it."></canvas>
+    <div class="vline" id="vline"></div><div class="dot" id="dot"></div>
+  </div>
+  <div class="months" id="months" aria-hidden="true"></div>
+
+  <div class="controls">
+    <div><label for="day">Day <output id="dayOut"></output></label><input type="range" id="day" min="0" max="364"></div>
+    <div><label for="hour">Time <output id="hourOut"></output></label><input type="range" id="hour" min="0" max="1435" step="5"></div>
+    <div><label for="lat">Latitude <output id="latOut"></output></label><input type="range" id="lat" min="-89" max="89" step="0.1"></div>
+  </div>
+  <div class="places" id="places"><button type="button" id="play">Play the year</button></div>
+
+  <section class="today" aria-label="The chosen day">
+    <div>
+      <p class="sentence" id="sentence"></p>
+      <p class="drift" id="drift"></p>
+    </div>
+    <figure>
+      <svg viewBox="0 0 720 420" id="arc" role="img" aria-label="The sun's height through the chosen day">
+        <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop id="s1" offset="0"/><stop id="s2" offset="1"/></linearGradient></defs>
+        <rect width="720" height="210" fill="url(#sky)"/>
+        <path id="curveUp" fill="none" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round"/>
+        <circle id="glow" r="44" fill="#fff" opacity=".28"/>
+        <circle id="sun" r="17" fill="#fffaf0"/>
+        <rect y="210" width="720" height="210" fill="#14203f"/>
+        <g clip-path="url(#below)">
+          <path id="curveDown" fill="none" stroke="#7f8fb8" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round"/>
+          <circle id="sunDown" r="16" fill="#14203f" stroke="#c4cfe6" stroke-width="2"/>
+        </g>
+        <clipPath id="below"><rect y="210" width="720" height="210"/></clipPath>
+      </svg>
+      <figcaption id="cap"></figcaption>
+    </figure>
+  </section>
+
+  <section class="turns">
+    <h2>Four days the year turns on</h2>
+    <p>Each bar is one day, midnight to midnight, at the latitude you chose. Pick one to see it in the picture above.</p>
+    <div id="turns"></div>
+  </section>
+
+  <section class="key">
+    <div>
+      <h2>Why the picture has a waist</h2>
+      <p class="why">Earth leans about 23.4 degrees and keeps leaning the same way as it circles the sun. For half the year your hemisphere tips toward the light, and for the other half it tips away.</p>
+      <p class="why">At the equator the lean barely matters, so the bands run almost straight. Move the latitude toward a pole and they bend, until summer days join together and the night disappears.</p>
+    </div>
+    <dl>
+      <div><i style="background:linear-gradient(#a9d0e6,#f4e3b5)"></i><dt>Day</dt><dd>The sun is up. The higher it climbs, the bluer the picture gets.</dd></div>
+      <div><i style="background:linear-gradient(#e8927c,#4a4f8c)"></i><dt>Civil twilight</dt><dd>Sun up to 6 degrees below the horizon. In clear weather you can still read outdoors.</dd></div>
+      <div><i style="background:linear-gradient(#4a4f8c,#1c2a58)"></i><dt>Nautical twilight</dt><dd>From 6 to 12 degrees below. The sea horizon and the bright stars are visible together.</dd></div>
+      <div><i style="background:linear-gradient(#1c2a58,#0b1330)"></i><dt>Astronomical twilight, then night</dt><dd>From 12 to 18 degrees below, the last glow fades. Past 18, the sky is fully dark.</dd></div>
+    </dl>
+  </section>
+</main>
+<footer><p>Times are local mean solar time, so they ignore time zones and daylight saving and will differ from your clock. Positions use a standard approximation for a 365-day year, with sea-level horizons. Expect small errors, which grow near the poles.</p></footer>
+
+<script>
+const $=id=>document.getElementById(id), R=Math.PI/180;
+const M=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const L=[31,28,31,30,31,30,31,31,30,31,30,31];
+const PLACES=[['Tromsø',69.6],['Edinburgh',55.9],['Lisbon',38.7],['Quito',-0.2],['Cape Town',-33.9],['Ushuaia',-54.8]];
+const TURNS=[['March equinox',78],['June solstice',171],['September equinox',265],['December solstice',354]];
+const now=new Date();
+let doy=now.getDate()-1; for(let i=0;i<now.getMonth();i++)doy+=L[i];
+const S={day:Math.min(364,doy),min:720,lat:55.9};
+
+// Declination (radians) and equation of time (minutes)
+function solar(n){
+  const g=2*Math.PI/365*(n+.5),c=Math.cos,s=Math.sin;
+  return {d:.006918-.399912*c(g)+.070257*s(g)-.006758*c(2*g)+.000907*s(2*g)-.002697*c(3*g)+.00148*s(3*g),
+    e:229.18*(.000075+.001868*c(g)-.032077*s(g)-.014615*c(2*g)-.040849*s(2*g))};
+}
+const SOL=Array.from({length:365},(_,i)=>solar(i));
+function altitude(n,min,lat){
+  const o=SOL[n],h=((min+o.e)/4-180)*R,p=lat*R;
+  return Math.asin(Math.max(-1,Math.min(1,Math.sin(p)*Math.sin(o.d)+Math.cos(p)*Math.cos(o.d)*Math.cos(h))))/R;
+}
+function times(n,lat){
+  const o=SOL[n],p=lat*R;
+  const c=(Math.sin(-.833*R)-Math.sin(p)*Math.sin(o.d))/(Math.cos(p)*Math.cos(o.d));
+  if(c<=-1)return{len:1440}; if(c>=1)return{len:0};
+  const h=Math.acos(c)/R*4,noon=720-o.e;
+  return{len:2*h,rise:noon-h,set:noon+h};
+}
+const STOPS=[[-90,11,19,48],[-18,11,19,48],[-12,28,42,88],[-6,74,79,140],[-3,160,103,143],[-.8,232,146,124],[3,246,197,143],[12,244,227,181],[30,207,227,234],[60,169,208,230],[90,150,197,226]];
+function ramp(a){
+  let i=1; while(i<STOPS.length-1&&a>STOPS[i][0])i++;
+  const p=STOPS[i-1],q=STOPS[i],t=Math.max(0,Math.min(1,(a-p[0])/(q[0]-p[0])));
+  return [1,2,3].map(k=>Math.round(p[k]+(q[k]-p[k])*t));
+}
+const LUT=Array.from({length:1801},(_,i)=>ramp(i/10-90));
+const col=a=>LUT[Math.max(0,Math.min(1800,Math.round((a+90)*10)))];
+const css=a=>`rgb(${col(a)})`;
+
+function date(n){let m=0;while(n>=L[m])n-=L[m++];return `${n+1} ${M[m]}`}
+function clock(m){m=((Math.round(m)%1440)+1440)%1440;return String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
+function span(m){m=Math.round(m);return `${m/60|0} h ${m%60} min`}
+function latText(v){return Math.abs(v).toFixed(1)+'°'+(v>0?' N':v<0?' S':'')}
+
+const ctx=$('chart').getContext('2d'),img=ctx.createImageData(365,288);
+function drawYear(){
+  const p=S.lat*R,sp=Math.sin(p),cp=Math.cos(p),D=img.data;
+  for(let x=0;x<365;x++){
+    const o=SOL[x],a=sp*Math.sin(o.d),b=cp*Math.cos(o.d);
+    for(let y=0;y<288;y++){
+      const v=a+b*Math.cos(((y*5+2.5+o.e)/4-180)*R),c=col(Math.asin(Math.max(-1,Math.min(1,v)))/R),i=(y*365+x)*4;
+      D[i]=c[0];D[i+1]=c[1];D[i+2]=c[2];D[i+3]=255;
+    }
+  }
+  ctx.putImageData(img,0,0);
+  TURNS.forEach(([,n],i)=>{
+    const g=[];for(let k=0;k<=72;k++)g.push(`${css(altitude(n,k*20,S.lat))} ${(k/72*100).toFixed(1)}%`);
+    $('bar'+i).style.background=`linear-gradient(90deg,${g})`;
+    $('len'+i).textContent=span(times(n,S.lat).len);
+  });
+  document.querySelectorAll('[data-lat]').forEach(b=>b.setAttribute('aria-pressed',Math.abs(b.dataset.lat-S.lat)<.05));
+}
+function drawDay(){
+  const {day,min,lat}=S,t=times(day,lat),a=altitude(day,min,lat);
+  $('day').value=day;$('hour').value=min;$('lat').value=lat;
+  $('dayOut').textContent=date(day);$('hourOut').textContent=clock(min);$('latOut').textContent=latText(lat);
+  $('day').setAttribute('aria-valuetext',date(day));$('hour').setAttribute('aria-valuetext',clock(min));$('lat').setAttribute('aria-valuetext',latText(lat));
+  const x=(day+.5)/365*100+'%';
+  $('vline').style.left=x;$('dot').style.left=x;$('dot').style.top=min/1440*100+'%';
+  const lead=`On ${date(day)} at ${latText(lat)}, `;
+  $('sentence').innerHTML=lead+(t.len===1440?'the sun <b>never sets</b>.':t.len===0?'the sun <b>never rises</b>.':
+    `the sun rises at <b>${clock(t.rise)}</b> and sets at <b>${clock(t.set)}</b>, giving <b>${span(t.len)}</b> of daylight.`);
+  const d=Math.round((times((day+1)%365,lat).len-t.len)*60),q=Math.abs(d);
+  const amount=(q>=60?`${q/60|0} min `:'')+`${q%60} s`;
+  $('drift').textContent=q<1?'The next day will be the same length.':`The next day will be about ${amount} ${d>0?'longer':'shorter'}.`;
+  let path='';
+  for(let m=0;m<=1440;m+=15)path+=(m?'L':'M')+(m/2)+' '+(210-altitude(day,m,lat)*2.1).toFixed(1);
+  $('curveUp').setAttribute('d',path);$('curveDown').setAttribute('d',path);
+  $('curveUp').setAttribute('stroke',a>-4?'#14203f':'#c4cfe6');
+  for(const id of ['sun','glow','sunDown']){$(id).setAttribute('cx',min/2);$(id).setAttribute('cy',210-a*2.1)}
+  $('s1').setAttribute('stop-color',css(a>0?Math.min(90,a+25):a-5));
+  $('s2').setAttribute('stop-color',css(a));
+  const deg=Math.abs(a).toFixed(1);
+  $('cap').textContent=`At ${clock(min)} the sun is ${deg}° ${a>=0?'above':'below'} the horizon. Midnight is at either edge, noon in the middle.`;
+}
+
+$('months').innerHTML=M.map((m,i)=>`<span style="flex:${L[i]} 1 0">${m[0]}<i>${m.slice(1,3)}</i></span>`).join('');
+PLACES.forEach(([n,v])=>{
+  const b=document.createElement('button');b.type='button';b.textContent=n;b.dataset.lat=v;
+  b.onclick=()=>{S.lat=v;drawYear();drawDay()};
+  $('places').insertBefore(b,$('play'));
+});
+TURNS.forEach(([n,d],i)=>{
+  const b=document.createElement('button');b.type='button';b.className='turn';
+  b.innerHTML=`<span>${n}<small>around ${date(d)}</small></span><span class="bar" id="bar${i}"></span><span class="len" id="len${i}"></span>`;
+  b.onclick=()=>{stop();S.day=d;drawDay();$('year').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'})};
+  $('turns').append(b);
+});
+
+let raf=0;
+function stop(){cancelAnimationFrame(raf);raf=0;$('play').textContent='Play the year'}
+$('play').onclick=()=>{
+  if(raf)return stop();
+  $('play').textContent='Pause';
+  const from=S.day,t0=performance.now();
+  const step=t=>{
+    const n=Math.floor(Math.max(0,t-t0)/40);
+    S.day=(from+n)%365;drawDay();
+    if(n>=365)stop();else raf=requestAnimationFrame(step);
+  };
+  raf=requestAnimationFrame(step);
+};
+$('day').oninput=e=>{stop();S.day=+e.target.value;drawDay()};
+$('hour').oninput=e=>{S.min=+e.target.value;drawDay()};
+$('lat').oninput=e=>{S.lat=+e.target.value;drawYear();drawDay()};
+function pick(e){
+  const r=$('year').getBoundingClientRect();
+  S.day=Math.max(0,Math.min(364,Math.floor((e.clientX-r.left)/r.width*365)));
+  S.min=Math.max(0,Math.min(1435,Math.round((e.clientY-r.top)/r.height*288)*5));
+  stop();drawDay();
+}
+$('year').addEventListener('pointerdown',e=>{$('year').setPointerCapture(e.pointerId);pick(e)});
+$('year').addEventListener('pointermove',e=>{if(e.buttons)pick(e)});
+drawYear();drawDay();
+</script>
+</body>
+</html>

@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Low Water: a guide to the shore between tides</title>
+<meta name="description" content="Move the tide and see how life on a rocky shore opens, closes and waits.">
+<style>
+:root{
+  --sky:#d5e6e0; --ink:#12343a; --lichen:#e3bd45; --barn:#b9cbc4;
+  --mussel:#2c4a6e; --deep:#0f2d33; --foam:#f3f9f6; --coral:#b8324a;
+  --display:Optima,"Gill Sans","Gill Sans MT",Candara,"Segoe UI",sans-serif;
+  --body:"Avenir Next",Avenir,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+  --pad:clamp(1.25rem,5vw,5rem);
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--sky);color:var(--ink);font:1.0625rem/1.6 var(--body)}
+h1,h2,h3{font-family:var(--display);font-weight:500;line-height:1.04;text-wrap:balance}
+a{color:inherit;text-underline-offset:.25em}
+:focus-visible{outline:3px solid currentColor;outline-offset:4px;border-radius:4px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem 2rem;padding:1.4rem var(--pad)}
+.brand{font:600 1.2rem var(--display);text-decoration:none}
+nav{display:flex;gap:1.5rem}
+.intro{display:grid;grid-template-columns:1.6fr 1fr;gap:1.5rem 4rem;align-items:end;padding:clamp(1.5rem,5vh,4rem) var(--pad) 0}
+h1{font-size:clamp(2.7rem,7.2vw,6.4rem);letter-spacing:-.025em}
+.intro p{max-width:34ch;font-size:1.15rem}
+#scene{display:block;width:100%;height:clamp(320px,50vw,680px);margin-top:-1rem}
+.controls{background:var(--deep);color:var(--foam);padding:1.6rem var(--pad) 2.4rem;display:grid;grid-template-columns:1fr 1.5fr;gap:1.2rem 4rem;align-items:center}
+.status{min-height:5.6rem}
+.status strong{display:block;font:500 1.8rem/1.2 var(--display);margin-bottom:.35rem}
+label{display:block;margin-bottom:.5rem}
+input[type=range]{width:100%;height:2.75rem;accent-color:var(--lichen);cursor:grab}
+.ends{display:flex;justify-content:space-between;font-size:.95rem;color:#b5cfca}
+.zone{padding:clamp(3.5rem,8vw,7rem) var(--pad);display:grid;grid-template-columns:1fr 1fr;gap:2rem clamp(2rem,7vw,7rem);align-items:center}
+.zone h2{font-size:clamp(2.2rem,5vw,4.2rem);letter-spacing:-.02em;margin-bottom:1.2rem}
+.zone p{max-width:52ch}
+.zone p+p{margin-top:1rem}
+.zone:nth-of-type(even) .art{order:-1}
+.splash{background:var(--lichen)}
+.upper{background:var(--barn)}
+.middle{background:var(--mussel);color:var(--foam)}
+.lower{background:var(--deep);color:var(--foam)}
+.tank{position:relative;overflow:hidden;border-radius:14px;background:#e9f3ef;aspect-ratio:4/3}
+.tank svg{position:absolute;inset:0;width:100%;height:100%}
+.fill{transform:translateY(310px);transition:transform 1.4s cubic-bezier(.3,.7,.2,1)}
+.wet .fill{transform:translateY(24px)}
+button{font:600 1rem var(--body);color:inherit;background:none;border:2px solid currentColor;border-radius:8px;padding:.7rem 1.1rem;margin-top:1rem;cursor:pointer;transition:background .2s,color .2s}
+button:hover{background:var(--foam);color:var(--ink)}
+/* creature behaviour */
+.move{transition:transform 1.3s cubic-bezier(.3,.7,.2,1)}
+.tent{transform:scale(.12)} .wet .tent{transform:scale(1)}
+.feather{transform:scale(0)} .wet .feather{transform:scale(1)}
+.gapeL,.gapeR{transform:rotate(0)} .wet .gapeL{transform:rotate(-9deg)} .wet .gapeR{transform:rotate(9deg)}
+.snail{transform:translateX(0)} .wet .snail{transform:translateX(-14px)}
+.frond{transform:scale(1.25,.16)} .wet .frond{transform:scale(1)}
+.sway{animation:sway 5s ease-in-out infinite alternate}
+@keyframes sway{from{transform:skewX(-5deg)}to{transform:skewX(6deg)}}
+.visit{padding:clamp(3.5rem,8vw,7rem) var(--pad);display:grid;grid-template-columns:1fr 1.4fr;gap:2rem 5rem}
+.visit h2{font-size:clamp(2.2rem,4.6vw,3.8rem);letter-spacing:-.02em}
+dl{display:grid;gap:1.6rem}
+dt{font:600 1.3rem var(--display);margin-bottom:.2rem}
+dd{margin:0;max-width:58ch}
+footer{padding:1.6rem var(--pad) 2.4rem;display:flex;flex-wrap:wrap;gap:.5rem 2rem;justify-content:space-between}
+@media(max-width:760px){
+  .intro,.controls,.zone,.visit{grid-template-columns:1fr}
+  .zone:nth-of-type(even) .art{order:0}
+  #scene{margin-top:.5rem}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}.sway{animation:none}.move,.fill,button{transition:none}
+}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="#top">Low Water</a>
+  <nav aria-label="Main"><a href="#zones">The zones</a><a href="#visit">Before you go</a></nav>
+</header>
+<main id="top">
+  <div class="intro">
+    <h1>Twice a day, the sea lifts its lid.</h1>
+    <p>On many coasts, the rocks between high and low water belong to the sea and the air in turn. Drag the tide to see who lives there.</p>
+  </div>
+  <svg id="scene" viewBox="0 0 1200 520" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Cross-section of a rocky shore, with animals on five ledges and a movable water level">
+    <circle cx="430" cy="105" r="42" fill="#f7efcf"/>
+    <path d="M0 176Q160 140 330 168T640 172T900 166L1200 170V520H0Z" fill="#b4d0ca"/>
+    <path d="M1200 70L1090 92L1010 155L890 163L842 232L738 240L684 312L578 320L522 392L404 400L340 462L0 474V520H1200Z" fill="#52605c"/>
+    <path d="M1200 70L1090 92L1010 155L890 163L842 232L880 214L920 190L1030 184L1110 122L1200 104Z" fill="#c9a83f"/>
+    <path d="M842 232L738 240L684 312L730 288L765 266L856 256ZM684 312L578 320L522 392L570 368L604 346L696 338ZM522 392L404 400L340 462L394 440L432 424L536 418Z" fill="#6e7f79"/>
+    <g id="life"></g>
+    <path id="water" fill="#1d7480" fill-opacity=".56"/>
+    <path id="foam" fill="none" stroke="#f3f9f6" stroke-width="4" stroke-linecap="round"/>
+  </svg>
+  <div class="controls">
+    <div class="status"><strong id="when">High water</strong><span id="what">Only the splash zone is dry.</span></div>
+    <div>
+      <label for="tide">Move the tide</label>
+      <input id="tide" type="range" min="0" max="12.4" step="0.1" value="0">
+      <div class="ends"><span>High</span><span>Low</span><span>High</span></div>
+    </div>
+  </div>
+
+  <div id="zones">
+    <section class="zone splash">
+      <div><h2>The splash zone</h2>
+        <p>Above the ordinary reach of the tide, life depends on spray. Lichens paint the rock yellow, grey and black, and small periwinkles gather in cracks.</p>
+        <p>A periwinkle can seal its shell with a little door, holding moisture inside until conditions improve.</p>
+        <button type="button" aria-pressed="false">Cover with water</button></div>
+      <div class="art tank" data-c="winkle"></div>
+    </section>
+    <section class="zone upper">
+      <div><h2>The upper shore</h2>
+        <p>Barnacles are crustaceans, relatives of crabs, that cement themselves head-down to the rock and stay for life.</p>
+        <p>In air, their plates stay shut. Underwater, they open and comb the current for food with feathery legs.</p>
+        <button type="button" aria-pressed="false">Cover with water</button></div>
+      <div class="art tank" data-c="barnacle"></div>
+    </section>
+    <section class="zone middle">
+      <div><h2>The middle shore</h2>
+        <p>Mussels hold fast with byssus, a bundle of tough threads they make themselves. Packed together, they shelter smaller animals in the gaps.</p>
+        <p>They clamp shut when the tide leaves, then part their shells to filter the water when it returns.</p>
+        <button type="button" aria-pressed="false">Cover with water</button></div>
+      <div class="art tank" data-c="mussel"></div>
+    </section>
+    <section class="zone lower">
+      <div><h2>The lower shore</h2>
+        <p>This ground is uncovered only briefly. Out of water, a beadlet anemone looks like a blob of red jelly. Submerged, it opens a crown of stinging tentacles.</p>
+        <p>Lower still, kelp lies flat at the ebb and stands up again with the flood.</p>
+        <button type="button" aria-pressed="false">Cover with water</button></div>
+      <div class="art tank" data-c="anemone"></div>
+    </section>
+  </div>
+
+  <section class="visit" id="visit">
+    <h2>Leave the shore as the tide left it.</h2>
+    <dl>
+      <div><dt>Follow the water out</dt><dd>Check a local tide table, arrive before low water, and head back as the tide turns. Know your way off the shore before you start looking down.</dd></div>
+      <div><dt>Put the roof back</dt><dd>If you lift a stone, do it gently and return it the same way up. The animals beneath it need the damp and the dark.</dd></div>
+      <div><dt>Look without pulling</dt><dd>Limpets, anemones and mussels can be fatally damaged when prised away. Let them stay put.</dd></div>
+      <div><dt>Keep an eye on the sea</dt><dd>Wet weed is slippery, and waves can arrive larger than the last. Wear shoes with grip and avoid going alone.</dd></div>
+    </dl>
+  </section>
+</main>
+<footer><span>Low Water</span><span>The tide here is an illustration. Use local tables for real visits.</span><a href="#top">Back to the tide</a></footer>
+
+<script>
+const range=n=>[...Array(n).keys()];
+const art={
+  winkle(){
+    const s=(x,k,c)=>`<g transform="translate(${x} 0) scale(${k})"><g class="move snail"><path d="M-25 0Q-30-20-10-32Q4-46 16-30Q32-14 22 0Z" fill="${c}"/><path d="M-18-6Q-14-26 4-26Q18-20 10-10Q0-5-2-14" fill="none" stroke="#f0d9a0" stroke-width="3" stroke-linecap="round"/></g></g>`;
+    return s(-34,.8,'#4b3a35')+s(12,1,'#7a4b32')+s(50,.6,'#35474a');
+  },
+  barnacle(){
+    return [[-44,.8],[-14,1.1],[22,.85],[48,.6]].map(([x,k])=>`<g transform="translate(${x} 0) scale(${k})"><g transform="translate(0 -24)"><g class="move feather">${range(7).map(i=>`<path d="M0 4Q${(i-3)*3}-16 ${(i-3)*8}-${30-Math.abs(i-3)*3}" fill="none" stroke="#a65f3c" stroke-width="2" stroke-linecap="round"/>`).join('')}</g></g><path d="M-20 0L-9-26L0-21L9-26L20 0Z" fill="#f4f1e6"/><path d="M-9-26L-6 0M9-26L6 0M0-21V0" stroke="#92a19b" stroke-width="2"/></g>`).join('');
+  },
+  mussel(){
+    return [[-38,-16,.85],[-8,4,1.1],[26,14,.95],[50,26,.65]].map(([x,r,k])=>`<g transform="translate(${x} 2) rotate(${r}) scale(${k})"><path d="M0 0Q-9-32 0-52Q9-32 0 0" fill="#e59a5c"/><g class="move gapeL"><path d="M0 0C-24-14-22-52 0-60Z" fill="#1b2d4d"/><path d="M-4-12Q-14-30-4-48" fill="none" stroke="#7690b8" stroke-width="2"/></g><g class="move gapeR"><path d="M0 0C24-14 22-52 0-60Z" fill="#2a416a"/></g></g>`).join('');
+  },
+  anemone(){
+    const t=range(17).map(i=>{const a=Math.PI*(i/16),l=i%2?40:50,x=Math.cos(a)*l,y=-Math.sin(a)*l;return `<path d="M${x*.2} 0Q${x*.4} ${y*.9} ${x} ${y}" fill="none" stroke="${i%2?'#e2647a':'#cc4059'}" stroke-width="5" stroke-linecap="round"/>`}).join('');
+    return `<g transform="translate(0 -30)"><g class="move tent">${t}</g></g><path d="M-30 0Q-26-38 0-38Q26-38 30 0Z" fill="#b8324a"/><path d="M-15-8Q-14-24-4-29" fill="none" stroke="#e78b9b" stroke-width="4" stroke-linecap="round"/>`;
+  },
+  kelp(){
+    return `<g class="move frond"><g class="sway">${[-36,-12,14,38].map((x,i)=>{const h=[62,88,76,54][i];return `<path d="M${x} 0C${x-20}-${h*.35} ${x+22}-${h*.6} ${x+4}-${h}C${x+36}-${h*.6} ${x-2}-${h*.35} ${x+7} 0Z" fill="${i%2?'#8b792d':'#6b6528'}"/>`}).join('')}</g></g>`;
+  }
+};
+// name, x, ledge y, scale
+const places=[['winkle',950,160,.8],['barnacle',790,237,.8],['mussel',631,317,.8],['anemone',462,397,.8],['kelp',245,466,.85]];
+const life=document.getElementById('life');
+life.innerHTML=places.map(([n,x,y,k])=>`<g class="creature" transform="translate(${x} ${y}) scale(${k})">${art[n]()}</g>`).join('');
+const creatures=[...life.children];
+
+document.querySelectorAll('.tank').forEach(t=>{
+  t.innerHTML=`<svg viewBox="0 0 400 300" aria-hidden="true"><path d="M0 238L90 228L160 234L280 226L400 236V300H0Z" fill="#52605c"/><g transform="translate(200 234) scale(2.3)">${art[t.dataset.c]()}</g><g class="fill"><path d="M0 6Q50-6 100 6T200 6T300 6T400 6V320H0Z" fill="#1d7480" fill-opacity=".45"/></g></svg>`;
+  const b=t.parentElement.querySelector('button');
+  b.addEventListener('click',()=>{
+    const wet=t.classList.toggle('wet');
+    b.setAttribute('aria-pressed',wet);
+  });
+});
+
+const tide=document.getElementById('tide'),water=document.getElementById('water'),foam=document.getElementById('foam');
+const when=document.getElementById('when'),what=document.getElementById('what');
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let level=185;
+function draw(time){
+  let d='';
+  for(let x=0;x<=1200;x+=20){
+    const y=level+Math.sin(x/70+time/900)*4+Math.sin(x/31-time/1300)*2;
+    d+=(x?'L':'M')+x+' '+y.toFixed(1);
+  }
+  water.setAttribute('d',d+'V520H0Z');
+  // Clip the foam where the water meets the rock
+  const rock=[[340,462],[404,400],[522,392],[578,320],[684,312],[738,240],[842,232],[890,163]];
+  let end=340;
+  for(let i=1;i<rock.length;i++){
+    const [x1,y1]=rock[i-1],[x2,y2]=rock[i];
+    if(level<=y1&&level>=y2) end=x1+(x2-x1)*(y1-level)/(y1-y2);
+  }
+  const pts=d.slice(1).split('L').filter(p=>parseFloat(p)<=end);
+  foam.setAttribute('d','M'+pts.join('L'));
+}
+function update(){
+  const h=+tide.value;
+  level=320-135*Math.cos(h/12.4*2*Math.PI);
+  let dry=0;
+  creatures.forEach((c,i)=>{
+    const wet=level<places[i][2]-28;
+    c.classList.toggle('wet',wet);
+    if(!wet)dry++;
+  });
+  const title=h<.5||h>11.9?'High water':Math.abs(h-6.2)<.5?'Low water':h<6.2?'The tide is going out':'The tide is coming in';
+  const text=['','Only the splash zone is dry. Everything below is open and feeding.','The barnacles have shut their plates. The mussels are still feeding.','The mussels have clamped shut. The anemone is still open below.','The anemone has folded in. Only the kelp is still standing.','The whole shore is bare, and the kelp lies flat.'][dry];
+  if(when.textContent!==title)when.textContent=title;
+  if(what.textContent!==text)what.textContent=text;
+  tide.setAttribute('aria-valuetext',title+'. '+text);
+  if(still)draw(0);
+}
+tide.addEventListener('input',()=>{auto=false;update()});
+tide.addEventListener('pointerdown',()=>auto=false);
+tide.addEventListener('keydown',()=>auto=false);
+let auto=!still,start;
+if(still)tide.value=3.4;
+update();
+if(!still)requestAnimationFrame(function loop(t){
+  start??=t;
+  if(auto){
+    const p=Math.min(1,Math.max(0,(t-start-900)/5000));
+    tide.value=3.7*(1-Math.pow(1-p,3));
+    update();
+    if(p===1)auto=false;
+  }
+  if(scrollY<innerHeight*1.6)draw(t);
+  requestAnimationFrame(loop);
+});
+</script>
+</body>
+</html>

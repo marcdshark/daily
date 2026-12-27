@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One day of light</title>
+<meta name="description" content="Move the sun across the sky, walk down through twilight, and see how much daylight any latitude gets.">
+<style>
+:root{
+  --top:#829bc6; --mid:#dcb0a8; --low:#ffbe70; --near:#1d2a45; --ink:#101a33;
+  --night:#070b1c; --pale:#e9eef8; --sun:#ffd98a;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans:"Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif;
+  --gut:clamp(1.25rem,5vw,5rem);
+}
+*{box-sizing:border-box;margin:0}
+body{font:400 1.0625rem/1.6 var(--sans);background:var(--night);color:var(--pale);-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.05;text-wrap:balance}
+p{text-wrap:pretty}
+:focus-visible{outline:3px solid var(--sun);outline-offset:4px;border-radius:4px}
+
+/* The sky */
+.hero{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;background:var(--near)}
+.sky{position:relative;flex:1;min-height:30rem;overflow:hidden;background:linear-gradient(var(--top),var(--mid) 52%,var(--low) 84%)}
+.stars{position:absolute;left:0;top:0;width:1px;height:1px;border-radius:50%;opacity:0}
+.sun{position:absolute;left:26%;top:76%;width:clamp(3.5rem,7vw,6rem);aspect-ratio:1;border-radius:50%;translate:-50% -50%;background:#fff3d2;box-shadow:0 0 50px 18px #ffe3a3bb,0 0 170px 80px #ffcf7a66}
+.hills{position:absolute;left:0;bottom:-1px;width:100%;height:44%;display:block}
+.h1{fill:color-mix(in srgb,var(--low) 66%,var(--near))}
+.h2{fill:color-mix(in srgb,var(--low) 40%,var(--near))}
+.h3{fill:color-mix(in srgb,var(--low) 18%,var(--near))}
+.h4{fill:var(--near)}
+.title{position:relative;padding:clamp(2rem,7vh,5rem) var(--gut) 0;color:var(--ink);transition:color .5s}
+.title h1{font-size:clamp(3.2rem,9.5vw,8.5rem);letter-spacing:-.025em;line-height:.93;max-width:7ch}
+.title p{margin-top:1.3rem;max-width:30ch;font-size:clamp(1.08rem,1.5vw,1.3rem);line-height:1.45}
+
+.controls{padding:1rem var(--gut) 2rem;display:grid;grid-template-columns:minmax(15rem,1fr) 2fr;gap:1rem 3rem;align-items:center;color:#f4f6fb}
+.readout{min-height:7.2rem}
+.clock{font:400 2.6rem/1 var(--serif);font-variant-numeric:tabular-nums}
+.phase{font-weight:600;margin-top:.4rem}
+.note{font-size:.97rem;line-height:1.45;max-width:36ch}
+.drive{display:flex;gap:1.25rem;align-items:center}
+button{font:600 1rem/1 var(--sans);color:var(--ink);background:var(--sun);border:0;border-radius:99px;min-height:46px;min-width:8.2rem;padding:0 1.3rem;cursor:pointer;white-space:nowrap}
+button:hover{background:#ffe8b8}
+input[type=range]{width:100%;height:44px;accent-color:var(--sun);cursor:pointer}
+
+/* Down through twilight */
+.band{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:1rem 3rem;padding:clamp(3.5rem,9vh,6.5rem) var(--gut);align-items:start}
+.angle{font:400 clamp(2.8rem,7vw,6rem)/.95 var(--serif);letter-spacing:-.02em}
+.angle small{display:block;font:400 1rem/1.4 var(--sans);letter-spacing:0;margin-top:.7rem}
+.band h2,.band h3{font-size:clamp(1.7rem,3vw,2.5rem);margin-bottom:.8rem}
+.band p{max-width:56ch}
+.b1{background:linear-gradient(#a9d3ef,#f7dfb4);color:var(--ink)}
+.b2{background:linear-gradient(#f7dfb4,#e9a58c);color:var(--ink)}
+.b3{background:linear-gradient(#4b4b83,#29356b)}
+.b4{background:linear-gradient(#29356b,#121b40)}
+.b5{background:linear-gradient(#121b40,var(--night))}
+
+/* The year */
+.year{padding:clamp(4rem,10vh,7rem) var(--gut)}
+.year h2{font-size:clamp(2.3rem,5vw,4.4rem);letter-spacing:-.02em;max-width:15ch}
+.year>p{max-width:56ch;margin:1.2rem 0 2.5rem}
+.inputs{display:grid;grid-template-columns:1fr 1fr;gap:1rem 3rem}
+.inputs label{display:flex;justify-content:space-between;gap:1rem}
+.inputs output{font-weight:600;font-variant-numeric:tabular-nums}
+.chart{display:block;width:100%;height:clamp(17rem,48vh,29rem);margin-top:1.5rem;background:#0b1129;border-radius:6px}
+.months{display:flex;justify-content:space-between;font-size:.9rem;color:#bcc7e2;padding-top:.5rem}
+.key{display:flex;flex-wrap:wrap;gap:.4rem 1.6rem;list-style:none;padding:0;margin-top:1.2rem;font-size:.95rem}
+.key li::before{content:"";display:inline-block;width:.85em;height:.85em;border-radius:50%;margin-right:.5em;background:var(--c);vertical-align:-.06em}
+.result{font:400 clamp(1.4rem,2.6vw,2.1rem)/1.35 var(--serif);margin-top:2.2rem;max-width:34ch;min-height:4em}
+footer{padding:0 var(--gut) 3.5rem;font-size:.95rem;color:#bcc7e2}
+footer p{max-width:62ch}
+
+@media(max-width:760px){
+  .controls,.band,.inputs{grid-template-columns:minmax(0,1fr)}
+  .sky{min-height:26rem}
+  .months span:nth-child(even){display:none}
+}
+</style>
+</head>
+<body>
+<main>
+<section class="hero" id="hero">
+  <div class="sky">
+    <div class="stars" id="stars"></div>
+    <div class="sun" id="sun"></div>
+    <svg class="hills" viewBox="0 0 1440 400" preserveAspectRatio="none" aria-hidden="true">
+      <path class="h1" d="M0 190 C90 170 150 95 235 110 S360 185 450 160 S590 60 690 78 S850 180 950 158 S1130 70 1220 92 S1370 165 1440 140 V400 H0Z"/>
+      <path class="h2" d="M0 215 C120 235 210 175 330 190 S520 262 650 235 S860 150 990 178 S1210 262 1440 200 V400 H0Z"/>
+      <path class="h3" d="M0 300 C140 245 260 238 400 275 S690 330 840 292 S1130 225 1260 250 S1390 290 1440 285 V400 H0Z"/>
+      <path class="h4" d="M0 335 C200 372 340 322 540 335 S900 392 1090 352 S1330 312 1440 338 V400 H0Z"/>
+    </svg>
+    <div class="title" id="title">
+      <h1>One day of light</h1>
+      <p>Drag the hour and watch the sky answer.</p>
+    </div>
+  </div>
+  <div class="controls">
+    <div class="readout">
+      <div class="clock" id="clock">06:20</div>
+      <p class="phase" id="phase">Golden hour</p>
+      <p class="note" id="note">Low sunlight crosses more air, which scatters the blue away and leaves the warm colours.</p>
+    </div>
+    <div class="drive">
+      <button id="play" type="button">Play the day</button>
+      <input id="time" type="range" min="0" max="24" step="0.02" value="6.34" aria-label="Hour of the day">
+    </div>
+  </div>
+</section>
+
+<section aria-label="The stages of twilight">
+  <div class="band b1">
+    <div class="angle">Above 0°<small>Sun over the horizon</small></div>
+    <div><h2>Day</h2><p>Air scatters short blue wavelengths far more than long red ones, so blue reaches you from every direction. The sun you see touching the horizon is partly an illusion: the atmosphere bends its light upward, and by then the true disc has already gone below.</p></div>
+  </div>
+  <div class="band b2">
+    <div class="angle">0° to 6°<small>Sun below the horizon</small></div>
+    <div><h3>Civil twilight</h3><p>There is usually still enough light to walk or read outside. On a clear evening, turn your back to the sunset. The blue-grey band rising in the east is the shadow of the Earth, and the pink above it is called the Belt of Venus.</p></div>
+  </div>
+  <div class="band b3">
+    <div class="angle">6° to 12°<small>Sun below the horizon</small></div>
+    <div><h3>Nautical twilight</h3><p>The bright stars are out, and at sea the horizon is still a visible line. Navigators need both at once to measure a star’s height with a sextant, which is how this stage got its name.</p></div>
+  </div>
+  <div class="band b4">
+    <div class="angle">12° to 18°<small>Sun below the horizon</small></div>
+    <div><h3>Astronomical twilight</h3><p>Most people would call this night. A trace of sunlight still reaches the upper air, though, and it is enough to wash out the faintest galaxies and nebulae.</p></div>
+  </div>
+  <div class="band b5">
+    <div class="angle">Past 18°<small>Sun below the horizon</small></div>
+    <div><h3>Night</h3><p>The sun no longer lights any part of the sky you can see. Away from towns and moonlight, give your eyes about half an hour and the Milky Way comes forward.</p></div>
+  </div>
+</section>
+
+<section class="year">
+  <h2>How much light does your place get?</h2>
+  <p>Choose a latitude. Each vertical slice of the chart is one day, midnight to midnight, with solar noon through the middle.</p>
+  <div class="inputs">
+    <div><label for="lat">Latitude <output id="latOut" for="lat"></output></label><input id="lat" type="range" min="-90" max="90" step="1" value="52"></div>
+    <div><label for="day">Date <output id="dayOut" for="day"></output></label><input id="day" type="range" min="1" max="365" step="1" value="172"></div>
+  </div>
+  <svg class="chart" id="chart" viewBox="0 0 364 24" preserveAspectRatio="none" role="img" aria-label="Daylight and twilight through the year at the chosen latitude">
+    <path id="p3" fill="#1f2b5c"/><path id="p2" fill="#4b4f8c"/><path id="p1" fill="#e08f7c"/><path id="p0" fill="#ffdf9b"/>
+    <line id="mark" y1="0" y2="24" stroke="#fff" stroke-width="2" vector-effect="non-scaling-stroke"/>
+  </svg>
+  <div class="months" aria-hidden="true"><span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span><span>May</span><span>Jun</span><span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span></div>
+  <ul class="key"><li style="--c:#ffdf9b">Day</li><li style="--c:#e08f7c">Civil</li><li style="--c:#7a7fc4">Nautical</li><li style="--c:#3b4b94">Astronomical</li></ul>
+  <p class="result" id="result"></p>
+</section>
+</main>
+<footer><p>The opening sky follows an equinox day at 45° north, in solar time. The yearly chart uses a simplified model of the sun’s path, so expect it to differ from published tables by a few minutes, and by more near the poles.</p></footer>
+
+<script>
+const $=id=>document.getElementById(id), rad=Math.PI/180;
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* Sky colours keyed to the sun's altitude: top, middle, low, near hill */
+const keys=[
+  [-18,'070b1c','0d1430','18213f','050816'],
+  [-12,'0c1536','1c2a56','3a4470','080d20'],
+  [-6,'1c2f63','5a5f96','d98f7c','10182f'],
+  [0,'829bc6','dcb0a8','ffb765','1b2843'],
+  [8,'8fbadb','c3dae3','ffe4b3','1e3d48'],
+  [30,'74b5e6','addaf0','e2f2f7','1d4a48']
+].map(k=>[k[0],...k.slice(1).map(h=>[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)))]);
+function colours(a){
+  a=Math.max(-18,Math.min(30,a));
+  let i=0; while(i<keys.length-2&&a>keys[i+1][0])i++;
+  const p=keys[i],q=keys[i+1],f=(a-p[0])/(q[0]-p[0]);
+  return [1,2,3,4].map(c=>`rgb(${p[c].map((v,j)=>Math.round(v+(q[c][j]-v)*f))})`);
+}
+function stage(a,am){
+  if(a>25)return['High sun','Light takes its shortest path through the air. Shadows are small and the sky is at its bluest.'];
+  if(a>8)return[am?'Morning':'Afternoon','The warmth has left the light, but shadows still show the shape of the land.'];
+  if(a>-.8)return['Golden hour','Low sunlight crosses more air, which scatters the blue away and leaves the warm colours.'];
+  if(a>-6)return[am?'Civil dawn':'Civil dusk','The sun is out of sight and the sky does the lighting. Shadows all but disappear.'];
+  if(a>-12)return[am?'Nautical dawn':'Nautical dusk','Bright stars above, and a horizon you can still trace.'];
+  if(a>-18)return[am?'Astronomical dawn':'Astronomical dusk','It looks like night, but a little sunlight remains in the upper air.'];
+  return['Night','The sun is far enough down that none of its light reaches this sky.'];
+}
+$('stars').style.boxShadow=Array.from({length:150},()=>{
+  const s=Math.random();
+  return `${(Math.random()*100).toFixed(1)}vw ${(Math.random()*62).toFixed(1)}vh 0 ${s>.9?1.2:s>.6?.6:.1}px rgba(255,255,255,${(.4+Math.random()*.6).toFixed(2)})`;
+}).join();
+
+function setText(el,t){if(el.textContent!==t)el.textContent=t}
+function paint(t){
+  const a=Math.asin(Math.cos(45*rad)*Math.cos((t-12)*15*rad))/rad;
+  const c=colours(a),h=$('hero').style;
+  ['--top','--mid','--low','--near'].forEach((n,i)=>h.setProperty(n,c[i]));
+  $('sun').style.left=t/24*100+'%';
+  $('sun').style.top=80-a*1.45+'%';
+  $('stars').style.opacity=Math.max(0,Math.min(1,(-a-4)/10));
+  $('title').style.color=a>-1.5?'#101a33':'#f4f6fb';
+  const m=Math.round(t*60)%1440;
+  const clock=String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+  const s=stage(a,t<12);
+  setText($('clock'),clock);setText($('phase'),s[0]);setText($('note'),s[1]);
+  $('time').setAttribute('aria-valuetext',clock+', '+s[0]);
+}
+
+let raf=0;
+function stop(){cancelAnimationFrame(raf);raf=0;$('play').textContent='Play the day'}
+function run(speed,until){
+  let last=performance.now(),t=+$('time').value;
+  const step=now=>{
+    t+=Math.min(now-last,60)/1000*speed;last=now;
+    if(until&&t>=until){$('time').value=until;paint(until);stop();return}
+    t%=24;$('time').value=t;paint(t);raf=requestAnimationFrame(step);
+  };
+  raf=requestAnimationFrame(step);
+}
+$('time').addEventListener('input',e=>{stop();paint(+e.target.value)});
+$('play').addEventListener('click',()=>{
+  if(raf)return stop();
+  $('play').textContent='Pause';run(1);
+});
+if(still)paint(6.34);
+else{$('time').value=4.9;paint(4.9);run(.5,6.34)}
+
+/* Hours per day the sun spends above a given altitude */
+function hours(lat,d,alt){
+  const dec=-23.44*Math.cos(2*Math.PI*(d+10)/365)*rad, p=Math.max(-89.99,Math.min(89.99,lat))*rad;
+  const x=(Math.sin(alt*rad)-Math.sin(p)*Math.sin(dec))/(Math.cos(p)*Math.cos(dec));
+  return 2*Math.acos(Math.max(-1,Math.min(1,x)))/rad/15;
+}
+function span(h){
+  const m=Math.round(h*60),a=Math.floor(m/60),b=m%60;
+  return [a&&a+(a===1?' hour':' hours'),b&&b+(b===1?' minute':' minutes')].filter(Boolean).join(' ');
+}
+function year(){
+  const lat=+$('lat').value,d=+$('day').value;
+  [-.833,-6,-12,-18].forEach((alt,i)=>{
+    const up=[],down=[];
+    for(let k=1;k<=365;k++){
+      const h=hours(lat,k,alt)/2;
+      up.push(`${k-1} ${(12-h).toFixed(3)}`);down.unshift(`${k-1} ${(12+h).toFixed(3)}`);
+    }
+    $('p'+i).setAttribute('d','M'+up.concat(down).join('L')+'Z');
+  });
+  $('mark').setAttribute('x1',d-1);$('mark').setAttribute('x2',d-1);
+  const place=lat===0?'the equator':Math.abs(lat)+'° '+(lat>0?'north':'south');
+  const date=new Date(2025,0,d).toLocaleDateString('en-GB',{day:'numeric',month:'long'});
+  $('latOut').textContent=lat===0?'Equator':place;
+  $('dayOut').textContent=date;
+  $('lat').setAttribute('aria-valuetext',place);$('day').setAttribute('aria-valuetext',date);
+  const light=hours(lat,d,-.833),civil=hours(lat,d,-6)-light;
+  let s=`On ${date} at ${place}, `;
+  if(light>23.99)s+='the sun never sets.';
+  else if(light<.01)s+='the sun never rises'+(civil>.01?`, but there are ${span(civil)} of civil twilight.`:'.');
+  else s+=`the sun is up for ${span(light)}`+(civil>.01?`, with ${span(civil)} of civil twilight around it.`:'.');
+  $('result').textContent=s;
+}
+const now=new Date();
+$('day').value=Math.min(365,Math.round((Date.UTC(2025,now.getMonth(),now.getDate())-Date.UTC(2025,0,1))/864e5)+1);
+$('lat').addEventListener('input',year);$('day').addEventListener('input',year);
+year();
+</script>
+</body>
+</html>

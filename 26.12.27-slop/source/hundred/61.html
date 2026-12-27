@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slack Water: a tide almanac for one lunar month</title>
+<style>
+:root{
+  --sky:#cfe0dc; --ink:#0f3138; --deep:#154750; --sea:#2f7a80; --glass:#8fbdb8;
+  --foam:#f3f7f2; --buoy:#d8432b; --sand:#dcc194;
+  --pad:clamp(1.25rem,5vw,5rem);
+  --face:"Gill Sans","Gill Sans MT","Gill Sans Nova",Optima,Candara,"Trebuchet MS",sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--foam);color:var(--ink);font:400 1.125rem/1.6 var(--face)}
+h1,h2,h3,p{margin:0}
+h1,h2{font-weight:400;text-wrap:balance;letter-spacing:-.02em}
+h2{font-size:clamp(2rem,4.4vw,3.5rem);line-height:1.08}
+a{color:inherit;text-underline-offset:.25em}
+:focus-visible{outline:3px solid var(--buoy);outline-offset:4px}
+
+.hero{position:relative;height:76vh;height:76svh;min-height:510px;background:var(--sky);overflow:hidden}
+#scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+.top{position:relative;display:flex;justify-content:space-between;align-items:baseline;gap:1rem;padding:1.4rem var(--pad)}
+.name{font-size:1.35rem;text-decoration:none}
+.top nav{display:flex;gap:1.5rem;font-size:1rem}
+.hero h1{position:relative;padding:clamp(.8rem,4vh,3rem) var(--pad) 0;max-width:15em;font-size:clamp(2.6rem,min(7vw,11vh),6rem);line-height:1}
+
+.helm{background:var(--ink);color:var(--foam);padding:1.6rem var(--pad) 2rem}
+.read{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem 2rem;margin:0 0 1.3rem}
+.read dt{font-size:.95rem;color:var(--glass)}
+.read dd{margin:0;font-size:clamp(1.15rem,2vw,1.6rem);line-height:1.25;font-variant-numeric:tabular-nums}
+.drive{display:flex;align-items:center;gap:1.4rem}
+button{font:inherit;font-size:1rem;color:var(--foam);background:var(--buoy);background:#c23a24;border:0;border-radius:3px;padding:.65rem 1.2rem;cursor:pointer;white-space:nowrap;min-width:8.4em}
+button:hover{background:#a92f1b}
+button:focus-visible{outline-color:var(--foam)}
+input[type=range]{flex:1;min-width:0;height:44px;margin:0;background:none;-webkit-appearance:none;appearance:none;cursor:grab}
+input[type=range]::-webkit-slider-runnable-track{height:3px;background:var(--sea)}
+input[type=range]::-moz-range-track{height:3px;background:var(--sea)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-11.5px;border-radius:50%;background:var(--sand);border:0}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:var(--sand);border:0}
+
+section{padding:clamp(4rem,10vw,8rem) var(--pad)}
+.lead{max-width:36rem;margin-top:1.2rem}
+.strip{overflow-x:auto;margin-top:2.6rem}
+#month{display:block;width:100%;min-width:860px;height:auto;cursor:crosshair}
+#month text{font:15px var(--face);fill:var(--ink)}
+
+.pull{background:var(--sky)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:clamp(2rem,6vw,6rem);margin-top:3rem}
+.pair svg{width:100%;height:auto;display:block;margin-bottom:1.2rem}
+.pair h3{font-size:1.6rem;font-weight:400;margin-bottom:.3rem}
+.pair p{max-width:32rem}
+
+.shore{background:var(--deep);color:var(--foam)}
+.zones{list-style:none;margin:3rem 0 0;padding:0}
+.zones li{--i:0;margin-left:calc(var(--i)*7%);display:grid;grid-template-columns:5rem 1fr 7rem;gap:1.5rem;align-items:baseline;padding:1.2rem 1.4rem;background:var(--sand);color:var(--ink);transition:background .5s,color .5s}
+.zones li.wet{background:#236068;color:var(--foam)}
+.zones h3{font-size:1.45rem;font-weight:400;line-height:1.2}
+.zones .m,.zones .s{font-variant-numeric:tabular-nums}
+.zones .s{text-align:right}
+
+footer{background:var(--ink);color:var(--foam);padding:3rem var(--pad)}
+footer p{max-width:42rem}
+@media(max-width:720px){
+  .read{grid-template-columns:1fr 1fr}
+  .pair{grid-template-columns:1fr}
+  .top nav{gap:1rem}
+  .hero h1{padding-top:clamp(3.5rem,11vh,6rem);font-size:clamp(2.2rem,10.5vw,3.4rem)}
+  .zones li{margin-left:calc(var(--i)*3%);grid-template-columns:3.4rem 1fr;gap:.2rem .8rem;padding:1rem}
+  .zones .s{grid-column:2;text-align:left}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.zones li{transition:none}}
+</style>
+</head>
+<body>
+<header class="hero" id="top">
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div class="top">
+    <a class="name" href="#top">Slack Water</a>
+    <nav aria-label="Page"><a href="#moon">Month</a><a href="#pull">Pull</a><a href="#shore">Shore</a></nav>
+  </div>
+  <h1>The moon moves the furniture twice a day.</h1>
+</header>
+
+<div class="helm">
+  <dl class="read">
+    <div><dt>Moment</dt><dd id="when"></dd></div>
+    <div><dt>Water height</dt><dd id="height"></dd></div>
+    <div><dt id="nextLabel">Next turn</dt><dd id="next"></dd></div>
+    <div><dt>Moon</dt><dd id="phase"></dd></div>
+  </dl>
+  <div class="drive">
+    <button id="play" type="button">Run the tide</button>
+    <input id="time" type="range" min="0" max="708" step="0.25" aria-label="Move through the lunar month">
+  </div>
+</div>
+
+<main>
+<section id="moon">
+  <h2>A month of water, starting today</h2>
+  <p class="lead">Each narrow wave is one tide. Watch the whole pattern swell and pinch as the moon goes round. Select any point to send the harbour there.</p>
+  <div class="strip" tabindex="0" role="region" aria-label="Tide chart for the lunar month">
+    <svg id="month" viewBox="0 0 1200 330" role="img" aria-label="Tide heights over 29.5 days, with two periods of large tides and two of small tides"></svg>
+  </div>
+</section>
+
+<section class="pull" id="pull">
+  <h2>Two bodies, one ocean</h2>
+  <p class="lead">The sun is vastly heavier, but the moon is close. Its tidal pull is a little more than twice as strong, so the moon sets the beat and the sun adjusts the volume.</p>
+  <div class="pair">
+    <div>
+      <svg viewBox="0 0 480 200" role="img" aria-label="Sun, moon and Earth in one line, with the ocean stretched along it">
+        <circle cx="0" cy="100" r="62" fill="#dcc194"/><path d="M75 100H400" stroke="#0f3138" stroke-dasharray="2 8"/>
+        <ellipse cx="370" cy="100" rx="88" ry="47" fill="#2f7a80"/><circle cx="370" cy="100" r="42" fill="#0f3138"/><circle cx="205" cy="100" r="15" fill="#f3f7f2"/>
+      </svg>
+      <h3>Spring tides</h3>
+      <p>At new and full moon the pulls line up. Highs climb higher, lows fall lower, and the far rocks come out. The name has nothing to do with the season.</p>
+    </div>
+    <div>
+      <svg viewBox="0 0 480 200" role="img" aria-label="Moon at a right angle to the sun, with the ocean only slightly stretched">
+        <circle cx="0" cy="100" r="62" fill="#dcc194"/><path d="M75 100H370V25" fill="none" stroke="#0f3138" stroke-dasharray="2 8"/>
+        <ellipse cx="370" cy="100" rx="54" ry="61" fill="#2f7a80"/><circle cx="370" cy="100" r="42" fill="#0f3138"/><circle cx="370" cy="17" r="15" fill="#f3f7f2"/>
+      </svg>
+      <h3>Neap tides</h3>
+      <p>At the quarter moons the sun pulls across the moon’s line and softens it. The sea still comes and goes, but it keeps to the middle of the beach.</p>
+    </div>
+  </div>
+</section>
+
+<section class="shore" id="shore">
+  <h2>Who lives on which step</h2>
+  <p class="lead">A rocky North Atlantic shore is sorted by patience: how long can you wait for the water? These steps flood and dry with the harbour above.</p>
+  <ol class="zones" id="zones"></ol>
+</section>
+</main>
+
+<footer><p>The moon phase here is calculated from the average lunar cycle. The tide is an idealised harbour, driven only by the main lunar and solar rhythms, so please use a local tide table before you go anywhere near the real thing.</p></footer>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id), TAU=Math.PI*2, SYN=29.530588853, HR=36e5;
+const NEW=Date.UTC(2000,0,6,18,14), SPAN=708;
+const start=new Date(); start.setHours(0,0,0,0);
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let t=(Date.now()-start)/HR, shown=null, playing=false;
+
+const stamp=h=>start.getTime()+h*HR;
+const age=h=>{const d=(stamp(h)-NEW)/864e5/SYN;return d-Math.floor(d)};
+// Main lunar (12.42 h) and solar (12 h) tides, in step at new and full moon
+function level(h){const x=age(h)*SYN*24;return 3.2+2*Math.cos(TAU*x/12.4206012)+.8*Math.cos(TAU*x/12)}
+function moonName(p){return ['New moon','Waxing crescent','First quarter','Waxing gibbous','Full moon','Waning gibbous','Last quarter','Waning crescent'][Math.round(p*8)%8]}
+function nextTurn(h){
+  const s=1/12, up=level(h+s)>level(h);
+  for(let x=h+s;x<h+14;x+=s) if((level(x+s)>level(x))!==up) return {x,up};
+  return {x:h,up};
+}
+const fDay=new Intl.DateTimeFormat('en-GB',{weekday:'short',day:'numeric',month:'short'});
+const fTime=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit'});
+
+const zones=[
+ [5.8,'Splash zone','Black lichen and small periwinkles, living mostly on spray'],
+ [4.6,'Upper shore','Channelled wrack and barnacles, shut tight until the sea returns'],
+ [3.2,'Middle shore','Bladder wrack, and limpets that graze and then come home'],
+ [1.8,'Lower shore','Serrated wrack, with beadlet anemones folded up like sweets'],
+ [0.7,'Kelp edge','Oarweed and blue-rayed limpets, bare only at spring lows']];
+$('zones').innerHTML=zones.map((z,i)=>`<li style="--i:${i}"><span class="m">${z[0].toFixed(1)} m</span><div><h3>${z[1]}</h3><p>${z[2]}</p></div><span class="s"></span></li>`).join('');
+const items=[...$('zones').children];
+
+// Month chart
+const X=h=>h/SPAN*1200, Y=v=>235-v*35;
+let d='';for(let h=0;h<=SPAN;h+=.5)d+=(h?'L':'M')+X(h).toFixed(1)+' '+Y(level(h)).toFixed(1);
+let g=`<path d="${d}L1200 235L0 235Z" fill="#8fbdb8"/><path d="${d}" fill="none" stroke="#154750" stroke-width="1.5"/>`;
+for(let k=0;k<10;k++){
+  const h=36+k*70.6,p=age(h),w=p>.5,c=Math.cos(TAU*p),r=15;
+  g+=`<g transform="translate(${X(h)} 270)"><circle r="${r}" fill="#154750"/><path transform="scale(${w?-1:1} 1)" d="M0 ${-r}A${r} ${r} 0 0 1 0 ${r}A${Math.abs(c)*r} ${r} 0 0 ${c>0?0:1} 0 ${-r}" fill="#dcc194"/><text y="42" text-anchor="middle">${new Date(stamp(h)).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</text></g>`;
+}
+g+='<g id="mark"><path d="M0 8V240" stroke="#d8432b" stroke-width="2"/><circle r="7" fill="#d8432b"/></g>';
+$('month').innerHTML=g;
+const mark=$('mark');
+$('month').addEventListener('click',e=>{const b=$('month').getBoundingClientRect();stop();set((e.clientX-b.left)/b.width*SPAN)});
+
+function set(h){
+  t=Math.max(0,Math.min(SPAN,h));
+  const v=level(t),n=nextTurn(t),now=new Date(stamp(t)),p=age(t);
+  $('time').value=t;
+  $('when').textContent=fDay.format(now)+', '+fTime.format(now);
+  $('time').setAttribute('aria-valuetext',$('when').textContent+', water '+v.toFixed(1)+' metres');
+  $('height').textContent=v.toFixed(1)+' m, '+(n.up?'rising':'falling');
+  $('nextLabel').textContent=n.up?'Next high water':'Next low water';
+  $('next').textContent=fTime.format(new Date(stamp(n.x)))+', '+level(n.x).toFixed(1)+' m';
+  $('phase').textContent=moonName(p);
+  mark.setAttribute('transform',`translate(${X(t)} 0)`);
+  mark.lastChild.setAttribute('cy',Y(v));
+  items.forEach((el,i)=>{const wet=v>=zones[i][0];el.classList.toggle('wet',wet);el.lastChild.textContent=wet?'Under water':'Bare rock'});
+  if(still){shown=v;draw(0)}
+}
+
+// Harbour scene
+const cv=$('scene'),c=cv.getContext('2d');let W=0,H=0;
+function size(){const r=cv.getBoundingClientRect(),q=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;cv.width=W*q;cv.height=H*q;c.setTransform(q,0,0,q,0,0);if(shown!==null)draw(0)}
+function moon(x,y,r,p){
+  c.save();c.translate(x,y);
+  c.fillStyle='#b3cbc7';c.beginPath();c.arc(0,0,r,0,TAU);c.fill();
+  if(p>.5)c.scale(-1,1);
+  const k=Math.cos(TAU*p);
+  c.fillStyle='#fffaf0';c.beginPath();c.arc(0,0,r,-Math.PI/2,Math.PI/2);
+  c.ellipse(0,0,Math.abs(k)*r,r,0,Math.PI/2,-Math.PI/2,k>0);c.fill();c.restore();
+}
+function wave(y,amp,len,sh,col){
+  c.fillStyle=col;c.beginPath();c.moveTo(0,H);
+  for(let x=0;x<=W+8;x+=8)c.lineTo(x,y+Math.sin(x/len+sh)*amp+Math.sin(x/len*.43-sh*.7)*amp*.7);
+  c.lineTo(W,H);c.fill();
+}
+function draw(ms){
+  const s=ms/1000,small=W<720,hi=H*(small?.67:.62),lo=H*.94;
+  const y=v=>lo-(v/6)*(lo-hi), w=y(shown);
+  c.clearRect(0,0,W,H);
+  if(small)moon(W-58,96,30,age(t));else moon(W*.82,H*.27,Math.min(W*.085,H*.17),age(t));
+  // far headland
+  c.fillStyle='#a5c5c0';c.beginPath();c.moveTo(W*.45,H);c.lineTo(W*.45,hi+10);
+  c.bezierCurveTo(W*.6,hi-6,W*.68,hi-H*.09,W*.8,hi-H*.07);c.bezierCurveTo(W*.9,hi-H*.05,W*.94,hi-H*.12,W,hi-H*.11);c.lineTo(W,H);c.fill();
+  // beach
+  c.fillStyle='#dcc194';c.beginPath();c.moveTo(0,hi-8);c.bezierCurveTo(W*.2,hi,W*.4,lo-10,W,lo+4);c.lineTo(W,H);c.lineTo(0,H);c.fill();
+  wave(w-7,2.5,70,s*.5,'#8fbdb8');
+  // tide gauge
+  const gx=W*(small?.76:.7),gw=small?18:24;
+  c.fillStyle='#f3f7f2';c.fillRect(gx,y(6.5),gw,H);
+  c.fillStyle='#d8432b';for(let m=0;m<6.5;m++)c.fillRect(gx,y(m+.5),gw,y(m)-y(m+.5));
+  c.fillStyle='#0f3138';c.fillRect(gx-5,y(6.5)-6,gw+10,6);
+  wave(w,3,52,-s*.7,'rgba(47,122,128,.88)');
+  // buoy
+  const bx=W*(small?.46:.52),by=w+Math.sin(bx/52-s*.7)*3;
+  c.save();c.translate(bx,by+4);c.rotate(Math.sin(s*.9)*.09);
+  c.fillStyle='#0f3138';c.fillRect(-1.5,-46,3,20);c.beginPath();c.arc(0,-47,4,0,TAU);c.fill();
+  c.fillStyle='#d8432b';c.beginPath();c.moveTo(-7,-28);c.lineTo(7,-28);c.lineTo(16,6);c.lineTo(-16,6);c.fill();
+  c.fillStyle='#f3f7f2';c.beginPath();c.moveTo(-9.6,-18);c.lineTo(9.6,-18);c.lineTo(12,-9);c.lineTo(-12,-9);c.fill();c.restore();
+  wave(w+16,4,84,s*.55+2,'rgba(21,71,80,.8)');
+}
+let last=0;
+function frame(ms){
+  const dt=Math.min(.05,(ms-last)/1000);last=ms;
+  if(playing){if(t>=SPAN)stop();else set(t+dt*3)}
+  if(!still){shown+=(level(t)-shown)*Math.min(1,dt*6);if(scrollY<H)draw(ms)}
+  if(!still||playing)requestAnimationFrame(frame);
+}
+function stop(){playing=false;$('play').textContent='Run the tide'}
+$('play').addEventListener('click',()=>{
+  if(playing)return stop();
+  if(t>=SPAN)set(0);
+  playing=true;$('play').textContent='Hold the tide';
+  if(still){last=performance.now();requestAnimationFrame(frame)}
+});
+$('time').addEventListener('input',e=>{stop();set(+e.target.value)});
+addEventListener('resize',size);
+shown=level(t);size();set(t);
+if(!still)requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

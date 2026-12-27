@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saltholme Sea Pool: open when the sea says so</title>
+<meta name="description" content="A tidal swimming pool that keeps the sea's hours. Drag through the day to see when the water lets you in.">
+<style>
+:root{
+  --ink:#0f302f; --deep:#0c2a2e; --glass:#dfebe7; --foam:#f3f8f6;
+  --mid:#3f6664; --line:#a9c4be; --cap:#f2583e; --lichen:#f0c24b;
+  --pad:clamp(1.25rem,5vw,5rem);
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{font:400 1.0625rem/1.6 "Avenir Next",Avenir,"Segoe UI",Candara,system-ui,sans-serif;color:var(--ink);background:var(--glass);-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:Optima,Candara,"Gill Sans","Gill Sans MT","Avenir Next",sans-serif;font-weight:400;text-wrap:balance}
+h2{font-size:clamp(2rem,4.4vw,3.5rem);line-height:1.08;letter-spacing:-.02em}
+a{color:inherit;text-underline-offset:.25em;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid var(--cap);outline-offset:4px;border-radius:2px}
+
+/* Hero */
+.hero{position:relative;height:calc(100svh - 215px);min-height:470px;overflow:hidden;background:#a9cfe0;color:var(--ink)}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.over{position:relative;padding:1.5rem var(--pad)}
+nav{display:flex;flex-wrap:wrap;gap:.5rem 2rem;align-items:baseline}
+nav a{text-decoration:none;padding:.35rem 0}
+nav a:hover{text-decoration:underline}
+nav .name{font-family:Optima,Candara,"Gill Sans",sans-serif;font-size:1.3rem;margin-right:auto}
+h1{font-size:clamp(2.7rem,7.2vw,6.4rem);line-height:.98;letter-spacing:-.03em;max-width:9.5em;margin-top:clamp(1.2rem,4.5vh,3.5rem)}
+
+/* Tide control */
+.tide{background:var(--deep);color:var(--foam);padding:1.1rem var(--pad) 1.2rem;min-height:215px}
+.read{display:flex;flex-wrap:wrap;gap:.2rem 2rem;align-items:baseline;font-variant-numeric:tabular-nums}
+.read time{font-family:Optima,Candara,"Gill Sans",sans-serif;font-size:2.3rem;line-height:1.1;min-width:2.7em}
+#status{font-size:1.125rem;flex:1 1 16rem}
+#height{color:#b4cfca}
+.curve{position:relative;height:86px;margin-top:.7rem;touch-action:pan-y;cursor:ew-resize}
+.curve svg{width:100%;height:100%;display:block;overflow:visible}
+.curve input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;pointer-events:none}
+.curve:focus-within{outline:2px solid var(--lichen);outline-offset:6px;border-radius:3px}
+#mark{position:absolute;width:24px;height:24px;margin:-12px;border-radius:50%;background:var(--cap);border:3px solid var(--foam);pointer-events:none}
+.hours{display:flex;justify-content:space-between;color:#b4cfca;font-size:.875rem;margin-top:.45rem;font-variant-numeric:tabular-nums}
+
+/* Sections */
+section{padding:clamp(4rem,10vw,8.5rem) var(--pad)}
+.pool{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:2.5rem clamp(2rem,7vw,7rem)}
+.pool p+p{margin-top:1.1rem}
+.pool p{max-width:36em}
+.section-art{grid-column:1/-1;width:100%;height:auto;margin-top:1rem}
+.section-art text{font:400 15px "Avenir Next",Avenir,"Segoe UI",sans-serif;fill:var(--ink)}
+
+.week{background:var(--foam)}
+.week header{display:grid;gap:1rem;max-width:42rem;margin-bottom:2.8rem}
+.key{display:inline-block;width:1.6em;height:.7em;background:var(--lichen);border-radius:2px;margin-right:.3em}
+.day{display:grid;grid-template-columns:7rem minmax(0,1fr) 15.5rem;gap:0 2rem;align-items:center;border-top:1px solid var(--line);padding:.7rem 0}
+.day:last-child{border-bottom:1px solid var(--line)}
+.day h3{font-size:1.35rem}
+.day svg{width:100%;height:58px;display:block}
+.day p{font-variant-numeric:tabular-nums;line-height:1.4}
+
+.cold{background:var(--ink);color:var(--foam)}
+.cold h2{max-width:13em}
+.steps{list-style:none;padding:0;margin-top:clamp(2.5rem,6vw,5rem)}
+.steps li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:.4rem 3rem;padding:1.5rem 0;border-top:1px solid #3a605e}
+.steps li:nth-child(2){margin-left:6%}
+.steps li:nth-child(3){margin-left:12%}
+.steps li:nth-child(4){margin-left:18%}
+.steps h3{font-size:clamp(1.35rem,2.3vw,1.8rem);line-height:1.2}
+.steps p{color:#cfe0dc;max-width:36em}
+
+.visit{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:2rem clamp(2rem,7vw,7rem);background:var(--lichen)}
+.visit dt{font-weight:600}
+.visit dd{margin-bottom:1.2rem;max-width:34em}
+.visit h2+a{display:inline-block;margin-top:1.8rem;background:var(--ink);color:var(--foam);text-decoration:none;padding:.85rem 1.5rem;border-radius:3px}
+.visit h2+a:hover{background:#1c4b49}
+footer{padding:1.6rem var(--pad);background:var(--deep);color:#b4cfca;font-size:.9375rem}
+
+@media(max-width:760px){
+  .pool,.visit{grid-template-columns:minmax(0,1fr)}
+  .steps li{grid-template-columns:minmax(0,1fr)}
+  .steps li:nth-child(n){margin-left:0}
+  .day{grid-template-columns:minmax(0,1fr);gap:.35rem}
+  .hero{height:calc(100svh - 250px);min-height:430px}
+  nav .name{flex-basis:100%}
+  .artwrap{overflow-x:auto;grid-column:1/-1}
+  .artwrap svg{min-width:680px}
+}
+.artwrap{grid-column:1/-1}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<div class="hero" id="hero">
+  <canvas id="scene" role="img" aria-label="An oval stone pool standing in the sea. The tide, the light and the swimmers change with the time chosen below."></canvas>
+  <div class="over">
+    <nav aria-label="Main">
+      <a class="name" href="#hero">Saltholme Sea Pool</a>
+      <a href="#pool">The pool</a>
+      <a href="#week">Swim times</a>
+      <a href="#cold">Cold water</a>
+      <a href="#visit">Visit</a>
+    </nav>
+    <h1>Open when the sea says so</h1>
+  </div>
+</div>
+
+<div class="tide">
+  <div class="read">
+    <time id="clock">08:36</time>
+    <span id="status"></span>
+    <span id="height"></span>
+  </div>
+  <div class="curve" id="curve">
+    <svg viewBox="0 0 1000 86" preserveAspectRatio="none" aria-hidden="true" id="curveSvg"></svg>
+    <span id="mark"></span>
+    <input id="range" type="range" min="0" max="24" step="0.1" value="8.6" aria-label="Time of day">
+  </div>
+  <div class="hours" aria-hidden="true"><span>Midnight</span><span>06:00</span><span>Noon</span><span>18:00</span><span>Midnight</span></div>
+</div>
+
+<main>
+<section class="pool" id="pool">
+  <h2>Twice a day the tide takes the pool away, and gives it back clean.</h2>
+  <div>
+    <p>Saltholme is a ring of stone built on the foreshore. As the tide climbs, waves come over the wall and the pool disappears into the sea. As it falls, the wall surfaces with a fresh fill of water held inside.</p>
+    <p>There is no pump, no heater and no chlorine. There is also no fixed opening time. When the wall is clear of the water, you can swim.</p>
+  </div>
+  <div class="artwrap">
+  <svg class="section-art" viewBox="0 0 1200 300" role="img" aria-label="Cross-section of the pool. High tide passes above the wall. Low tide sits well below it, while the pool stays full.">
+    <path d="M0 96Q50 88 100 96T200 96T300 96T400 96T500 96T600 96T700 96T800 96T900 96T1000 96T1100 96T1200 96V300H0Z" fill="#b9d6d1"/>
+    <path d="M0 226Q40 220 80 226T160 226T240 226T320 226V300H0Z" fill="#4f938f"/>
+    <path d="M335 134H905V240H335Z" fill="#2b7c7c"/>
+    <path d="M0 278L290 258V122H340V222L880 176V122H930V150L1200 60V300H0Z" fill="#0f302f"/>
+    <g fill="none" stroke="#f3f8f6" stroke-opacity=".5" stroke-width="2"><path d="M380 150q20-7 40 0t40 0M620 160q20-7 40 0t40 0"/></g>
+    <circle cx="560" cy="131" r="10" fill="#f2583e"/><path d="M573 138q24-15 44 0" stroke="#dfebe7" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <text x="20" y="78">High tide, over the wall</text>
+    <text x="20" y="208">Low tide, down the beach</text>
+    <text x="405" y="192" style="fill:#fff">The pool keeps its water</text>
+  </svg>
+  </div>
+</section>
+
+<section class="week" id="week">
+  <header>
+    <h2>Seven days of water</h2>
+    <p><span class="key" aria-hidden="true"></span>Yellow marks the hours when the wall is clear. High tide slips later by about fifty minutes a day, so the swim does too.</p>
+  </header>
+  <div id="days"></div>
+</section>
+
+<section class="cold" id="cold">
+  <h2>The first minute is the hard one. Take it slowly.</h2>
+  <ol class="steps">
+    <li><h3>Walk in, don’t jump</h3><p>Cold water makes you gasp. Use the steps and let your breathing settle before your shoulders go under.</p></li>
+    <li><h3>Stay near the edge</h3><p>Keep within reach of the wall until you can breathe out long and slow. Swim with someone, and wear a bright cap.</p></li>
+    <li><h3>Leave while it still feels good</h3><p>Get out before you shiver. Your hands and arms tire sooner than you expect, and a few minutes is a proper swim.</p></li>
+    <li><h3>Dress first, talk later</h3><p>You keep cooling after you leave the water. Get dry, put on layers and a hat, then have something warm to drink.</p></li>
+  </ol>
+</section>
+
+<section class="visit" id="visit">
+  <div><h2>Bring a towel. Check the tide.</h2><a href="#hero">See today’s water</a></div>
+  <dl>
+    <dt>Getting in</dt><dd>Stone steps with a handrail on the landward side. They are slippery with weed, so wear something with grip.</dd>
+    <dt>After dark</dt><dd>Lamps on the wall mark the edge at night. They don’t light the water, so save the swim for daylight.</dd>
+    <dt>In rough weather</dt><dd>If waves are breaking over the wall, stay out, whatever the timetable says.</dd>
+  </dl>
+</section>
+</main>
+<footer>Saltholme is an imagined place, and its tides are too. For a real swim, use your local tide tables.</footer>
+
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const LIMIT = 3.9, TAU = Math.PI*2;
+const clamp = (v,a=0,b=1) => Math.min(b,Math.max(a,v));
+const tide = t => 3.4 + (2.5 - .1*t/24)*Math.cos(TAU*(t-4.6)/12.42);
+const fmt = t => { const m = Math.round(t*60); return String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0'); };
+const isDay = t => t>=6.2 && t<=19.8;
+
+function windows(day){
+  const out=[]; let s=null;
+  for(let m=0;m<=1440;m+=5){
+    const ok = tide(day*24+m/60)<LIMIT;
+    if(ok && s===null) s=m/60;
+    if((!ok||m===1440) && s!==null){ if(m/60-s>.1) out.push([s,m/60]); s=null; }
+  }
+  return out;
+}
+function curvePath(day,h,pad){
+  let d='';
+  for(let i=0;i<=120;i++){
+    const y = h-pad-(tide(day*24+i/5)-.7)/5.4*(h-2*pad);
+    d += (i?'L':'M')+(i/120*1000).toFixed(1)+' '+y.toFixed(1);
+  }
+  return d;
+}
+const bands = (day,h,c,o) => windows(day).map(([a,b]) => `<rect x="${a/24*1000}" width="${(b-a)/24*1000}" y="0" height="${h}" fill="${c}" opacity="${o}"/>`).join('');
+
+$('curveSvg').innerHTML = bands(0,86,'#f0c24b',.2) +
+  `<path d="${curvePath(0,86,10)}L1000 86L0 86Z" fill="#4f938f" opacity=".5"/><path d="${curvePath(0,86,10)}" fill="none" stroke="#dfebe7" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
+
+const names=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'], now=new Date().getDay();
+$('days').innerHTML = [0,1,2,3,4,5,6].map(d => {
+  const w = windows(d).map(([a,b]) => `${fmt(a)} to ${b===24?'midnight':fmt(b)}`).join('<br>');
+  return `<div class="day"><h3>${d?names[(now+d)%7]:'Today'}</h3><svg viewBox="0 0 1000 58" preserveAspectRatio="none" aria-hidden="true">${bands(d,58,'#f0c24b',1)}<path d="${curvePath(d,58,6)}L1000 58L0 58Z" fill="#2b7c7c" opacity=".55"/><path d="${curvePath(d,58,6)}" fill="none" stroke="#0f302f" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg><p>${w}</p></div>`;
+}).join('');
+
+/* Scene */
+const keys=[
+ [0,'0b1830','1f3a55','1a3448','0a1c2a'],[5,'14264a','5a5f80','3a4a63','12283a'],
+ [6.3,'7d9fc0','f6c3a0','b99c98','2c5763'],[8,'a9cfe0','f7e6cf','8fbcc0','2b7377'],
+ [13,'8cc4e0','e2f1ee','6fb3b8','1c6f78'],[18,'a3c4d6','fbdcae','a2b3a8','2a6468'],
+ [19.8,'4e5488','f58f68','b5807a','2a4660'],[21,'1c2850','6a5577','3d4563','12283a'],
+ [24,'0b1830','1f3a55','1a3448','0a1c2a']
+].map(k => [k[0],...k.slice(1).map(h => [0,2,4].map(i => parseInt(h.substr(i,2),16)))]);
+const mix=(a,b,f)=>a.map((v,i)=>v+(b[i]-v)*f);
+const rgb=(c,a=1)=>`rgba(${c.map(Math.round).join()},${a})`;
+function palette(t){
+  let i=0; while(i<keys.length-2 && t>keys[i+1][0]) i++;
+  const f=clamp((t-keys[i][0])/(keys[i+1][0]-keys[i][0]));
+  return [1,2,3,4].map(n=>mix(keys[i][n],keys[i+1][n],f));
+}
+const lum=c=>{const l=c.map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});return .2126*l[0]+.7152*l[1]+.0722*l[2]};
+let seed=7; const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const stars=Array.from({length:130},()=>[rnd(),rnd(),rnd()]);
+const waves=Array.from({length:190},()=>[rnd(),rnd()**1.6,rnd(),rnd()]);
+const clouds=Array.from({length:9},()=>[rnd(),rnd(),rnd()]);
+const swimmers=[[-.45,.1,0],[.1,-.3,2],[.42,.25,4],[-.08,.42,1]];
+
+const cv=$('scene'), g=cv.getContext('2d');
+let W=0,H=0,T=8.6;
+function resize(){
+  const r=cv.getBoundingClientRect(), d=Math.min(devicePixelRatio||1,2);
+  W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);
+}
+function ell(x,y,rx,ry,c){g.beginPath();g.ellipse(x,y,Math.max(0,rx),Math.max(0,ry),0,0,TAU);g.fillStyle=c;g.fill();}
+
+function draw(ms){
+  const s=ms/1000, h=tide(T), [top,low,far,near]=palette(T), hz=H*.56, wide=W>760;
+  const night=T<12?clamp((6.2-T)/1.4):clamp((T-19.8)/1.4);
+  let gr=g.createLinearGradient(0,0,0,hz);
+  gr.addColorStop(0,rgb(top));gr.addColorStop(.45,rgb(mix(top,low,.3)));gr.addColorStop(1,rgb(low));
+  g.fillStyle=gr;g.fillRect(0,0,W,hz+1);
+
+  if(night>0) for(const [x,y,z] of stars){
+    g.globalAlpha=night*(.35+.5*z)*(.8+.2*Math.sin(s*1.3+z*40));
+    ell(x*W,y*hz*.9,.5+z*.9,.5+z*.9,'#fff');
+  }
+  g.globalAlpha=1;
+
+  // sun by day, moon by night
+  const day=T>5.7&&T<20.3, p=day?(T-5.7)/14.6:((T+3.7)%24)/9.4;
+  const sx=W*(.56+.36*p), sy=hz+18-Math.sin(Math.PI*p)*hz*.72, sc=day?[255,244,214]:[226,234,240];
+  gr=g.createRadialGradient(sx,sy,0,sx,sy,H*.45);
+  gr.addColorStop(0,rgb(sc,day?.6:.22));gr.addColorStop(1,rgb(sc,0));
+  g.fillStyle=gr;g.fillRect(0,0,W,hz);
+  ell(sx,sy,day?25:17,day?25:17,rgb(sc));
+
+  for(const [x,y,z] of clouds){
+    const cx=((x+s*.0012*(1+z))%1.3-.15)*W, cy=hz*(.42+y*.45), rx=W*(.08+z*.13);
+    g.save();g.translate(cx,cy);g.scale(1,.055);
+    const cg=g.createRadialGradient(0,0,0,0,0,rx);
+    cg.addColorStop(0,rgb(mix(low,[255,255,255],.45*(1-night)),.55));cg.addColorStop(1,rgb(low,0));
+    g.fillStyle=cg;g.fillRect(-rx,-rx,rx*2,rx*2);g.restore();
+  }
+
+  // headlands
+  [[.45,.10,.35,0],[.3,.065,.6,3]].forEach(([len,ht,f,o])=>{
+    g.beginPath();g.moveTo(0,hz+1);
+    for(let i=0;i<=50;i++){const u=i/50;
+      g.lineTo(u*len*W,hz-H*ht*Math.pow(1-u,.65)*(.8+.13*Math.sin(u*9+o)+.05*Math.sin(u*23+o)));}
+    g.lineTo(len*W,hz+1);g.fillStyle=rgb(mix(low,near,f));g.fill();
+  });
+
+  // sea
+  gr=g.createLinearGradient(0,hz,0,H);gr.addColorStop(0,rgb(far));gr.addColorStop(.5,rgb(mix(far,near,.7)));gr.addColorStop(1,rgb(near));
+  g.fillStyle=gr;g.fillRect(0,hz,W,H-hz);
+  const light=mix(low,[255,255,255],.3*(1-night));
+  g.lineCap='round';
+  for(const [x,y,z,q] of waves){
+    const yy=hz+3+y*(H-hz), l=(8+z*46)*(.35+y*1.7), xx=((x+s*.004*(.3+y))%1.1-.05)*W;
+    g.globalAlpha=(.1+.28*q)*(.65+.35*Math.sin(s*.9+q*30));
+    g.strokeStyle=rgb(light);g.lineWidth=.7+y*1.8;
+    g.beginPath();g.moveTo(xx-l,yy);g.quadraticCurveTo(xx,yy-2-y*5,xx+l,yy);g.stroke();
+  }
+  const glow=clamp((hz-sy+30)/60);
+  for(let i=0;i<38;i++){
+    const u=i/38, yy=hz+2+u*u*(H-hz), w=(5+u*42)*(.6+.4*Math.sin(s*1.6+i*2.4));
+    g.globalAlpha=glow*(1-u)*(day?.6:.4);
+    ell(sx+Math.sin(s*.8+i*1.7)*(2+u*16),yy,w,.7+u*1.5,rgb(sc));
+  }
+  g.globalAlpha=1;
+
+  // pool
+  const cx=wide?W*.62:W*.5, rx=wide?Math.min(W*.31,H*.72):W*.43, ry=rx*.19;
+  const base=H*.83, lift=Math.max(0,LIMIT-h)*rx*.05, cy=base-lift;
+  const a=clamp(1-(h-3.75)/.9,.1,1), dim=mix([255,255,255],near,.25+night*.55);
+  const stone=mix([196,193,178],dim,.25).map(v=>v*(1-night*.55)), shade=mix(stone,near,.62);
+
+  // rocks uncovered by the falling tide
+  [[-1.28,.35,.13],[-1.1,.75,.09],[1.17,.55,.12],[1.36,.1,.09],[.72,1.28,.08],[-.7,1.35,.1]].forEach(([x,y,r],i)=>{
+    const up=clamp((3.2-h)/2.2)*rx*r*.62; if(up<1)return;
+    const X=cx+x*rx,Y=base+y*ry,R=rx*r*(.6+.4*clamp((3.2-h)/2.2));
+    g.beginPath();g.moveTo(X-R,Y);
+    g.bezierCurveTo(X-R*.8,Y-up*(.8+i%2*.4),X-R*.1,Y-up*1.3,X+R*.25,Y-up*.85);
+    g.quadraticCurveTo(X+R*.8,Y-up*.7,X+R,Y);g.quadraticCurveTo(X,Y+R*.13,X-R,Y);
+    g.fillStyle=rgb(mix(near,[12,30,32],.55));g.fill();
+  });
+
+  g.globalAlpha=a;
+  if(lift>0){
+    ell(cx,base+3,rx*1.035,ry*1.1,rgb(light,.35));
+    gr=g.createLinearGradient(cx-rx,0,cx+rx,0);
+    gr.addColorStop(0,rgb(shade));gr.addColorStop(.65,rgb(mix(shade,stone,.45)));gr.addColorStop(1,rgb(shade));
+    g.beginPath();g.ellipse(cx,cy,rx,ry,0,Math.PI,0,true);g.lineTo(cx+rx,base);
+    g.ellipse(cx,base,rx,ry,0,0,Math.PI);g.closePath();g.fillStyle=gr;g.fill();
+    g.strokeStyle=rgb(mix(shade,near,.6),.5);g.lineWidth=1;
+    for(let k=1;k*13<lift;k++){g.beginPath();g.ellipse(cx,cy+k*13,rx,ry,0,.02,Math.PI-.02);g.stroke();}
+  }
+  ell(cx,cy,rx,ry,rgb(stone));
+  ell(cx,cy+1,rx*.94,ry*.87,rgb(shade));
+  g.save();g.beginPath();g.ellipse(cx,cy+4,rx*.935,ry*.84,0,0,TAU);g.clip();
+  gr=g.createLinearGradient(0,cy-ry,0,cy+ry);
+  gr.addColorStop(0,rgb(mix(far,[150,222,212],.55*(1-night))));gr.addColorStop(1,rgb(mix(near,[52,160,156],.6*(1-night))));
+  g.fillStyle=gr;g.fillRect(cx-rx,cy-ry,rx*2,ry*2+8);
+  g.strokeStyle='rgba(255,255,255,.3)';g.lineWidth=1.2;
+  for(let i=0;i<16;i++){
+    const X=cx+Math.sin(i*4.1)*rx*.8+Math.sin(s*.4+i)*6,Y=cy+Math.cos(i*2.3)*ry*.75,l=rx*.06;
+    g.beginPath();g.moveTo(X-l,Y);g.quadraticCurveTo(X,Y-3,X+l,Y);g.stroke();
+  }
+  const show=isDay(T)?clamp((LIMIT-h)/.35):0;
+  if(show) swimmers.forEach(([x,y,o])=>{
+    const X=cx+x*rx+Math.sin(s*.22+o)*rx*.13,Y=cy+y*ry+Math.sin(s*1.7+o)*1.2,r=Math.max(3,rx*.0125);
+    g.globalAlpha=a*show*.5;ell(X,Y+r,r*3.2,r*.7,'#fff');
+    g.globalAlpha=a*show;ell(X,Y,r,r,'#f2583e');
+  });
+  g.restore();
+
+  // marker posts stay visible at high water
+  for(let i=0;i<14;i++){
+    const an=i/14*TAU+.2,X=cx+Math.cos(an)*rx*.97,Y=cy+Math.sin(an)*ry*.94,d=.8+.25*Math.sin(an);
+    const under=Math.max(0,h-LIMIT)*rx*.012, ph=rx*.095*d;
+    g.globalAlpha=1;g.strokeStyle=rgb(mix([255,255,255],near,.08+night*.4));g.lineWidth=Math.max(2,rx*.008*d);
+    g.beginPath();g.moveTo(X,Y-under*.4);g.lineTo(X,Y-ph);g.stroke();
+    if(night>0){
+      const G=g.createRadialGradient(X,Y-ph,0,X,Y-ph,rx*.07);
+      G.addColorStop(0,`rgba(255,214,120,${.75*night})`);G.addColorStop(1,'rgba(255,214,120,0)');
+      g.fillStyle=G;g.fillRect(X-rx*.07,Y-ph-rx*.07,rx*.14,rx*.14);
+      ell(X,Y-ph,2.6*d,2.6*d,`rgba(255,240,200,${night})`);
+    }
+  }
+  $('hero').style.color = lum(mix(top,low,.2))>.2 ? '#0c2a2e' : '#fff';
+}
+
+/* Controls */
+const range=$('range'), curve=$('curve'), still=matchMedia('(prefers-reduced-motion:reduce)');
+function set(t){
+  T=clamp(t,0,24);range.value=T;
+  const h=tide(T), open=h<LIMIT, rising=tide(T+.05)>h;
+  let msg;
+  if(open){
+    const w=windows(0).find(([a,b])=>T>=a-.1&&T<=b+.1);
+    const end=!w?'':w[1]===24?' past midnight':' until '+fmt(w[1]);
+    msg=isDay(T)?`The wall is clear. Swim${end}.`:`The wall is clear${end}, but it’s dark. Wait for daylight.`;
+  } else {
+    const n=windows(0).find(([a])=>a>T);
+    msg=`The sea has the pool.${n?' Back at '+fmt(n[0])+'.':''}`;
+  }
+  $('clock').textContent=fmt(T);$('status').textContent=msg;
+  $('height').textContent=`${h.toFixed(1)} m and ${rising?'rising':'falling'}`;
+  range.setAttribute('aria-valuetext',`${fmt(T)}. ${msg}`);
+  $('mark').style.left=T/24*100+'%';
+  $('mark').style.top=(76-(h-.7)/5.4*66)+'px';
+  if(still.matches&&W) draw(0);
+}
+let intro=!still.matches, t0=null, drag=false;
+const from=e=>{const r=curve.getBoundingClientRect();set((e.clientX-r.left)/r.width*24)};
+curve.addEventListener('pointerdown',e=>{intro=false;drag=true;curve.setPointerCapture(e.pointerId);from(e);range.focus({preventScroll:true});e.preventDefault()});
+curve.addEventListener('pointermove',e=>drag&&from(e));
+['pointerup','pointercancel'].forEach(n=>curve.addEventListener(n,()=>drag=false));
+range.addEventListener('input',()=>{intro=false;set(+range.value)});
+
+let visible=true, raf=0;
+function loop(ms){
+  raf=0;
+  if(intro){
+    t0??=ms;const p=clamp((ms-t0)/4200);
+    set(5.6+3*(1-Math.pow(1-p,3)));if(p===1)intro=false;
+  }
+  draw(ms);
+  if(visible&&!still.matches) raf=requestAnimationFrame(loop);
+}
+const kick=()=>{if(!raf)raf=requestAnimationFrame(loop)};
+new IntersectionObserver(([e])=>{visible=e.isIntersecting;if(visible)kick()}).observe(cv);
+new ResizeObserver(()=>{resize();draw(performance.now())}).observe(cv);
+still.addEventListener('change',kick);
+resize();set(intro?5.6:8.6);kick();
+})();
+</script>
+</body>
+</html>
