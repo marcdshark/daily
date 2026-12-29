@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#e3c6c8">
+<title>Snowplough</title>
+<meta name="description" content="Type your address and see your streets buried in snow.">
+<meta property="og:title" content="Snowplough">
+<meta property="og:description" content="Type your address and see your streets buried in snow.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://snowplough-daily.marcdshark.com/">
+<meta property="og:image" content="https://snowplough-daily.marcdshark.com/card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A street under deep snow with TYPE YOUR ADDRESS pressed into it and a red flag.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" as="image" href="/still-tall.jpg" media="(max-aspect-ratio: 4/5)" fetchpriority="high">
+<link rel="preload" as="image" href="/still-wide.jpg" media="(min-aspect-ratio: 4/5)" fetchpriority="high">
+<style>
+@font-face{font-family:BarlowM;src:url(/fonts/Barlow-Medium.ttf);font-display:swap}
+@font-face{font-family:BarlowX;src:url(/fonts/BarlowCondensed-ExtraBold.ttf)}
+html,body{margin:0;height:100%;overflow:hidden;background:#e3c6c8}
+body{font:17px/1.3 BarlowM,system-ui;color:#1E2C4F}
+[hidden]{display:none!important}
+#still img{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;object-fit:cover;object-position:50% 0}
+canvas#c{position:relative;display:block;width:100vw;height:100vh;height:100dvh;touch-action:none}
+.halo,#credit,#lines,#hint,#note{text-shadow:0 0 4px #fff,0 0 4px #fff,0 0 8px #fff,0 0 12px #fff}
+button{font:inherit;color:inherit;text-shadow:inherit;background:none;border:0;padding:0 14px;min-height:44px;min-width:44px;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+button:active{color:#3F6FC4}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible{outline:2px solid #3F6FC4;outline-offset:-4px}
+#door{position:fixed;left:6%;width:88%;top:24%;height:34%;margin:0}
+/* the snow is its drawing: the field itself shows nothing but, while empty, its caret */
+#address{width:100%;height:100%;box-sizing:border-box;border:0;padding:0;background:transparent;color:transparent;caret-color:#1E2C4F;text-align:center;font:40px BarlowM,system-ui;outline:none;cursor:text;border-radius:0}
+#address.full{caret-color:transparent}
+#address::selection{background:transparent}
+#address:-webkit-autofill{-webkit-text-fill-color:transparent;transition:background-color 99999s}
+#address:focus-visible:not(:placeholder-shown){outline:none}
+#credit{position:fixed;left:0;right:0;bottom:calc(8px + env(safe-area-inset-bottom));text-align:center;font-size:12px;padding:0 8px;z-index:3}
+#lines{position:fixed;left:0;right:0;bottom:calc(84px + env(safe-area-inset-bottom));text-align:center;padding:0 24px;pointer-events:none}
+#lines p{margin:0 auto;max-width:30em}
+#lines button{pointer-events:auto}
+#find{font-size:24px}
+#lines.typing #try{display:none}
+#say:empty{display:none}
+#hint{position:fixed;left:0;right:0;bottom:calc(72px + env(safe-area-inset-bottom));text-align:center;font-size:22px;pointer-events:none}
+#note{position:fixed;left:0;right:0;top:calc(52px + env(safe-area-inset-top));text-align:center;pointer-events:none;padding:0 16px}
+#mute{position:fixed;left:2px;top:calc(2px + env(safe-area-inset-top));z-index:2;display:flex;align-items:center;justify-content:center;padding:0;width:48px;height:48px;filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 6px #fff)}
+#mute .no,#mute.off .on{display:none}
+#mute.off .no{display:inline}
+#finish{position:fixed;inset:0;z-index:1;background:#F6F1F6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:48px 8px 64px;box-sizing:border-box;animation:in .5s}
+@keyframes in{from{opacity:0}}
+#pic{max-width:100%;max-height:calc(100% - 150px);min-height:0;-webkit-touch-callout:default}
+#finish label{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+#finish input{width:22px;height:22px;accent-color:#1E2C4F}
+#send{font-size:28px}
+#again{font-size:20px}
+.capture #lines,.capture #mute,.capture #hint{display:none!important}
+@media (min-width:760px){#mapbar{bottom:calc(34px + env(safe-area-inset-bottom))}#lines:not(.typing){bottom:calc(36px + env(safe-area-inset-bottom))}#lines p{max-width:60em}}
+.capture #door{opacity:0}
+#map{position:fixed;inset:0;z-index:2;background:#F6F1F6}
+#mapc{position:absolute;left:0;top:0;width:100%;height:100%;touch-action:none;outline:none;cursor:grab}
+#mapc:focus-visible{outline:2px solid #3F6FC4;outline-offset:-2px}
+#mapsay{position:absolute;left:0;right:0;top:env(safe-area-inset-top);margin:0;padding:12px 16px;text-align:center;font-size:19px;background:linear-gradient(#F6F1F6 70%,#F6F1F600);pointer-events:none}
+#mapbar{position:absolute;left:0;right:0;bottom:calc(76px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:6px;padding:8px 0;background:linear-gradient(#F6F1F600,#F6F1F6 30%)}
+#mapbar button{font-size:20px}
+#go{font-size:26px!important}
+#maptry{position:absolute;left:50%;top:44%;transform:translateX(-50%);font-size:22px;white-space:nowrap}
+@media (min-aspect-ratio:3/5){#hint{bottom:auto;top:calc(10px + env(safe-area-inset-top));font-size:18px}}
+</style>
+</head>
+<body>
+<picture id="still"><source media="(min-aspect-ratio: 4/5)" srcset="/still-wide.jpg"><img src="/still-tall.jpg" alt="Baker Street under deep snow, with the words TYPE YOUR ADDRESS pressed into it and a red flag waiting." fetchpriority="high"></picture>
+<canvas id="c"></canvas>
+<form id="door" novalidate><input id="address" type="text" aria-label="Type your address" aria-describedby="privacy" autocomplete="street-address" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="search" maxlength="90"></form>
+<div id="lines">
+  <button type="button" id="find" hidden>Find it</button>
+  <p id="say" role="status"></p>
+  <p id="privacy">the address goes to a search service to be found, and we don't keep it</p>
+  <p id="guess">Outlines come from the map. Where it knows no more, height, roof and colour are our guess, not your house.</p>
+  <button type="button" id="try">Try Baker Street</button>
+</div>
+<div id="hint" hidden></div>
+<div id="note" role="status" hidden></div>
+<button type="button" id="mute" aria-pressed="false" aria-label="Sound is on. Turn it off"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M3 9h4l5-4.5v15L7 15H3z" fill="currentColor"/><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path class="on" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 6a9 9 0 0 1 0 12"/><path class="no" d="M15.5 9l6 6m0-6l-6 6"/></g></svg></button>
+<div id="finish" hidden>
+  <img id="pic" alt="Your neighbourhood from above, under snow on the left and cleared on the right.">
+  <button type="button" id="send">Save picture</button>
+  <label><input type="checkbox" id="showpin">show the street name and pin</label>
+  <button type="button" id="again">Another address</button>
+</div>
+<div id="map" hidden role="dialog" aria-label="Put the pin on your door">
+  <canvas id="mapc" tabindex="0" aria-label="Map. Arrow keys move the pin, plus and minus zoom, Enter confirms."></canvas>
+  <p id="mapsay" role="status"></p>
+  <button type="button" id="maptry" hidden>Try Baker Street</button>
+  <div id="mapbar"><button type="button" id="back">Back</button><button type="button" id="zout" aria-label="Zoom out">−</button><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="go">Bury it</button></div>
+</div>
+<div id="credit">© OpenStreetMap contributors, © OpenMapTiles, OpenFreeMap, Overture Maps Foundation (incl. Microsoft, Google Open Buildings, Esri)</div>
+<script>
+// before the game has loaded, the field takes text and nothing leaves the page
+window.__early = {};
+// letters typed with the field unfocused go into it, so none are lost while the game loads
+addEventListener('keydown', (e) => {
+  if (window.__ready || e.key.length !== 1 || e.metaKey || e.ctrlKey || e.altKey || e.target instanceof HTMLInputElement || e.target instanceof HTMLButtonElement) return;
+  if (!new URLSearchParams(location.search).has('capture')) document.getElementById('address').focus();
+});
+document.getElementById('door').addEventListener('submit', (e) => { e.preventDefault(); window.__early.submit = true; });
+document.getElementById('try').addEventListener('click', () => { window.__early.baker = true; if (!window.__ready) document.getElementById('say').textContent = 'Baker Street is on its way…'; });
+// the snow can't take letters yet, so what is typed is echoed in plain type
+document.getElementById('address').addEventListener('input', (e) => { if (!window.__ready) document.getElementById('say').textContent = e.target.value; });
+</script>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
