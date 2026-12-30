@@ -1,0 +1,25 @@
+<!doctype html><meta charset=utf8><style>
+@font-face{font-family:SG;src:url(node_modules/@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2);font-weight:400 900}
+@font-face{font-family:SG;src:url(node_modules/@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-ext-wght-normal.woff2);font-weight:400 900;unicode-range:U+0100-024F}
+*{margin:0;padding:0}body{width:1080px;height:1350px;background:#000;overflow:hidden;font-family:SG;color:#f3ead9;position:relative;-webkit-font-smoothing:antialiased}
+u{text-decoration:none;display:inline-block;width:.6em;text-align:center;font-variant-numeric:tabular-nums}
+canvas,svg{position:absolute;left:0;top:0}
+#vig{position:absolute;inset:0;background:radial-gradient(120% 95% at 45% 52%,#0000 55%,#000b)}
+#grain{mix-blend-mode:overlay;opacity:.06}
+#title{position:absolute;left:56px;top:40px;font-size:92px;line-height:.92;letter-spacing:-.045em;font-weight:700;white-space:nowrap}
+.l{position:absolute;white-space:nowrap;transform-origin:0 24px;text-shadow:0 2px 14px #000c,0 0 3px #000a}
+.l b{display:block;font-size:84px;line-height:.92;letter-spacing:-.035em;font-weight:700}
+.l i{display:block;font-style:normal;font-size:40px;line-height:48px;font-weight:550;letter-spacing:-.01em}
+.l em{display:block;font-style:normal;font-size:40px;line-height:1.05;font-weight:700;letter-spacing:-.01em;margin-bottom:4px}
+#clock{position:absolute;width:300px;text-align:center;font-size:88px;font-weight:700;letter-spacing:-.025em;line-height:1}
+#clock small{display:block;font-size:34px;font-weight:450;letter-spacing:0;color:#b5aa98;margin-top:4px}
+#src{position:absolute;left:56px;bottom:62px;font-size:28px;line-height:1.22;color:#b5aa98}
+#src b{display:block;font-size:40px;font-weight:650;color:#f3ead9;margin-bottom:6px}
+.l.ink{color:#1c0e05;text-shadow:none;text-align:center}
+#head{position:absolute;left:56px;top:48px;font-size:60px;line-height:1.1;font-weight:700;letter-spacing:-.025em;white-space:nowrap}
+#meal{position:absolute;left:194px;top:1020px;transform:translate(-50%,-50%);font-size:48px;font-weight:700;color:#1c0e05;white-space:nowrap}
+#key{position:absolute;left:0;top:0;font-size:27px;color:#b5aa98}
+#key span{position:absolute;top:1256px;width:100px;text-align:center;white-space:nowrap}
+</style><body>
+<script type=importmap>{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/","d3-geo":"./node_modules/d3-geo/dist/d3-geo.mjs","d3-array":"./node_modules/d3-array/dist/d3-array.mjs","internmap":"./node_modules/internmap/src/index.js","topojson-client":"./node_modules/topojson-client/src/index.js"}}</script>
+<script type=module src=scene.js></script>
