@@ -1,0 +1,10 @@
+{
+  "name": "draw-daily",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./site", "binding": "ASSETS", "run_worker_first": ["/", "/api/*"] },
+  "d1_databases": [{ "binding": "DB", "database_name": "draw-daily", "database_id": "YOUR-D1-DATABASE-ID" }],
+  "routes": [{ "pattern": "draw-daily.marcdshark.com", "custom_domain": true }],
+  "observability": { "enabled": false },
+  "workers_dev": false
+}
