@@ -19,7 +19,7 @@ ${meta}</section>`;
 const groups = GROUPS.map(g => `<h2 class="g-${g.id}">${g.title}</h2>\n<div class="group g-${g.id}">${ROWS.filter(r => r.group === g.id).map(row).join('\n')}</div>`).join('\n');
 const grain = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .08 0 0 0 0 .08 0 0 0 0 .08 0 0 0 .12 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E";
 const html = fs.readFileSync(here + 'site/template.html', 'utf8')
-  .replace('{{GRAIN}}', grain).replaceAll('{{TOTAL}}', total).replace('{{GROUPS}}', groups).replaceAll('{{DATE}}', META.date).replaceAll('{{URL}}', META.url);
+  .replaceAll('{{GRAIN}}', grain).replaceAll('{{TOTAL}}', total).replace('{{GROUPS}}', groups).replaceAll('{{DATE}}', META.date).replaceAll('{{URL}}', META.url);
 fs.writeFileSync(here + 'dist/index.html', html);
 const count = g => ROWS.filter(r => r.group === g).length;
 console.log(`rows ${ROWS.length}, tick boxes ${total}, on ${count('on')}, check ${count('check')}, none ${count('none')}, no ${count('no')}, ${Buffer.byteLength(html)} bytes`);
