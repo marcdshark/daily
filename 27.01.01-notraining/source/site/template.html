@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stop training on me: the switches, app by app</title>
+<meta name="description" content="The switch that stops each app training AI on your stuff, app by app. Checked {{DATE}}.">
+<meta name="theme-color" content="#F3F0E8">
+<meta property="og:title" content="Stop training on me"><meta property="og:type" content="website"><meta property="og:url" content="{{URL}}/">
+<meta property="og:description" content="The switches, app by app. Checked {{DATE}}.">
+<meta property="og:image" content="{{URL}}/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Ten apps with a red light on, and the title Stop training on me">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preload" href="geist.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Geist;src:url(geist.woff2) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'Geist Mono';src:url(geist-mono.woff2) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'Geist Fallback';src:local('Arial');size-adjust:104.5%;ascent-override:96%;descent-override:28%;line-gap-override:0%}
+:root{--paper:#F3F0E8;--ink:#141414;--red:#E5322D;--amber:#E8A317;--grey:#9A968E;--green:#1E9E5A;--mono:'Geist Mono',ui-monospace,Menlo,monospace;--soft:rgba(20,20,20,.66);--rule:rgba(20,20,20,.1)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--paper) url("{{GRAIN}}");color:var(--ink);font:400 17px/1.4 Geist,'Geist Fallback',system-ui,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+#page{width:100%;max-width:430px;margin:0 auto;position:relative}
+#page::before{content:'';position:absolute;top:0;bottom:0;left:30px;width:1px;background:var(--rule)}
+header{padding:14px 16px 8px 42px}
+h1{font-size:clamp(34px,9.6vw,40px);font-weight:700;line-height:.95;letter-spacing:-.03em}
+header p{margin-top:6px;font:400 11.5px/1.4 var(--mono);color:var(--soft);white-space:nowrap}
+#bar{position:sticky;top:0;z-index:5;height:60px;background:var(--paper) url("{{GRAIN}}");border-bottom:1px solid var(--rule);display:flex;align-items:center;padding-left:42px;font:500 42px/1 var(--mono);font-variant-numeric:tabular-nums;white-space:pre}
+#bar small{font-size:15px;margin-left:12px;color:var(--soft);align-self:center}
+#count{display:inline-block;transform-origin:50% 60%}
+.inapp{display:none;padding:5px 8px 0 42px;font-size:11.5px;line-height:1.3;color:var(--soft)}
+@media (pointer:coarse){.inapp{display:block}}
+h2{padding:12px 16px 4px 42px;font:600 13px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.g-on{--c:var(--red)}.g-check{--c:var(--amber)}.g-none{--c:var(--grey)}.g-no{--c:var(--green)}
+h2.g-on{color:var(--red)}h2.g-check{color:#8a5f06}h2.g-none{color:#66625b}h2.g-no{color:#136c3d}
+.row{scroll-margin-top:70px;position:relative;padding:8px 16px 10px 42px;border-bottom:1px solid var(--rule)}
+.row.last{background:rgba(20,20,20,.06);box-shadow:inset 4px 0 0 var(--ink)}
+.n{position:absolute;left:0;width:24px;text-align:right;top:16px;font:400 11px var(--mono);color:rgba(20,20,20,.3)}
+.head{display:flex;align-items:center;min-height:44px;gap:10px}
+.light{width:16px;height:16px;border-radius:50%;background:var(--c);box-shadow:0 0 3px var(--c);flex:none}
+.g-none .light{box-shadow:none}
+.name{font-size:25px;line-height:1.15;font-weight:600;letter-spacing:-.02em;flex:1}
+.name small{font:500 11px var(--mono);letter-spacing:.04em;color:var(--soft);white-space:nowrap}
+.off{display:none;font:600 15px var(--mono);color:#136c3d}
+.tick{width:44px;height:44px;flex:none;border:0;background:none;display:grid;place-items:center;cursor:pointer;touch-action:manipulation}
+.tick i{width:32px;height:32px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font:700 19px/1 system-ui;font-style:normal;color:transparent}
+.tick:active i{transform:scale(.9)}
+.text{margin-top:2px;color:rgba(20,20,20,.82);text-wrap:pretty}
+.open{display:flex;margin-top:8px;height:52px;border-radius:10px;background:var(--ink);color:var(--paper);align-items:center;justify-content:center;font-weight:600;text-decoration:none;touch-action:manipulation}
+.open:active,.open.press{transform:scale(.97);background:#3a3a3a}
+.meta{margin-top:6px;font:400 12px/1.5 var(--mono);color:var(--soft)}
+.meta a{color:inherit;position:relative;white-space:nowrap}
+.meta a::after{content:'';position:absolute;inset:-13px -10px}
+.eu{display:none}
+body.in-eu .metarow .out{display:none}
+body.in-eu .metarow .text.eu{display:block}
+body.in-eu .open.eu{display:flex}
+.where{display:flex;align-items:center;gap:8px;min-height:44px;font-size:16px}
+.where input{width:20px;height:20px;accent-color:var(--ink)}
+.done{padding-bottom:8px}
+.done .text,.done .open,.done .meta{display:none}
+.done .off{display:block}
+.done .light,.green .light{background:var(--green);box-shadow:0 0 3px var(--green)}
+.done .tick i,.green .tick i{background:var(--ink);color:var(--paper)}
+footer{padding:24px 16px 48px 42px;font:400 13px/1.6 var(--mono);color:var(--soft)}
+footer .missed{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;font:600 20px Geist,sans-serif;color:var(--ink)}
+@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+::view-transition-group(*){animation-duration:.25s;animation-timing-function:cubic-bezier(.34,1.3,.64,1)}
+</style>
+<div id="page">
+<header><h1>Stop training<br>on me</h1><p>the switches, app by app · checked {{DATE}}</p></header>
+<div id="bar"><span id="count">0</span> / <span id="total">{{TOTAL}}</span><small>done</small></div>
+<p class="inapp">In an app? Open in your browser: stay signed in, keep ticks.</p>
+<main>
+{{GROUPS}}
+</main>
+<footer>
+<p>Sources checked {{DATE}}. Some links need your login and we couldn’t open them all.</p>
+<p>Ticks stay in your browser. No account, no tracking.</p>
+<a class="missed" href="https://x.com/maarcdshark" target="_blank" rel="noopener">Missed one? Reply on X ↗</a>
+</footer>
+</div>
+<script>
+(() => {
+  const rows = [...document.querySelectorAll('.row')], count = document.getElementById('count');
+  const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+  const set = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+  const ticks = new Set(get('ticks', []));
+  const paint = () => {
+    let n = 0;
+    for (const r of rows) {
+      const b = r.querySelector('.tick'); if (!b) continue;
+      const on = ticks.has(r.dataset.id); n += on;
+      r.classList.toggle('done', on); b.setAttribute('aria-pressed', on);
+    }
+    count.textContent = n;
+  };
+  const last = id => rows.forEach(r => r.classList.toggle('last', r.dataset.id === id));
+  paint(); last(get('last', null));
+  document.addEventListener('click', e => {
+    const row = e.target.closest('.row'); if (!row) return;
+    const id = row.dataset.id;
+    if (e.target.closest('.open')) { set('last', id); last(id); }
+    if (e.target.closest('.tick')) {
+      ticks.has(id) ? ticks.delete(id) : ticks.add(id); set('ticks', [...ticks]);
+      if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        rows.forEach(r => r.style.viewTransitionName = 'r-' + r.dataset.id);
+        document.startViewTransition(paint).finished.finally(() => rows.forEach(r => r.style.viewTransitionName = ''));
+      } else paint();
+    }
+  });
+  // Meta: the objection form shows only in the EU and UK (by time zone), with a box to correct it.
+  const EU = 'Vienna Brussels Sofia Zagreb Prague Copenhagen Tallinn Helsinki Mariehamn Paris Berlin Busingen Athens Budapest Dublin Rome Riga Vilnius Luxembourg Malta Amsterdam Warsaw Lisbon Bucharest Bratislava Ljubljana Madrid Stockholm'.split(' ').map(c => 'Europe/' + c)
+    .concat('Europe/London', 'Europe/Belfast', 'Asia/Nicosia', 'Asia/Famagusta', 'Atlantic/Azores', 'Atlantic/Madeira', 'Atlantic/Canary', 'Africa/Ceuta');
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const box = document.getElementById('eu'); if (!box) return;
+  const region = on => { document.body.classList.toggle('in-eu', on); box.checked = on; };
+  region(get('eu', EU.includes(tz)));
+  box.addEventListener('change', () => { set('eu', box.checked); region(box.checked); });
+})();
+</script>

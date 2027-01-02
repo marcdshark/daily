@@ -1,0 +1,6 @@
+{
+  "name": "notraining-daily",
+  "compatibility_date": "2027-01-01",
+  "assets": { "directory": "./dist" },
+  "routes": [{ "pattern": "notraining-daily.marcdshark.com", "custom_domain": true }]
+}
